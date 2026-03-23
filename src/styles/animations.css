@@ -1,0 +1,191 @@
+/* ==========================================
+   体制内模拟器 — 动画系统
+   ========================================== */
+
+/* === 印章落下动画 === */
+@keyframes stamp-drop {
+  0%   { opacity: 0; transform: scale(2) rotate(-15deg); filter: blur(8px); }
+  70%  { opacity: 0.9; transform: scale(0.95) rotate(1deg); filter: blur(0); }
+  85%  { transform: scale(1.03) rotate(-0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.animate-stamp {
+  animation: stamp-drop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+/* === 印章涟漪 === */
+@keyframes stamp-ripple {
+  0%   { transform: scale(0.8); opacity: 0.8; }
+  100% { transform: scale(3); opacity: 0; }
+}
+
+.animate-stamp-ripple {
+  animation: stamp-ripple 0.6s ease-out forwards;
+}
+
+/* === 打字机光标闪烁 === */
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.typing-cursor::after {
+  content: '|';
+  animation: blink 0.7s step-end infinite;
+  color: var(--color-primary);
+  font-weight: 100;
+  margin-left: 1px;
+}
+
+/* === 数值变化浮动 === */
+@keyframes delta-float-up {
+  0%   { opacity: 1; transform: translateY(0); }
+  20%  { opacity: 1; transform: translateY(-8px); }
+  100% { opacity: 0; transform: translateY(-28px); }
+}
+
+.stat-delta {
+  position: absolute;
+  right: 0;
+  font-family: var(--font-number);
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: delta-float-up 1.5s ease-out forwards;
+}
+.stat-delta.positive { color: var(--color-success); }
+.stat-delta.negative { color: var(--color-danger); }
+
+/* === 数值变化浮动 (StatDelta组件用) === */
+@keyframes delta-float {
+  0%   { opacity: 1; transform: translateY(0); }
+  60%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+.animate-delta-float {
+  animation: delta-float 1.2s ease-out forwards;
+}
+
+/* === 数值条更新脉冲 === */
+@keyframes bar-pulse {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.4); }
+}
+
+.stat-bar-updating {
+  animation: bar-pulse 0.3s ease-out;
+}
+
+/* === 公文翻页效果 === */
+@keyframes page-flip-in {
+  0%   { transform: perspective(1200px) rotateY(-90deg); opacity: 0; }
+  100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+}
+
+.page-flip-enter-active {
+  transform-origin: left center;
+  animation: page-flip-in 0.4s ease-out;
+}
+
+@keyframes page-flip-out {
+  0%   { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+  100% { transform: perspective(1200px) rotateY(90deg); opacity: 0; }
+}
+
+.page-flip-leave-active {
+  transform-origin: right center;
+  animation: page-flip-out 0.3s ease-in;
+}
+
+/* === 淡入 === */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out;
+}
+
+/* === 从下方滑入 === */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.4s ease-out;
+}
+
+/* === 公文飞入 === */
+@keyframes doc-slide-in {
+  0%   { transform: translateX(-40px) rotate(-2deg); opacity: 0; box-shadow: none; }
+  100% { transform: translateX(0) rotate(0deg); opacity: 1; box-shadow: var(--shadow-paper); }
+}
+
+.animate-doc-in {
+  animation: doc-slide-in 0.4s ease-out;
+}
+
+/* === 屏幕闪烁 (被查结局) === */
+@keyframes screen-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.97; }
+}
+
+.animate-flicker {
+  animation: screen-flicker 0.1s infinite;
+}
+
+/* === 红色扩散 (晋升) === */
+@keyframes red-expand {
+  0%   { transform: scale(0); opacity: 0.8; }
+  50%  { opacity: 0.5; }
+  100% { transform: scale(30); opacity: 0; }
+}
+
+.animate-red-expand {
+  animation: red-expand 1.5s ease-out forwards;
+}
+
+/* === 星级逐个亮起 === */
+@keyframes star-light {
+  0%   { color: var(--color-border-light); transform: scale(1); }
+  50%  { color: var(--color-gold); transform: scale(1.3); }
+  100% { color: var(--color-gold); transform: scale(1); }
+}
+
+.animate-star {
+  animation: star-light 0.3s ease-out forwards;
+}
+
+/* === 数字滚动 (由JS控制, 这里仅定义容器样式) === */
+.counter-animate {
+  display: inline-block;
+  font-family: var(--font-number);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+
+/* === 五角星落入 (晋升) === */
+@keyframes star-fall {
+  0%   { opacity: 0; transform: translateY(-60px) rotate(-30deg); }
+  60%  { opacity: 1; transform: translateY(5px) rotate(5deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+
+.animate-star-fall {
+  animation: star-fall 0.6s ease-out forwards;
+}
+
+/* === 模糊淡出 (病退结局) === */
+@keyframes blur-fade {
+  0%   { filter: blur(0); opacity: 1; }
+  100% { filter: blur(4px); opacity: 0.6; }
+}
+
+.animate-blur-fade {
+  animation: blur-fade 2s ease-out forwards;
+}

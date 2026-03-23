@@ -1,0 +1,97 @@
+/* ==========================================
+   体制内模拟器 — CSS变量系统
+   设计风格: "新中式公文风" (庄重·戏谑)
+   ========================================== */
+
+:root {
+  /* === 主色系 — 政务红 === */
+  --color-primary: #CC0000;
+  --color-primary-dark: #990000;
+  --color-primary-light: #FF3333;
+  --color-primary-pale: #FFF0F0;
+  --color-vermilion: #C0392B;
+
+  /* === 辅色系 — 国庆金 === */
+  --color-gold: #B8860B;
+  --color-gold-light: #D4AF37;
+  --color-gold-pale: #FFF8DC;
+
+  /* === 中性色 — 公文纸 === */
+  --color-paper: #F5F0E8;
+  --color-paper-warm: #EDE8DC;
+  --color-paper-aged: #D4C9B0;
+  --color-paper-white: #FAFAF5;
+
+  /* === 文字色 — 墨色 === */
+  --color-ink: #1A1A2E;
+  --color-ink-secondary: #2C3E50;
+  --color-ink-light: #5D6D7E;
+  --color-ink-faint: #95A5A6;
+
+  /* === 边框色 === */
+  --color-border-strong: #8B7355;
+  --color-border-mid: #C4A882;
+  --color-border-light: #DDD0BB;
+  --color-rule-red: #CC0000;
+
+  /* === 数值状态色 === */
+  --color-stat-health: #2E7D32;
+  --color-stat-political: #CC0000;
+  --color-stat-impression: #1565C0;
+  --color-stat-popularity: #6A1B9A;
+  --color-stat-teamwork: #2196F3;
+  --color-stat-ability: #1A6B3C;
+  --color-stat-achievement: #B8860B;
+  --color-stat-risk: #E65100;
+
+  /* === 语义色 === */
+  --color-success: #1A6B3C;
+  --color-warning: #E65100;
+  --color-danger: #CC0000;
+  --color-info: #1565C0;
+
+  /* === 特殊用途 === */
+  --color-stamp-red: #C0392B;
+  --color-classified: #8B0000;
+  --color-highlight: #FFEB3B;
+
+  /* === 字体系统 === */
+  --font-formal: "STZhongsong", "华文中宋", "SimSun", "宋体", serif;
+  --font-body: "FangSong", "仿宋", "STFangsong", "华文仿宋", serif;
+  --font-ui: "SimHei", "黑体", "STHeiti", "Microsoft YaHei", sans-serif;
+  --font-number: "Courier New", "Consolas", monospace;
+  --font-headline: "SimHei", "黑体", "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  /* === 间距 === */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* === 圆角 — 官方风格用方角 === */
+  --radius-none: 0;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* === 阴影 === */
+  --shadow-paper: 3px 3px 0 rgba(139, 115, 85, 0.3);
+  --shadow-paper-lg: 5px 5px 0 rgba(139, 115, 85, 0.3), 0 8px 24px rgba(0, 0, 0, 0.2);
+  --shadow-float: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-stamp: 2px 2px 6px rgba(192, 57, 43, 0.4);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.15);
+
+  /* === 过渡 === */
+  --transition-fast: 0.15s ease-out;
+  --transition-normal: 0.25s ease-out;
+  --transition-slow: 0.4s ease-out;
+
+  /* === 布局 === */
+  --header-height: 48px;
+  --footer-height: 40px;
+  --sidebar-width: 280px;
+}

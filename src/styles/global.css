@@ -1,0 +1,298 @@
+/* ==========================================
+   体制内模拟器 — 全局样式
+   ========================================== */
+
+@import './variables.css';
+
+/* === Reset === */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* === 全局焦点样式（可访问性） === */
+*:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* === 基础排版 === */
+html {
+  font-size: 22px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  line-height: 1.8;
+  letter-spacing: 0.5px;
+  overflow-x: hidden;
+}
+
+/* === 公文标题样式 === */
+h1, h2, h3 {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 2px;
+}
+
+h1 {
+  font-size: 38px;
+  color: var(--color-primary);
+}
+
+h2 {
+  font-size: 29px;
+  color: var(--color-ink);
+}
+
+h3 {
+  font-size: 24px;
+  color: var(--color-ink-secondary);
+}
+
+/* === 公文正文 === */
+p {
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 1.85;
+  color: var(--color-ink);
+}
+
+/* === 红头线 === */
+.red-rule {
+  border: none;
+  height: 2px;
+  background: var(--color-primary);
+  margin: var(--space-4) 0;
+}
+
+.red-rule-thick {
+  height: 6px;
+  background: var(--color-primary);
+}
+
+/* === 公文纸卡片 === */
+.paper-card {
+  background: var(--color-paper-white);
+  border: 1px solid var(--color-border-mid);
+  box-shadow: var(--shadow-paper);
+}
+
+.paper-card-formal {
+  background: var(--color-paper-white);
+  border: 1px solid var(--color-border-strong);
+  border-top: 6px solid var(--color-primary);
+  box-shadow: var(--shadow-paper-lg);
+}
+
+/* === 按钮基础 === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-3) var(--space-6);
+  font-family: var(--font-ui);
+  font-size: 19px;
+  letter-spacing: 2px;
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  user-select: none;
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: var(--color-paper);
+}
+.btn-primary:hover {
+  background: var(--color-primary-dark);
+  box-shadow: 0 4px 16px rgba(204, 0, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+}
+.btn-secondary:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, var(--color-gold), var(--color-gold-light));
+  color: white;
+}
+
+/* === 表单元素 — 公文风格 === */
+.form-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--color-border-strong);
+  font-family: var(--font-body);
+  font-size: 20px;
+  color: var(--color-ink);
+  padding: var(--space-2) 0;
+  outline: none;
+  width: 100%;
+  transition: border-color var(--transition-fast);
+}
+.form-input:focus {
+  border-bottom-color: var(--color-primary);
+  border-bottom-style: solid;
+}
+
+.form-radio {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 50%;
+  margin-right: 6px;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all var(--transition-fast);
+}
+.form-radio:checked {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 2px var(--color-paper);
+}
+
+/* === 数值条 === */
+.stat-bar-track {
+  height: 10px;
+  background: var(--color-border-light);
+  border-radius: 0; /* 方角 = 官方感 */
+  overflow: hidden;
+}
+
+.stat-bar-fill {
+  height: 100%;
+  transition: width 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+/* === 行动点 (红色印章圆圈) === */
+.action-dot {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--color-primary);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-fast);
+}
+.action-dot.active {
+  background: var(--color-primary);
+}
+.action-dot.used {
+  background: var(--color-border-light);
+  border-color: var(--color-border-light);
+}
+
+/* === NPC对话便条 === */
+.npc-speech {
+  background: #FFFEF0;
+  border-left: 3px solid var(--color-primary);
+  padding: var(--space-3) var(--space-4);
+  margin: var(--space-3) 0;
+  line-height: 1.8;
+}
+
+.npc-name {
+  font-family: var(--font-headline);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+.npc-title {
+  font-family: var(--font-body);
+  font-size: 15px;
+  color: var(--color-ink-light);
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+
+/* === 选项按钮 === */
+.choice-btn {
+  width: 100%;
+  background: var(--color-paper-white);
+  border: 1px solid var(--color-border-strong);
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-2);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 19px;
+  color: var(--color-ink);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  transition: all var(--transition-fast);
+  line-height: 1.6;
+}
+.choice-btn:hover {
+  background: var(--color-primary-pale);
+  border-color: var(--color-primary);
+  border-left: 3px solid var(--color-primary);
+  padding-left: 14px;
+}
+.choice-btn:active {
+  transform: scale(0.99);
+}
+
+.choice-label {
+  background: var(--color-primary);
+  color: white;
+  font-family: var(--font-headline);
+  font-size: 17px;
+  min-width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* === 滚动条样式 === */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-paper);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-mid);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-border-strong);
+}
+
+/* === 移动端适配 === */
+@media (max-width: 768px) {
+  html {
+    font-size: 19px;
+  }
+  .choice-btn {
+    min-height: 52px;
+    padding: 14px var(--space-4);
+  }
+}
