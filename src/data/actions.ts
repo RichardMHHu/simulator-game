@@ -396,4 +396,23 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
       failureText: '消息走漏了一些，有人开始对你的做法产生警觉。',
     },
   },
+
+  // ===== 项目推进（有项目时可用）=====
+  {
+    id: 'work_on_project',
+    name: '推进专项任务',
+    icon: '📊',
+    category: 'career',
+    description: '投入时间精力推进当前专项任务',
+    staminaCost: 2,
+    maxPerMonth: 3,
+    primaryStat: 'ability',
+    fixedEffects: {
+      stats: { achievement: 2 },
+      hidden: { burnout: 5 },
+      statExplanations: {
+        achievement: '项目推进带来了工作成果',
+      },
+    },
+  },
 ]

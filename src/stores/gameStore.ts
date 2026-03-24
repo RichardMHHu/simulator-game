@@ -114,6 +114,8 @@ export const useGameStore = defineStore('game', () => {
       currentMonthlyTheme: null,
       unlockedActionIds: ['report_to_leader', 'overtime_writing', 'slack_off'],
       actionUnlockNotifications: [],
+      currentProject: null,
+      completedProjects: [],
     }
   }
 
@@ -404,6 +406,8 @@ export const useGameStore = defineStore('game', () => {
       if (gs.currentMonthlyTheme === undefined) gs.currentMonthlyTheme = null
       if (!gs.unlockedActionIds) gs.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
       if (!gs.actionUnlockNotifications) gs.actionUnlockNotifications = []
+      if (gs.currentProject === undefined) gs.currentProject = null
+      if (!gs.completedProjects) gs.completedProjects = []
       state.value = gs
       return true
     } catch {

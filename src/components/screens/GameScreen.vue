@@ -8,6 +8,7 @@ import type { StatKey } from '../../types/game'
 import type { MiniGameResult } from '../../types/events'
 import { getAvatarById } from '../../data/avatars'
 import { verifyRumor } from '../../core/RumorSystem'
+import { getProjectProgress, getProjectRemainingMonths } from '../../core/ProjectSystem'
 import NarrativeBox from '../game/NarrativeBox.vue'
 import ChoicePanel from '../game/ChoicePanel.vue'
 import StatDelta from '../game/StatDelta.vue'
@@ -318,6 +319,19 @@ function dismissUnlockNotifications() {
           </div>
         </div>
 
+        <!-- Project Progress -->
+        <div v-if="store.state.currentProject && !store.state.currentProject.completed && !store.state.currentProject.failed" class="panel-section project-section">
+          <div class="panel-subtitle">📊 专项任务</div>
+          <div class="project-name">{{ store.state.currentProject.name }}</div>
+          <div class="project-bar-track">
+            <div class="project-bar-fill" :style="{ width: getProjectProgress(store.state.currentProject) + '%' }"></div>
+          </div>
+          <div class="project-meta">
+            <span>进度 {{ getProjectProgress(store.state.currentProject) }}%</span>
+            <span>剩余 {{ getProjectRemainingMonths(store.state.currentProject, store.state.player.totalMonths) }} 月</span>
+          </div>
+        </div>
+
         <!-- Rumor Panel -->
         <RumorPanel
           v-if="store.state.rumors.length > 0"
@@ -475,6 +489,12 @@ function dismissUnlockNotifications() {
 .unlock-dismiss { font-family: var(--font-ui); font-size: 12px; padding: 4px 12px; background: var(--color-gold); color: white; border: none; cursor: pointer; }
 .unlock-dismiss:hover { background: var(--color-gold-light); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.project-section { background: var(--color-paper-warm); padding: var(--space-3); border: 1px solid var(--color-border-light); margin-top: var(--space-3); }
+.project-name { font-family: var(--font-ui); font-size: 13px; color: var(--color-ink); margin-bottom: var(--space-2); }
+.project-bar-track { height: 8px; background: var(--color-paper-aged); border-radius: 4px; overflow: hidden; margin-bottom: var(--space-1); }
+.project-bar-fill { height: 100%; background: var(--color-stat-achievement); border-radius: 4px; transition: width 0.3s ease; }
+.project-meta { display: flex; justify-content: space-between; font-family: var(--font-number); font-size: 11px; color: var(--color-ink-faint); }
 
 .stamina-bar { padding: var(--space-3) var(--space-6); border-top: 1px solid var(--color-border-light); display: flex; align-items: center; gap: var(--space-1); background: var(--color-paper-warm); flex-wrap: wrap; }
 .stamina-label { font-family: var(--font-body); font-size: 18px; color: var(--color-ink-secondary); margin-right: var(--space-1); }

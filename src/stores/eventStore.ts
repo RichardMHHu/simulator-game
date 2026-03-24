@@ -18,6 +18,8 @@ import { getMonthlyTheme } from '../core/MonthlyThemeSystem'
 import { generateLocalRumors } from '../core/RumorSystem'
 import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
 import { checkActionUnlocks } from '../core/ActionSystem'
+import { checkProjectAssignment, createProjectInstance, checkProjectDeadline, addProjectEffort } from '../core/ProjectSystem'
+import { PROJECTS } from '../data/projects'
 import { evolveNPCs } from '../core/NPCSystem'
 import { checkEraTransition, updatePolicyHotword } from '../core/EraSystem'
 import { reshuffleFactions } from '../core/FactionSystem'
@@ -125,6 +127,17 @@ export const useEventStore = defineStore('event', () => {
       state.actionUnlockNotifications.push(...newUnlocks)
     }
 
+    // v2.0-release: Check project assignment
+    if (state.currentProject === undefined) state.currentProject = null
+    if (!state.completedProjects) state.completedProjects = []
+    const hasActiveProject = state.currentProject && !state.currentProject.completed && !state.currentProject.failed
+    if (!hasActiveProject) {
+      const newProject = checkProjectAssignment(state)
+      if (newProject) {
+        state.currentProject = createProjectInstance(newProject, state.player.totalMonths)
+      }
+    }
+
     enterActionSelect()
   }
 
@@ -158,6 +171,22 @@ export const useEventStore = defineStore('event', () => {
     usage.lastUsedMonth[actionId] = gameStore.state.player.totalMonths
 
     const result = executeAction(action, gameStore.state)
+
+    // v2.0-release: If this is the project action, add effort
+    if (actionId === 'work_on_project' && gameStore.state.currentProject) {
+      const projResult = addProjectEffort(
+        gameStore.state.currentProject,
+        PROJECTS.find(p => p.id === gameStore.state.currentProject!.projectId)?.effortPerAction ?? 12,
+        gameStore.state,
+      )
+      if (projResult.newMilestones.length > 0) {
+        result.consequenceText += ` 项目进展：${projResult.newMilestones.join('、')}。`
+      }
+      if (projResult.completed) {
+        result.consequenceText += ' 项目圆满完成！'
+      }
+    }
+
     lastActionResult.value = result
     showingActionResult.value = true
 
@@ -443,6 +472,27 @@ export const useEventStore = defineStore('event', () => {
     // 6. 暗线任务 + 成就检查 (月度)
     checkQuestProgress(state)
     checkAchievements(state, 'month_end')
+
+    // 6.5 Project deadline check
+    if (state.currentProject && !state.currentProject.completed && !state.currentProject.failed) {
+      const projectResult = checkProjectDeadline(state)
+      if (projectResult) {
+        const def = PROJECTS.find(p => p.id === state.currentProject!.projectId)
+        if (def) {
+          const effects = projectResult.completed ? def.rewards : def.failurePenalty
+          if (effects.stats) {
+            for (const [k, v] of Object.entries(effects.stats)) {
+              if (typeof v === 'number') {
+                const stat = k as keyof typeof state.player.stats
+                state.player.stats[stat] = Math.max(0, Math.min(100, state.player.stats[stat] + v))
+              }
+            }
+          }
+        }
+        if (!state.completedProjects) state.completedProjects = []
+        state.completedProjects.push({ ...state.currentProject! })
+      }
+    }
 
     // 7. Game Over检查
     const gameOverReason = gameStore.checkGameOver()

@@ -318,6 +318,10 @@ export interface GameState {
   // v2.0: Progressive action unlocking
   unlockedActionIds: string[]
   actionUnlockNotifications: string[]
+
+  // v2.0-release: Project system
+  currentProject: import('../types/projects').ProjectInstance | null
+  completedProjects: import('../types/projects').ProjectInstance[]
 }
 
 /** 事件日志条目 */
