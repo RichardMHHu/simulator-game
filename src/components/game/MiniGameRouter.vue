@@ -3,6 +3,9 @@ import { computed } from 'vue'
 import type { MiniGameConfig, MiniGameResult, SwipeCardData, FaceReadingData } from '../../types/events'
 import SwipeDecision from './SwipeDecision.vue'
 import FaceReading from './FaceReading.vue'
+import MeetingBingo from './MeetingBingo.vue'
+import ToastOrder from './ToastOrder.vue'
+import type { ToastPerson } from './ToastOrder.vue'
 
 const props = defineProps<{
   config: MiniGameConfig
@@ -24,6 +27,16 @@ const faceData = computed(() => {
   return props.config.data as FaceReadingData
 })
 
+const bingoPhrases = computed(() => {
+  if (gameType.value !== 'meeting_bingo') return []
+  return (props.config.data as { phrases: string[] }).phrases
+})
+
+const toastPeople = computed(() => {
+  if (gameType.value !== 'toast_order') return []
+  return (props.config.data as { people: ToastPerson[] }).people
+})
+
 function onComplete(result: MiniGameResult) {
   emit('complete', result)
 }
@@ -40,6 +53,16 @@ function onComplete(result: MiniGameResult) {
     <FaceReading
       v-else-if="gameType === 'face_reading' && faceData"
       :data="faceData"
+      @complete="onComplete"
+    />
+    <MeetingBingo
+      v-else-if="gameType === 'meeting_bingo'"
+      :phrases="bingoPhrases"
+      @complete="onComplete"
+    />
+    <ToastOrder
+      v-else-if="gameType === 'toast_order'"
+      :people="toastPeople"
       @complete="onComplete"
     />
     <div v-else class="minigame-unsupported">

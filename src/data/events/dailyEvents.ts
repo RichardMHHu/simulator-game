@@ -1148,4 +1148,54 @@ export const DAILY_EVENTS: GameEvent[] = [
     ],
     triggerWeight: 2,
   },
+
+  // A39: 又是一场漫长的会（小游戏：会议BINGO）
+  {
+    id: 'a_long_meeting_bingo',
+    title: '关于召开本季度工作推进会的通知',
+    category: 'daily',
+    description: '全体大会，预计两个半小时。你坐在后排，翻开笔记本。领导清了清嗓子，开始了惯例的长篇大论。你决定给自己找点乐子——玩一局"会议BINGO"。',
+    choices: [
+      { id: 'a39_play', text: '开始会议BINGO', label: 'A', effects: { stats: { political: 1 } }, consequence: '你在本子上画了一个九宫格，写上会议常用词。' },
+      { id: 'a39_notes', text: '认真做笔记', label: 'B', effects: { stats: { political: 2, ability: 1 }, hidden: { burnout: 3 } }, consequence: '你认认真真记了满满一页。散会后领导说"把会议纪要整理一下"——看来你的认真被注意到了。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+    minigame: {
+      type: 'meeting_bingo',
+      data: {
+        phrases: [
+          '高质量发展', '统筹推进', '从严从实', '守牢底线',
+          '党建引领', '以人民为中心', '问题导向', '系统思维',
+          '担当作为', '深化改革', '攻坚克难', '久久为功',
+          '提质增效', '协调联动', '落实落细', '精准施策',
+        ],
+      },
+    },
+  },
+
+  // A40: 接待晚宴（小游戏：敬酒排序）
+  {
+    id: 'a_dinner_toast',
+    title: '关于接待省厅考察组晚宴的安排',
+    category: 'daily',
+    description: '晚宴开始了。一桌十个人，从省厅到区里的领导排了一溜。轮到你敬酒了——但问题是，先敬谁？在体制内，敬酒的顺序就是一张考卷。',
+    triggerCondition: { minRankLevel: 1 },
+    choices: [
+      { id: 'a40_play', text: '仔细想想敬酒顺序', label: 'A', effects: { stats: { political: 2 } }, consequence: '你深吸一口气，端起酒杯站了起来。' },
+      { id: 'a40_follow', text: '跟着别人的顺序来', label: 'B', effects: { stats: { political: 1 } }, consequence: '你等前面的人敬完才站起来，照着他的顺序来了一遍。虽然没出彩，但也没出错。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+    minigame: {
+      type: 'toast_order',
+      data: {
+        people: [
+          { name: '王厅长', rank: 9, title: '省厅副厅长' },
+          { name: '刘处长', rank: 7, title: '省厅处长' },
+          { name: '赵局长', rank: 6, title: '市局局长' },
+          { name: '孙副局', rank: 5, title: '市局副局长' },
+          { name: '陈科长', rank: 3, title: '区里科长' },
+        ],
+      },
+    },
+  },
 ]
