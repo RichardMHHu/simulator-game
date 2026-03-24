@@ -1198,4 +1198,51 @@ export const DAILY_EVENTS: GameEvent[] = [
       },
     },
   },
+
+  // A41: 公文写作考核（小游戏：公文填空）
+  {
+    id: 'a_doc_writing_test',
+    title: '关于组织公文写作能力测试的通知',
+    category: 'daily',
+    description: '单位组织公文写作能力测试。你需要在限定时间内完成一份公文，关键位置需要选择最合规的表述。这是展示"笔杆子"实力的好机会。',
+    choices: [
+      { id: 'a41_play', text: '认真作答', label: 'A', effects: { stats: { ability: 2 } }, consequence: '你拿起笔，开始审题。' },
+      { id: 'a41_skip', text: '随便写写交差', label: 'B', effects: { stats: { ability: -1 }, hidden: { mentality: 3 } }, consequence: '你草草写了一份交上去。科长看了一眼放到了最下面那摞里。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+    maxTriggerCount: 2,
+    minigame: {
+      type: 'fill_blank',
+      data: {
+        title: '关于推进重点工作的请示',
+        scenario: '起草一份向上级汇报工作进展的请示文件',
+        blanks: [
+          {
+            context: '根据上级部署要求，我单位',
+            options: ['高度重视，认真落实', '非常重视，抓紧落实', '十分重视，马上落实', '格外重视，迅速落实'],
+            correctIndex: 0,
+            explanation: '"高度重视，认真落实"是最规范的公文表述，体现了态度和行动的结合。',
+          },
+          {
+            context: '现将有关情况',
+            options: ['汇报如下', '报告如下', '通报如下', '反映如下'],
+            correctIndex: 0,
+            explanation: '向上级行文用"汇报"，同级用"通报"，"报告"用于正式报告文种。',
+          },
+          {
+            context: '下一步，我单位将',
+            options: ['进一步加大工作力度', '更加努力地工作', '继续加油干', '全力以赴搞好工作'],
+            correctIndex: 0,
+            explanation: '"进一步加大工作力度"是标准的公文承诺用语，避免口语化表达。',
+          },
+          {
+            context: '以上请示，',
+            options: ['妥否，请批示', '请领导审批', '望予以批准', '请尽快答复'],
+            correctIndex: 0,
+            explanation: '"妥否，请批示"是请示类公文的标准结束语。',
+          },
+        ],
+      },
+    },
+  },
 ]

@@ -6,6 +6,8 @@ import FaceReading from './FaceReading.vue'
 import MeetingBingo from './MeetingBingo.vue'
 import ToastOrder from './ToastOrder.vue'
 import type { ToastPerson } from './ToastOrder.vue'
+import DocumentWriting from './DocumentWriting.vue'
+import type { DocWritingData } from './DocumentWriting.vue'
 
 const props = defineProps<{
   config: MiniGameConfig
@@ -37,6 +39,11 @@ const toastPeople = computed(() => {
   return (props.config.data as { people: ToastPerson[] }).people
 })
 
+const docWritingData = computed(() => {
+  if (gameType.value !== 'fill_blank') return null
+  return props.config.data as DocWritingData
+})
+
 function onComplete(result: MiniGameResult) {
   emit('complete', result)
 }
@@ -63,6 +70,11 @@ function onComplete(result: MiniGameResult) {
     <ToastOrder
       v-else-if="gameType === 'toast_order'"
       :people="toastPeople"
+      @complete="onComplete"
+    />
+    <DocumentWriting
+      v-else-if="gameType === 'fill_blank' && docWritingData"
+      :data="docWritingData"
       @complete="onComplete"
     />
     <div v-else class="minigame-unsupported">
