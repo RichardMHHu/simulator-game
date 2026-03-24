@@ -1065,4 +1065,87 @@ export const DAILY_EVENTS: GameEvent[] = [
       },
     },
   },
+
+  // A33: 公示栏上的名单
+  {
+    id: 'a_notice_board',
+    title: '关于公示有关事项的通知',
+    category: 'daily',
+    description: '公示栏上贴出了一份名单——拟推荐优秀公务员候选人。你扫了一眼，没有你的名字。但你注意到，有个平时业绩不如你的人赫然在列。',
+    choices: [
+      { id: 'a33_accept', text: '坦然接受，继续努力', label: 'A', effects: { hidden: { mentality: -5 } }, consequence: '你告诉自己"是金子总会发光"。但回到座位后，还是盯着天花板发了好一会儿呆。' },
+      { id: 'a33_ask', text: '找领导了解评选标准', label: 'B', effects: { stats: { impression: -2, political: 3 } }, consequence: '"标准是综合考虑的。"领导的回答没有回答任何问题。你明白了——有些标准不在纸上。' },
+      { id: 'a33_compete', text: '暗下决心，下次一定要上榜', label: 'C', effects: { stats: { achievement: 3 }, hidden: { mentality: 5 } }, consequence: '你回到座位，默默制定了一份新的工作计划。不是为了那个名单，而是为了证明给自己看。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A34: 电梯里的尴尬
+  {
+    id: 'a_elevator_awkward',
+    title: '关于文明乘梯的温馨提示',
+    category: 'daily',
+    description: '电梯里就你和局长两个人。从一楼到七楼，大概四十秒。你们面对面站着。你该说什么？什么都不说是不是显得不礼貌？但说什么呢？天气？太俗了。工作？太突然了。',
+    choices: [
+      { id: 'a34_greet', text: '主动打招呼问好', label: 'A', effects: { stats: { impression: 2 } }, consequence: '"局长好，最近工作辛苦了。"你笑着说。局长微笑点头。简单，但得体。有些机会就在四十秒里。' },
+      { id: 'a34_silent', text: '微笑点头，安静站着', label: 'B', effects: { hidden: { mentality: 2 } }, consequence: '你礼貌地点了点头。四十秒过去了，没有一句话。出了电梯你长出一口气。', isEasiestChoice: true },
+      { id: 'a34_chat', text: '找话题聊两句', label: 'C', effects: { stats: { impression: 3, political: 2 }, hidden: { network: 3 } }, consequence: '"局长，上次那个创新项目推进得不错。"你挑了一个不错的话题。局长来了兴致聊了几句。出电梯时他说"有空再聊"。这四十秒值了。' },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A35: 工位上的花
+  {
+    id: 'a_desk_plant',
+    title: '关于办公区域绿化美化的倡议',
+    category: 'daily',
+    description: '隔壁同事的桌上放了一盆多肉，然后整个科室开始了一场绿植竞赛。有人养了绿萝，有人带了仙人掌。领导看了看说："把这股劲用在工作上就好了。"',
+    choices: [
+      { id: 'a35_join', text: '也养一盆，入乡随俗', label: 'A', effects: { stats: { popularity: 2 }, hidden: { mentality: 3, burnout: -3 } }, consequence: '你买了一盆小绿萝放在桌角。浇水的时候你觉得，这可能是整个工作日里最放松的三十秒。' },
+      { id: 'a35_skip', text: '没兴趣，工作要紧', label: 'B', effects: { stats: { achievement: 1 } }, consequence: '你埋头工作。但偶尔看一眼那些花花草草，心里也挺舒服的。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A36: 值班那一夜
+  {
+    id: 'a_night_duty',
+    title: '关于安排夜间值班的通知',
+    category: 'daily',
+    description: '轮到你值夜班了。空荡荡的办公楼里只有你一个人，荧光灯嗡嗡响。桌上放着值班记录本和一台旧电话。你不确定今晚会不会有事——大多数值班夜什么都不会发生，但万一呢？',
+    choices: [
+      { id: 'a36_alert', text: '保持警醒，认真值守', label: 'A', effects: { stats: { political: 2, health: -2 }, hidden: { burnout: 5 } }, consequence: '你强撑着没睡，每小时巡视一遍。凌晨三点电话响了一次，是打错的。天亮后你像行尸走肉一样回家，但值班记录写得很完整。' },
+      { id: 'a36_nap', text: '在沙发上打个盹', label: 'B', effects: { stats: { health: 1 }, hidden: { mentality: 2 } }, consequence: '你在沙发上迷迷糊糊睡了几个小时。还好什么事都没发生。第二天精神还行，但总觉得有点心虚。', isEasiestChoice: true },
+      { id: 'a36_study', text: '趁机学习充电', label: 'C', effects: { stats: { ability: 3 }, hidden: { burnout: 3 } }, consequence: '你打开了一直想看但没时间看的业务资料。安静的夜晚反而效率很高。天亮的时候，你觉得这个夜班比白天上班收获更大。' },
+    ],
+    triggerWeight: 3,
+    seasonalMonth: undefined,
+  },
+
+  // A37: 食堂阿姨的特殊待遇
+  {
+    id: 'a_canteen_auntie',
+    title: '关于改善职工用餐体验的建议',
+    category: 'daily',
+    description: '你发现食堂阿姨每次给你打菜都特别多。今天更夸张——别人一勺，你三勺。排在你后面的同事看了看你的盘子，又看了看自己的，表情复杂。',
+    choices: [
+      { id: 'a37_accept', text: '感恩地接受，以后常打招呼', label: 'A', effects: { stats: { popularity: 1, health: 1 }, hidden: { network: 2 } }, consequence: '你多说了句"谢谢阿姨"。别小看食堂阿姨，在这个单位里，她知道的八卦比你多得多。' },
+      { id: 'a37_share', text: '分一些给同事', label: 'B', effects: { stats: { popularity: 2, teamwork: 1 } }, consequence: '"吃不完，分你点。"你把多出来的菜分给了旁边的同事。小事一桩，但人情都是这么积累的。', isEasiestChoice: true },
+      { id: 'a37_decline', text: '客气地让阿姨少打点', label: 'C', effects: { stats: { political: 1 } }, consequence: '"阿姨，少打点就够了。"你微笑着说。食堂阿姨有些意外，但还是照做了。有时候，公平比面子重要。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A38: 快递到单位
+  {
+    id: 'a_office_delivery',
+    title: '关于规范办公区域收发快递的通知',
+    category: 'daily',
+    description: '你在网上买了一个新键盘，快递送到了单位门口。你去取的时候，正好碰到了领导。领导看了一眼你手里的大箱子，什么都没说就走了。',
+    choices: [
+      { id: 'a38_explain', text: '主动解释"是工作用品"', label: 'A', effects: { stats: { impression: 1 } }, consequence: '"领导，这是键盘，打字多手腕疼所以换一个。"领导嗯了一声。其实他根本不在意，但你的主动解释反而让人觉得你心思细。' },
+      { id: 'a38_ignore', text: '当什么都没发生', label: 'B', effects: { hidden: { mentality: 2 } }, consequence: '你抱着箱子回了工位。其实领导根本不会在意你买了什么，在意的是你——你在意领导怎么看你。', isEasiestChoice: true },
+    ],
+    triggerWeight: 2,
+  },
 ]

@@ -80,6 +80,17 @@ export interface EventChoice {
   narrativeTags?: string[]
 }
 
+/** v2.0-beta: 事件变体 — 同一事件根据条件展现不同内容 */
+export interface EventVariant {
+  condition: Condition          // 变体生效条件
+  title?: string                // 覆盖标题（不设=用父事件）
+  description?: string          // 覆盖描述
+  speaker?: string
+  speakerTitle?: string
+  choices: EventChoice[]        // 变体专属选项
+  minigame?: MiniGameConfig     // 变体专属小游戏
+}
+
 /** 游戏事件定义 */
 export interface GameEvent {
   id: string
@@ -103,6 +114,9 @@ export interface GameEvent {
 
   // v2.0: Mini-game integration
   minigame?: MiniGameConfig
+
+  // v2.0-beta: Event variants
+  variants?: EventVariant[]
 }
 
 /** AI生成的事件响应 */

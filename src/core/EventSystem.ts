@@ -196,6 +196,30 @@ export function selectEvent(events: GameEvent[], state: GameState, recentEventId
   return weighted[weighted.length - 1].event
 }
 
+/**
+ * v2.0-beta: Resolve event variant — returns the resolved event with matching variant applied.
+ * If no variant matches, returns the original event unchanged.
+ */
+export function resolveEventVariant(event: GameEvent, state: GameState): GameEvent {
+  if (!event.variants || event.variants.length === 0) return event
+
+  for (const variant of event.variants) {
+    if (checkCondition(variant.condition, state)) {
+      return {
+        ...event,
+        title: variant.title ?? event.title,
+        description: variant.description ?? event.description,
+        speaker: variant.speaker ?? event.speaker,
+        speakerTitle: variant.speakerTitle ?? event.speakerTitle,
+        choices: variant.choices,
+        minigame: variant.minigame ?? event.minigame,
+        variants: undefined, // Resolved — no more variants
+      }
+    }
+  }
+  return event
+}
+
 /** 获取可用选项（过滤条件不满足的） */
 export function getAvailableChoices(event: GameEvent, state: GameState): EventChoice[] {
   return event.choices.filter(choice => checkCondition(choice.condition, state))

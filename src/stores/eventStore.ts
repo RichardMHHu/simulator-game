@@ -11,7 +11,7 @@ import { useGameStore } from './gameStore'
 import { useSettingsStore } from './settingsStore'
 import { ALL_EVENTS } from '../data/events/index'
 import { ALL_ACTIONS } from '../data/actions'
-import { selectEvent, getAvailableChoices, processChoice, createEventSystemState } from '../core/EventSystem'
+import { selectEvent, getAvailableChoices, processChoice, createEventSystemState, resolveEventVariant } from '../core/EventSystem'
 import { getAvailableActions, executeAction } from '../core/ActionSystem'
 import { processMonthlySettlement } from '../core/GameEngine'
 import { getMonthlyTheme } from '../core/MonthlyThemeSystem'
@@ -265,6 +265,8 @@ export const useEventStore = defineStore('event', () => {
       event = generateProceduralEvent(state)
     }
 
+    // v2.0-beta: Resolve event variant based on current state
+    event = resolveEventVariant(event, state)
     eventState.value.currentEvent = event
     const choices = getAvailableChoices(event, state)
     if (choices.length === 0) {
