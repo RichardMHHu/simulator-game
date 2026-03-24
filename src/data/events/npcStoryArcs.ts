@@ -566,4 +566,427 @@ export const NPC_STORY_ARC_EVENTS: GameEvent[] = [
     maxTriggerCount: 1,
     isUnique: true,
   },
+
+  // ============================================
+  // ARC 5: 王建国 — "老黄牛的最后一站" (3 events)
+  // Chain: wang_legacy → wang_crisis → wang_farewell
+  // ============================================
+
+  {
+    id: 'arc_wang_legacy',
+    title: '关于传帮带工作的安排',
+    category: 'emotional',
+    description: '王建国把你叫到茶水间，掏出一个旧文件夹："这是我这些年攒的各种模板、范文、注意事项。你拿着，以后用得着。"你翻了翻——厚厚一叠，每一页都有手写批注。',
+    requiresNPC: 'wang_jianguo',
+    triggerCondition: { notHasNarrativeTag: 'wang_arc_started' },
+    choices: [
+      {
+        id: 'arc_w1_treasure',
+        text: '如获至宝，认真学习',
+        label: 'A',
+        effects: { stats: { ability: 5 }, hidden: { network: 8, mentality: 5 } },
+        consequence: '你花了三个晚上把文件夹翻了一遍。里面不只是模板，更是二十年的经验沉淀——哪些事领导在意，哪些坑千万别踩，全在里面了。',
+        narrativeTags: ['wang_arc_started', 'wang_student'],
+      },
+      {
+        id: 'arc_w1_polite',
+        text: '礼貌收下，偶尔翻翻',
+        label: 'B',
+        effects: { hidden: { mentality: 2 } },
+        consequence: '"谢谢王哥。"你把文件夹放在了抽屉最里面。也许哪天会看吧。也许不会。',
+        narrativeTags: ['wang_arc_started'],
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_wang_crisis',
+    title: '关于老同志健康状况的关注',
+    category: 'emotional',
+    description: '王建国在办公室突然捂着胸口倒下了。同事们手忙脚乱地叫了急救车。到了医院，医生说是心梗，抢救过来了但需要住院观察。你站在病房外，看着躺在床上插满管子的老王，想起他平时总说"我身体棒得很"。',
+    requiresNPC: 'wang_jianguo',
+    triggerCondition: { hasNarrativeTag: 'wang_arc_started' },
+    choices: [
+      {
+        id: 'arc_w2_stay',
+        text: '请假陪护，帮忙联系家属',
+        label: 'A',
+        effects: {
+          stats: { popularity: 5, impression: -2 },
+          hidden: { network: 5, family: -3, mentality: 5 },
+        },
+        consequence: '你在医院守了两天，帮他联系了外地的女儿。老王醒来第一眼看到你，眼泪就下来了："你这孩子……"有些情分，不是用"人脉"两个字能概括的。',
+        narrativeTags: ['wang_cared'],
+      },
+      {
+        id: 'arc_w2_visit',
+        text: '下班后去探望',
+        label: 'B',
+        effects: { stats: { popularity: 2 }, hidden: { mentality: 3 } },
+        consequence: '你买了水果去看他。老王嘴上说"不用来"，但眼里全是感动。病房里来看他的人不多——退休在即的老同志，已经不在大家的社交重点了。',
+        isEasiestChoice: true,
+        narrativeTags: ['wang_visited'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_wang_farewell',
+    title: '关于欢送王建国同志退休的通知',
+    category: 'emotional',
+    description: '王建国退休了。欢送会上，领导说了些场面话，同事们拍了拍手。简单的仪式十分钟就结束了。老王站起来想说什么，但最终只说了句"谢谢大家"。散场后他一个人在收拾办公桌，你走过去。',
+    requiresNPC: 'wang_jianguo',
+    triggerCondition: { hasNarrativeTag: 'wang_arc_started' },
+    choices: [
+      {
+        id: 'arc_w3_together',
+        text: '陪他收拾，请他吃最后一顿饭',
+        label: 'A',
+        effects: {
+          stats: { popularity: 5 },
+          hidden: { mentality: 10, network: 5 },
+        },
+        consequence: '你帮他把二十年的东西装了两个箱子。饭桌上他喝了不少，说了很多平时不会说的话。"年轻人，记住老王一句话——做个好人比做个好官重要。"你把这句话记了很久很久。',
+        narrativeTags: ['wang_arc_end_close'],
+      },
+      {
+        id: 'arc_w3_wave',
+        text: '在楼下送他上车',
+        label: 'B',
+        effects: { hidden: { mentality: 5 } },
+        consequence: '你帮他提箱子送到车上。他拍了拍你的肩膀："好好干。"车开走了，你看着空空的车位发了一会儿呆。',
+        isEasiestChoice: true,
+        narrativeTags: ['wang_arc_end_simple'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // ============================================
+  // ARC 6: 孙晓梅 — "材料圣手的蜕变" (3 events)
+  // Chain: sun_collaborate → sun_struggle → sun_growth
+  // ============================================
+
+  {
+    id: 'arc_sun_collaborate',
+    title: '关于联合起草重要文件的安排',
+    category: 'daily',
+    description: '领导安排你和孙晓梅一起写一份重要报告。她是出了名的"材料圣手"，但也出了名的内向不爱说话。合作第一天，她把一份详尽的提纲推到你面前，一个字都没多说。',
+    requiresNPC: 'sun_xiaomei',
+    triggerCondition: { notHasNarrativeTag: 'sun_arc_started' },
+    choices: [
+      {
+        id: 'arc_s1_lead',
+        text: '主动承担沟通协调，让她专心写',
+        label: 'A',
+        effects: { stats: { teamwork: 5, ability: 3 }, hidden: { network: 5 } },
+        consequence: '你负责跑部门、收数据、跟领导对接，她负责写。这种分工出奇地高效——报告质量极高，领导连连称赞。你们默默形成了一个最佳搭档。',
+        narrativeTags: ['sun_arc_started', 'sun_partner'],
+      },
+      {
+        id: 'arc_s1_split',
+        text: '各写各的部分，最后合并',
+        label: 'B',
+        effects: { stats: { ability: 2 } },
+        consequence: '你们各写了一半。合并的时候发现风格差异很大——她的部分严谨规范，你的部分生动但不够正式。最终花了很多时间统一风格。',
+        narrativeTags: ['sun_arc_started'],
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_sun_struggle',
+    title: '关于心理健康关注的提示',
+    category: 'emotional',
+    description: '你注意到孙晓梅最近状态很差——交上来的材料开始出错，午饭经常不吃，有一次你看到她在楼梯间默默流泪。你从同事那里打听到她被领导批评了，而且家里也出了些事。',
+    requiresNPC: 'sun_xiaomei',
+    triggerCondition: { hasNarrativeTag: 'sun_arc_started' },
+    choices: [
+      {
+        id: 'arc_s2_support',
+        text: '找个安静的地方跟她谈谈',
+        label: 'A',
+        effects: {
+          stats: { teamwork: 5, popularity: 3 },
+          hidden: { network: 8, mentality: 3 },
+        },
+        consequence: '你请她去了附近的咖啡馆。她沉默了很久，然后像决堤一样说了很多——工作压力、家庭问题、对未来的迷茫。你只是安静地听。有时候，一个愿意听的人比任何建议都重要。',
+        narrativeTags: ['sun_supported'],
+      },
+      {
+        id: 'arc_s2_work',
+        text: '默默帮她分担一些工作',
+        label: 'B',
+        effects: { stats: { teamwork: 3 }, hidden: { burnout: 5 } },
+        consequence: '你没有挑明，只是把一些能分担的活接了过来。她发现后给你发了一条消息："谢谢。"只有两个字，但你知道分量很重。',
+        isEasiestChoice: true,
+        narrativeTags: ['sun_helped_quietly'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_sun_growth',
+    title: '关于表彰先进工作者的决定',
+    category: 'emotional',
+    description: '年终表彰大会上，孙晓梅获得了"先进工作者"称号。上台发言时，一向内向的她说了一段话，其中有一句："感谢一位同事在我最困难的时候没有放弃我。"她没说是谁，但看向了你的方向。',
+    requiresNPC: 'sun_xiaomei',
+    triggerCondition: { hasNarrativeTag: 'sun_arc_started' },
+    choices: [
+      {
+        id: 'arc_s3_proud',
+        text: '为她高兴，台下鼓掌',
+        label: 'A',
+        effects: { stats: { popularity: 3 }, hidden: { mentality: 8, network: 5 } },
+        consequence: '你使劲鼓掌。散会后她走过来，难得地笑了："以后有什么材料需要帮忙的，找我。"一个"材料圣手"的承诺，在体制内的价值超过你的想象。',
+        narrativeTags: ['sun_arc_end_ally'],
+      },
+      {
+        id: 'arc_s3_nod',
+        text: '低调回应，心照不宣',
+        label: 'B',
+        effects: { hidden: { mentality: 5 } },
+        consequence: '你微微点头。有些情谊不需要宣之于口。',
+        isEasiestChoice: true,
+        narrativeTags: ['sun_arc_end_quiet'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // ============================================
+  // ARC 7: 周慧敏 — "铁面无私的代价" (3 events)
+  // Chain: zhou_encounter → zhou_test → zhou_choice
+  // ============================================
+
+  {
+    id: 'arc_zhou_encounter',
+    title: '关于加强纪律教育的通知',
+    category: 'daily',
+    description: '周慧敏调到了纪检监察室。她来科里做廉政谈话时，态度公事公办、一丝不苟。同事们背后议论："这个人太认真了，以后小心点。"但你注意到她谈话结束后，独自一人在走廊站了很久。',
+    requiresNPC: 'zhou_huimin',
+    triggerCondition: { notHasNarrativeTag: 'zhou_arc_started' },
+    choices: [
+      {
+        id: 'arc_zh1_approach',
+        text: '找机会跟她聊聊',
+        label: 'A',
+        effects: { stats: { political: 3 }, hidden: { network: 3, mentality: 3 } },
+        consequence: '"同事们都怕你呢。"你开玩笑说。她苦笑："做纪检的，被人怕是常态，被人恨也是常态。但总得有人做。"你发现铁面背后也有柔软。',
+        narrativeTags: ['zhou_arc_started', 'zhou_friendly'],
+      },
+      {
+        id: 'arc_zh1_avoid',
+        text: '敬而远之',
+        label: 'B',
+        effects: { hidden: { mentality: 2 } },
+        consequence: '纪检的人少打交道为妙。你跟大家一样，见到她就绕着走。',
+        narrativeTags: ['zhou_arc_started'],
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_zhou_test',
+    title: '关于某同志反映问题的初步核查',
+    category: 'fate',
+    description: '周慧敏找到你："有人举报你们科室存在违规报销问题。我需要你配合调查。"你知道科里确实有些不太规范的地方，但都是"惯例"——大家都这么做。现在她要你交出真实的账目。',
+    requiresNPC: 'zhou_huimin',
+    triggerCondition: { hasNarrativeTag: 'zhou_arc_started' },
+    choices: [
+      {
+        id: 'arc_zh2_cooperate',
+        text: '完全配合，提供真实材料',
+        label: 'A',
+        effects: {
+          stats: { political: 8, teamwork: -5, risk: -5 },
+          hidden: { discipline: -10, orgScore: 5 },
+          statExplanations: {
+            political: '你选择了站在规矩这一边',
+            teamwork: '科室同事觉得你"胳膊肘往外拐"',
+          },
+        },
+        consequence: '你把真实账目交了出来。科长脸色铁青地看着你。但周慧敏在报告里写了一句："某某同志主动配合调查，态度端正。"这句话的分量，日后你会明白。',
+        narrativeTags: ['zhou_cooperated'],
+      },
+      {
+        id: 'arc_zh2_balance',
+        text: '交出材料，但不主动提供额外信息',
+        label: 'B',
+        effects: {
+          stats: { political: 3 },
+          hidden: { mentality: -5 },
+        },
+        consequence: '你按要求提供了材料，没有多说也没有少说。周慧敏看了你一眼，没有追问。你松了一口气，但心里不太踏实。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_zhou_choice',
+    title: '关于纪检干部工作交流的通知',
+    category: 'life_choice',
+    description: '周慧敏被提拔为纪检组副组长。上任前她找你："组织上让我推荐一个人做纪检联络员。我第一个想到的是你。这个位置不讨好、容易得罪人，但对你的仕途有加分。你考虑一下。"',
+    requiresNPC: 'zhou_huimin',
+    triggerCondition: { hasNarrativeTag: 'zhou_arc_started' },
+    choices: [
+      {
+        id: 'arc_zh3_accept',
+        text: '接受，愿意做纪检联络员',
+        label: 'A',
+        effects: {
+          stats: { political: 10, popularity: -5, risk: -8 },
+          hidden: { discipline: -15, orgScore: 10 },
+          addTag: '靠得住',
+          statExplanations: {
+            political: '纪检背景是一块金字招牌',
+            popularity: '同事们对你更加忌惮了',
+          },
+        },
+        consequence: '你成了科里的纪检联络员。从此开会多了，应酬少了，背后议论多了，但睡得更安稳了。周慧敏说："欢迎加入不受欢迎的队伍。"你笑了。',
+        narrativeTags: ['zhou_arc_end_joined'],
+      },
+      {
+        id: 'arc_zh3_decline',
+        text: '感谢信任，但还是算了',
+        label: 'B',
+        effects: {
+          stats: { political: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '"我性格不太合适……"你婉拒了。周慧敏理解地点点头。她找了另一个人，但你们之间的关系并没有因此变淡。有些尊重超越了选择。',
+        narrativeTags: ['zhou_arc_end_respect'],
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // ============================================
+  // ARC 8: 陈大志 — "佛系青年的觉醒" (3 events)
+  // Chain: chen_zen → chen_wake → chen_path
+  // ============================================
+
+  {
+    id: 'arc_chen_zen',
+    title: '关于职工业余生活调查的通知',
+    category: 'daily',
+    description: '午休时你发现陈大志在看哲学书——尼采的《查拉图斯特拉如是说》。"你看这个？"你有些意外。他笑了笑："体制内的工作嘛，得找点精神寄托。"他的桌上还放着一把吉他。',
+    requiresNPC: 'chen_dazhi',
+    triggerCondition: { notHasNarrativeTag: 'chen_arc_started' },
+    choices: [
+      {
+        id: 'arc_c1_chat',
+        text: '坐下来聊聊',
+        label: 'A',
+        effects: { hidden: { mentality: 8, burnout: -5 } },
+        consequence: '你们聊了一个小时，从哲学到音乐到人生。陈大志说："我不是没有野心，我只是想清楚了什么对我最重要。"你发现"佛系"也许不是无能，而是一种选择。',
+        narrativeTags: ['chen_arc_started', 'chen_close'],
+      },
+      {
+        id: 'arc_c1_pass',
+        text: '笑笑就走了',
+        label: 'B',
+        effects: { hidden: { mentality: 2 } },
+        consequence: '"有意思。"你笑着走开了。每个人有每个人的活法。',
+        narrativeTags: ['chen_arc_started'],
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_chen_wake',
+    title: '关于紧急事务处理的表彰',
+    category: 'fate',
+    description: '一场突发暴雨引发了城区内涝。所有人都在忙着写报告、请示领导、等指令。陈大志默默穿上雨衣就出去了——他跑到最严重的几个点拍照记录、疏导交通、帮居民转移物资。直到晚上十点才回来，浑身湿透。',
+    requiresNPC: 'chen_dazhi',
+    triggerCondition: { hasNarrativeTag: 'chen_arc_started' },
+    choices: [
+      {
+        id: 'arc_c2_respect',
+        text: '给他递上热水和毛巾',
+        label: 'A',
+        effects: { stats: { teamwork: 3 }, hidden: { mentality: 8 } },
+        consequence: '你递给他热水。他喝了一口说："有些事想做就去做了，不需要等通知。"那一刻你觉得，也许平时最"佛系"的人，骨子里反而最有担当。',
+        narrativeTags: ['chen_respect'],
+      },
+      {
+        id: 'arc_c2_report',
+        text: '帮他向领导汇报他的表现',
+        label: 'B',
+        effects: { stats: { teamwork: 5, impression: 2 } },
+        consequence: '你跟领导说了陈大志的事。领导有些意外："这个小陈，平时看着不声不响的……"第二天会上点名表扬了他。陈大志有些不好意思，但你看到他嘴角微微上扬。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  {
+    id: 'arc_chen_path',
+    title: '关于人生选择的对话',
+    category: 'emotional',
+    description: '陈大志告诉你他在考虑辞职——不是因为不满，而是他通过了一个公益组织的面试。"我想做点更有意义的事。"他看着你，"你觉得我是不是疯了？"',
+    requiresNPC: 'chen_dazhi',
+    triggerCondition: { hasNarrativeTag: 'chen_arc_started' },
+    choices: [
+      {
+        id: 'arc_c3_support',
+        text: '支持他追求理想',
+        label: 'A',
+        effects: {
+          stats: { popularity: 3 },
+          hidden: { mentality: 10 },
+        },
+        consequence: '"不疯。知道自己想要什么并且敢去追的人，比大多数人都清醒。"他眼睛亮了。三个月后他真的辞了职。朋友圈里全是他在山区支教的照片，笑容比在办公室里明亮了十倍。',
+        narrativeTags: ['chen_arc_end_free'],
+      },
+      {
+        id: 'arc_c3_caution',
+        text: '建议他三思，编制不容易',
+        label: 'B',
+        effects: { hidden: { mentality: -3 } },
+        consequence: '"大志，编制来之不易啊……"你说了一些现实的考量。他沉默了。最终他没有辞职，但你能感觉到他的眼神里少了点什么。有时候，最残忍的建议是最理智的建议。',
+        isEasiestChoice: true,
+        narrativeTags: ['chen_arc_end_stayed'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
 ]
