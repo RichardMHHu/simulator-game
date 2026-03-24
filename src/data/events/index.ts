@@ -9,6 +9,7 @@ import { FATE_EVENTS } from './fateEvents'
 import { ERA_EVENTS } from './eraEvents'
 import { LEADER_EVENTS } from './leaderEvents'
 import { NPC_RANDOM_EVENTS } from './npcRandomEvents'
+import { NPC_STORY_ARC_EVENTS } from './npcStoryArcs'
 import { originSpecialtyEvents } from './originSpecialtyEvents'
 import type { GameEvent } from '../../types/events'
 
@@ -21,6 +22,7 @@ export const ALL_EVENTS: GameEvent[] = [
   ...ERA_EVENTS,
   ...LEADER_EVENTS,
   ...NPC_RANDOM_EVENTS,
+  ...NPC_STORY_ARC_EVENTS,
   ...originSpecialtyEvents,
 ]
 
@@ -34,4 +36,4 @@ export function getEventById(id: string): GameEvent | undefined {
   return ALL_EVENTS.find(e => e.id === id)
 }
 
-export { DAILY_EVENTS, LIFE_CHOICE_EVENTS, EMOTIONAL_EVENTS, FATE_EVENTS, ERA_EVENTS, LEADER_EVENTS, NPC_RANDOM_EVENTS, originSpecialtyEvents }
+export { DAILY_EVENTS, LIFE_CHOICE_EVENTS, EMOTIONAL_EVENTS, FATE_EVENTS, ERA_EVENTS, LEADER_EVENTS, NPC_RANDOM_EVENTS, NPC_STORY_ARC_EVENTS, originSpecialtyEvents }
