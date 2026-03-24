@@ -100,6 +100,9 @@ export interface GameEvent {
   isUnique?: boolean            // 是否唯一触发
   requiresNPC?: string          // 需要特定NPC在场
   seasonalMonth?: Month         // 特定月份才触发
+
+  // v2.0: Mini-game integration
+  minigame?: MiniGameConfig
 }
 
 /** AI生成的事件响应 */
@@ -126,6 +129,54 @@ export interface ChoiceHistoryEntry {
   year: number
   category: EventCategory
   narrativeTags?: string[]
+}
+
+// ==========================================
+// v2.0: Mini-game types
+// ==========================================
+
+export type MiniGameType = 'swipe' | 'face_reading' | 'meeting_bingo' | 'toast_order' | 'proofread' | 'fill_blank' | 'seating' | 'budget' | 'public_opinion' | 'speech' | 'circulation' | 'corridor'
+
+export interface MiniGameConfig {
+  type: MiniGameType
+  data: unknown
+  timeLimit?: number
+  difficulty?: 'easy' | 'normal' | 'hard'
+}
+
+export interface MiniGameResult {
+  score: number
+  effects: ChoiceEffect
+  consequenceText: string
+  bonusTags?: import('./game').ReputationTag[]
+  achievementId?: string
+}
+
+export interface SwipeCardData {
+  text: string
+  leftLabel: string
+  rightLabel: string
+  leftEffects: ChoiceEffect
+  rightEffects: ChoiceEffect
+  leftPreview: string
+  rightPreview: string
+}
+
+export interface FaceReadingData {
+  npcName: string
+  scenario: string
+  expressions: Array<{
+    browAngle: number
+    mouthCurve: number
+    eyeDirection: 'left' | 'center' | 'right' | 'down'
+    attitude: 'approve' | 'hesitate' | 'disapprove' | 'testing'
+  }>
+  choices: Array<{
+    text: string
+    correctForAttitude: string
+    effects: ChoiceEffect
+    wrongEffects: ChoiceEffect
+  }>
 }
 
 /** 事件系统状态 */

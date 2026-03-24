@@ -108,6 +108,12 @@ export const useGameStore = defineStore('game', () => {
         helpedAllCitizens: false,
         konamiActivated: false,
       },
+
+      // v2.0 fields
+      rumors: [],
+      currentMonthlyTheme: null,
+      unlockedActionIds: ['report_to_leader', 'overtime_writing', 'slack_off'],
+      actionUnlockNotifications: [],
     }
   }
 
@@ -393,6 +399,11 @@ export const useGameStore = defineStore('game', () => {
       if (!gs.npcInteractionCooldown) {
         gs.npcInteractionCooldown = {}
       }
+      // v2.0 migration
+      if (!gs.rumors) gs.rumors = []
+      if (gs.currentMonthlyTheme === undefined) gs.currentMonthlyTheme = null
+      if (!gs.unlockedActionIds) gs.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
+      if (!gs.actionUnlockNotifications) gs.actionUnlockNotifications = []
       state.value = gs
       return true
     } catch {

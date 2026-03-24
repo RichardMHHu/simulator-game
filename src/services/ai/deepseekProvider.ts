@@ -1,8 +1,8 @@
 import type { AIConfig, AIGameContext, IAIProvider } from '../../types/ai'
 import type { AIDialogueResponse } from '../../types/events'
-import type { StatKey } from '../../types/game'
+import type { StatKey, GameState, Rumor } from '../../types/game'
 import { STAT_CONFIG } from '../../types/game'
-import { buildSystemPrompt, buildUserPrompt } from './promptBuilder'
+import { buildSystemPrompt, buildUserPrompt, buildRumorSystemPrompt, buildRumorUserPrompt, buildMentorSystemPrompt, buildMentorUserPrompt } from './promptBuilder'
 
 const DEFAULT_URLS: Record<string, string> = {
   deepseek: 'https://api.deepseek.com/v1',
@@ -23,41 +23,12 @@ export class OpenAICompatibleProvider implements IAIProvider {
   }
 
   async generateDialogue(context: AIGameContext): Promise<AIDialogueResponse> {
-    const controller = new AbortController()
-    const timeout = setTimeout(() => controller.abort(), 15000)
-
-    try {
-      const response = await fetch(`${this.baseUrl}/chat/completions`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${this.config.apiKey}`,
-        },
-        body: JSON.stringify({
-          model: this.config.model,
-          messages: [
-            { role: 'system', content: buildSystemPrompt() },
-            { role: 'user', content: buildUserPrompt(context, context.narrativeMemory) },
-          ],
-          temperature: 0.85,
-          max_tokens: 1024,
-        }),
-        signal: controller.signal,
-      })
-
-      if (!response.ok) {
-        const errBody = await response.text().catch(() => '')
-        throw new Error(`API error ${response.status}: ${errBody.slice(0, 200)}`)
-      }
-
-      const data = await response.json()
-      const content = data.choices?.[0]?.message?.content
-      if (!content) throw new Error('Empty response from AI')
-
-      return this.parseResponse(content)
-    } finally {
-      clearTimeout(timeout)
-    }
+    const content = await this.chatCompletion(
+      buildSystemPrompt(),
+      buildUserPrompt(context, context.narrativeMemory),
+      1024,
+    )
+    return this.parseResponse(content)
   }
 
   async testConnection(): Promise<boolean> {
@@ -81,6 +52,90 @@ export class OpenAICompatibleProvider implements IAIProvider {
       return response.ok
     } catch {
       return false
+    } finally {
+      clearTimeout(timeout)
+    }
+  }
+
+  async generateRumors(state: GameState): Promise<Rumor[]> {
+    const content = await this.chatCompletion(
+      buildRumorSystemPrompt(),
+      buildRumorUserPrompt(state),
+      512,
+    )
+
+    let jsonStr = content.trim()
+    const codeBlockMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/)
+    if (codeBlockMatch) jsonStr = codeBlockMatch[1].trim()
+
+    const parsed = JSON.parse(jsonStr)
+    if (!parsed.rumors || !Array.isArray(parsed.rumors)) {
+      throw new Error('Invalid AI rumor response')
+    }
+
+    return parsed.rumors.slice(0, 3).map((r: any, i: number) => ({
+      id: `ai_rumor_${state.player.totalMonths}_${i}`,
+      text: String(r.text || '').slice(0, 80),
+      truthLevel: ['true', 'false', 'half'].includes(r.truthLevel) ? r.truthLevel : 'half',
+      verified: false,
+      month: state.player.totalMonths,
+      relatedSystem: r.relatedSystem || 'unknown',
+    }))
+  }
+
+  async getMentorAdvice(state: GameState): Promise<{ advice: string; mood: string }> {
+    const content = await this.chatCompletion(
+      buildMentorSystemPrompt(),
+      buildMentorUserPrompt(state),
+      512,
+    )
+
+    let jsonStr = content.trim()
+    const codeBlockMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/)
+    if (codeBlockMatch) jsonStr = codeBlockMatch[1].trim()
+
+    const parsed = JSON.parse(jsonStr)
+    return {
+      advice: String(parsed.advice || '稳中求进吧，年轻人。').slice(0, 400),
+      mood: ['关心', '担忧', '欣慰', '感慨', '严肃'].includes(parsed.mood) ? parsed.mood : '关心',
+    }
+  }
+
+  /**
+   * Shared chat completion call used by all AI methods.
+   */
+  private async chatCompletion(systemPrompt: string, userPrompt: string, maxTokens: number): Promise<string> {
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 15000)
+
+    try {
+      const response = await fetch(`${this.baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${this.config.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: this.config.model,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+          temperature: 0.85,
+          max_tokens: maxTokens,
+        }),
+        signal: controller.signal,
+      })
+
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => '')
+        throw new Error(`API error ${response.status}: ${errBody.slice(0, 200)}`)
+      }
+
+      const data = await response.json()
+      const content = data.choices?.[0]?.message?.content
+      if (!content) throw new Error('Empty response from AI')
+      return content
     } finally {
       clearTimeout(timeout)
     }

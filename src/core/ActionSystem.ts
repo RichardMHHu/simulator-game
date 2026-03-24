@@ -9,9 +9,12 @@ import { checkCondition, processChoice } from './EventSystem'
 import type { ChoiceResult } from './EventSystem'
 import { getActionEffectiveness } from '../data/originSpecialtyModifiers'
 
+/** Initial actions available from month 1 (no unlock needed) */
+const INITIAL_ACTION_IDS = ['report_to_leader', 'overtime_writing', 'slack_off']
+
 /**
  * 获取当前可用的自主行动列表
- * 过滤条件：解锁条件 + 冷却 + 月内次数 + 体力
+ * 过滤条件：解锁状态 + 冷却 + 月内次数 + 体力
  */
 export function getAvailableActions(
   actions: VoluntaryAction[],
@@ -19,13 +22,8 @@ export function getAvailableActions(
   usage: ActionUsageState,
 ): VoluntaryAction[] {
   return actions.filter(action => {
-    // 解锁条件
-    if (action.unlockCondition && !checkCondition(action.unlockCondition, state)) {
-      return false
-    }
-
-    // 人脉经营的特殊检查：network >= 20
-    if (action.id === 'networking' && state.player.hidden.network < 20) {
+    // v2.0: Progressive unlock check
+    if (!isActionUnlocked(action, state)) {
       return false
     }
 
@@ -51,19 +49,93 @@ export function getAvailableActions(
 }
 
 /**
+ * Check if an action is unlocked (available to use).
+ * Initial actions are always unlocked. Others need to be in unlockedActionIds.
+ */
+function isActionUnlocked(action: VoluntaryAction, state: GameState): boolean {
+  if (INITIAL_ACTION_IDS.includes(action.id)) return true
+  if (!action.unlockCondition) return true
+  return state.unlockedActionIds?.includes(action.id) ?? false
+}
+
+/**
  * 检查行动是否被锁定（用于UI显示）
  */
 export function isActionLocked(
   action: VoluntaryAction,
   state: GameState,
 ): boolean {
-  if (action.unlockCondition && !checkCondition(action.unlockCondition, state)) {
-    return true
-  }
-  if (action.id === 'networking' && state.player.hidden.network < 20) {
-    return true
-  }
+  if (!isActionUnlocked(action, state)) return true
   return false
+}
+
+/**
+ * v2.0: Check which actions should be newly unlocked.
+ * Returns IDs of actions whose conditions are now met but aren't unlocked yet.
+ */
+export function checkActionUnlocks(
+  actions: VoluntaryAction[],
+  state: GameState,
+): string[] {
+  const newlyUnlocked: string[] = []
+  const alreadyUnlocked = state.unlockedActionIds ?? []
+
+  for (const action of actions) {
+    if (INITIAL_ACTION_IDS.includes(action.id)) continue
+    if (alreadyUnlocked.includes(action.id)) continue
+    if (!action.unlockCondition) continue
+
+    // Check if unlock condition is met
+    if (checkCondition(action.unlockCondition, state)) {
+      // Special check for networking
+      if (action.id === 'networking' && state.player.hidden.network < 20) continue
+      newlyUnlocked.push(action.id)
+    }
+  }
+
+  return newlyUnlocked
+}
+
+/**
+ * v2.0: Get unlock hint text for a locked action.
+ */
+export function getActionUnlockHint(action: VoluntaryAction): string {
+  if (!action.unlockCondition) return '条件未知'
+  const cond = action.unlockCondition
+  const hints: string[] = []
+  if (cond.minStat) {
+    for (const [key, val] of Object.entries(cond.minStat)) {
+      if (val && val > 0) {
+        const labels: Record<string, string> = {
+          health: '身体健康', political: '政治觉悟', impression: '领导印象',
+          popularity: '群众基础', teamwork: '团结同事', ability: '业务能力',
+          achievement: '政绩产出', risk: '风险指数',
+        }
+        hints.push(`${labels[key] ?? key} ≥ ${val}`)
+      }
+    }
+  }
+  if (cond.minHidden) {
+    for (const [key, val] of Object.entries(cond.minHidden)) {
+      if (val && typeof val === 'number' && val > 0) {
+        const labels: Record<string, string> = {
+          network: '人脉深度', burnout: '疲劳值', family: '家庭幸福',
+          orgScore: '组织评价', mentality: '心态值',
+        }
+        hints.push(`${labels[key] ?? key} ≥ ${val}`)
+      }
+    }
+  }
+  if (cond.maxHidden) {
+    for (const [key, val] of Object.entries(cond.maxHidden)) {
+      if (val && typeof val === 'number') {
+        const labels: Record<string, string> = { family: '家庭幸福' }
+        hints.push(`${labels[key] ?? key} ≤ ${val}`)
+      }
+    }
+  }
+  if (cond.minRankLevel) hints.push(`职级 ≥ ${cond.minRankLevel}`)
+  return hints.length > 0 ? hints.join('，') + ' 时解锁' : '满足特定条件后解锁'
 }
 
 /**

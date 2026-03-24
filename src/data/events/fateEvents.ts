@@ -472,4 +472,247 @@ export const FATE_EVENTS: GameEvent[] = [
     triggerWeight: 4,
     maxTriggerCount: 2,
   },
+
+  // D9: 网络舆情突发
+  {
+    id: 'd_online_scandal',
+    title: '关于应对网络舆情的紧急通知',
+    category: 'fate',
+    description: '一条短视频在本地论坛疯传——有人拍到你单位的公车停在高档会所门口。视频里的车牌号是你科室的。领导震怒："查！谁用的车？"你知道那天是你出去办事顺路停了一下，买了个东西。但视频里看不出你买东西的画面。',
+    triggerCondition: { era: 'digital', minRankLevel: 2 },
+    choices: [
+      {
+        id: 'd9_explain',
+        text: '立即向领导说明真相',
+        label: 'A',
+        effects: {
+          stats: { impression: -3, risk: -5, political: 3 },
+          hidden: { mentality: -5, discipline: -3 },
+          statExplanations: {
+            impression: '虽然是误会但领导觉得你不够谨慎',
+            risk: '主动说明降低了被调查的风险',
+            political: '坦诚面对体现政治素养',
+          },
+        },
+        consequence: '"以后注意影响！"领导虽然信了，但余怒未消。同事们看你的眼神也有些复杂。在这个时代，解释的成本比过错本身还高。',
+        narrativeTags: ['digital_scrutiny'],
+      },
+      {
+        id: 'd9_evidence',
+        text: '调取附近监控自证清白',
+        label: 'B',
+        effects: {
+          stats: { risk: -8, ability: 3 },
+          hidden: { mentality: -3 },
+        },
+        consequence: '你花了两天调监控、找店家证明、写情况说明。真相大白了，但这两天你什么正事都没干。时代变了，自证清白也是一种能力。',
+      },
+      {
+        id: 'd9_silent',
+        text: '不作声，看看会不会过去',
+        label: 'C',
+        effects: {
+          stats: { risk: 12 },
+          hidden: { discipline: 8, mentality: -10 },
+        },
+        consequence: '你赌热度会过去。但三天后纪委来电话了——"例行了解一下情况"。你的心沉到了谷底。',
+        isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 1,
+          effects: { stats: { impression: -10, risk: 5 } },
+          description: '纪委正式立案初查，虽然最终澄清了，但你的名字上了"重点关注"名单。',
+        },
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // D10: 上级暗访发现问题
+  {
+    id: 'd_surprise_inspection',
+    title: '关于通报暗访发现问题的通知',
+    category: 'fate',
+    description: '上级纪委暗访组不打招呼来了你们单位。恰好查到你分管的项目有一笔支出说不清楚——不是你经手的，是下面的人操作的，但你签了字。签字的时候你扫了一眼就过了，根本没细看。',
+    triggerCondition: { minRankLevel: 3 },
+    choices: [
+      {
+        id: 'd10_responsibility',
+        text: '主动承担监管失职责任',
+        label: 'A',
+        effects: {
+          stats: { impression: 5, risk: 5, political: 5 },
+          hidden: { discipline: 5, orgScore: 5, mentality: -5 },
+          statExplanations: {
+            impression: '领导觉得你有担当',
+            risk: '承认失职留下了记录',
+            political: '主动承担体现政治成熟',
+          },
+        },
+        consequence: '"我签的字，我负责。"你在检讨书里写了这句话。组织给了你一个诫勉谈话。不重，但足够让你记住——签字这件事，比天大。',
+        narrativeTags: ['took_responsibility'],
+      },
+      {
+        id: 'd10_investigate',
+        text: '先内部查清楚再回应',
+        label: 'B',
+        effects: {
+          stats: { ability: 3, risk: 3 },
+          hidden: { mentality: -8 },
+        },
+        consequence: '你连夜翻账本、找当事人核实。问题查清了——下面的人确实有猫腻。但你也确实没尽到审核责任。',
+      },
+      {
+        id: 'd10_deflect',
+        text: '指出是具体经办人的问题',
+        label: 'C',
+        effects: {
+          stats: { risk: -3, teamwork: -10, impression: -3 },
+          hidden: { network: -8 },
+          statExplanations: {
+            risk: '甩出了直接责任',
+            teamwork: '下属和同事对你心寒了',
+            impression: '领导觉得你缺乏担当',
+          },
+        },
+        consequence: '"这不是我经手的。"你说的没错，但从此以后，再没有人愿意在你手下做事了。',
+        narrativeTags: ['deflected_blame'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // D11: 同事突然被调查
+  {
+    id: 'd_colleague_investigated',
+    title: '关于配合组织调查的通知',
+    category: 'fate',
+    description: '早上刚到办公室，就看到走廊尽头围了一圈人。打听才知道——赵鹏飞被纪委带走了。办公室被贴了封条。消息瞬间传开，每个人的脸上都写着三个字："不会吧。"你想起上个月还和他一起吃过饭。',
+    requiresNPC: 'zhao_pengfei',
+    triggerCondition: { era: 'anti_corruption' },
+    choices: [
+      {
+        id: 'd11_distance',
+        text: '立即清理和他的所有往来痕迹',
+        label: 'A',
+        effects: {
+          stats: { risk: -5, teamwork: -5 },
+          hidden: { discipline: -3, mentality: -10, network: -5 },
+          statExplanations: {
+            risk: '尽量切割，减少牵连',
+            teamwork: '其他同事觉得你太冷血',
+          },
+        },
+        consequence: '你删了聊天记录，退了他拉的几个群。有人看到你在碎纸机前忙了一个小时。这些动作本身，也在被人看着。',
+      },
+      {
+        id: 'd11_calm',
+        text: '正常工作，保持距离就好',
+        label: 'B',
+        effects: {
+          stats: { political: 3 },
+          hidden: { mentality: -5 },
+        },
+        consequence: '你告诉自己"身正不怕影子斜"。但接下来的一周，你每次看到纪委的人在走廊里走过，心都要跳快几拍。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'd11_cooperate',
+        text: '主动找纪委说明自己知道的情况',
+        label: 'C',
+        effects: {
+          stats: { political: 8, risk: -8, teamwork: -3 },
+          hidden: { orgScore: 8, discipline: -5 },
+          statExplanations: {
+            political: '主动配合调查获得组织认可',
+            risk: '坦白从宽，风险大降',
+            teamwork: '有人觉得你在"落井下石"',
+          },
+        },
+        consequence: '你把你知道的都说了。纪委的人对你态度很好，"谢谢配合"。但走出来的时候，你在想：如果被调查的人是你，谁会来说？',
+        narrativeTags: ['cooperated_investigation'],
+      },
+      {
+        id: 'd11_help_family',
+        text: '私下看望他家人',
+        label: 'D',
+        condition: { minStat: { popularity: 55 } },
+        effects: {
+          stats: { popularity: 5, risk: 5, teamwork: 5 },
+          hidden: { mentality: 5, network: 3 },
+          statExplanations: {
+            popularity: '大家觉得你有人情味',
+            risk: '被调查者的关系人会被关注',
+            teamwork: '同事们暗暗敬佩你的义气',
+          },
+        },
+        consequence: '你买了些东西去了他家。他妻子红着眼说"谢谢你还记得我们"。回来的路上你想：对和错的边界，有时候没那么清楚。',
+        narrativeTags: ['showed_loyalty'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // D12: 意外获得重用
+  {
+    id: 'd_unexpected_promotion',
+    title: '关于紧急调整干部分工的通知',
+    category: 'fate',
+    description: '分管领导突然被调走了（有说法是"被带走了"）。他负责的一大摊子事没人管。新来的局长不认识几个人，翻了翻花名册，看到了你的名字——因为你上个月的一份报告写得不错。"就你了，先顶上。"',
+    triggerCondition: { minStat: { ability: 55 }, minRankLevel: 2 },
+    choices: [
+      {
+        id: 'd12_seize',
+        text: '抓住机会，全力以赴',
+        label: 'A',
+        effects: {
+          stats: { impression: 12, achievement: 10, health: -5 },
+          hidden: { orgScore: 10, burnout: 15, mentality: 10 },
+          statExplanations: {
+            impression: '新领导对你的表现非常满意',
+            achievement: '临危受命出了不少成绩',
+            health: '高强度工作消耗巨大',
+          },
+        },
+        consequence: '你接过了一堆烂摊子。头两个月几乎天天加班到凌晨。但慢慢地，事情理顺了，你的名字开始在更高层的会议上被提起。有时候，命运就是这么荒诞——别人的灾难，成了你的机遇。',
+        narrativeTags: ['seized_opportunity', 'crisis_leader'],
+      },
+      {
+        id: 'd12_cautious',
+        text: '做好本职，不揽太多',
+        label: 'B',
+        effects: {
+          stats: { impression: 3, political: 3 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你完成了分内的工作，没有越界。新领导觉得你"稳重但缺乏魄力"。另一个更积极的人很快被安排补位了。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'd12_team',
+        text: '组建临时团队分担工作',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 8, impression: 8, achievement: 5 },
+          hidden: { network: 8 },
+          addTag: '有魄力',
+          statExplanations: {
+            teamwork: '你展现了组织协调能力',
+            impression: '领导看到了你的领导力',
+            achievement: '团队协作效率很高',
+          },
+        },
+        consequence: '你拉了三个人组成临时工作组，分工明确、运转高效。新领导在全体会上说："以后就照这个模式来。"你的名字，被记住了。',
+        narrativeTags: ['team_leader', 'crisis_management'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
 ]

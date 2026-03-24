@@ -750,4 +750,319 @@ export const DAILY_EVENTS: GameEvent[] = [
     maxTriggerCount: 1,
     isUnique: true,
   },
+
+  // ===== v2.0: New daily events (A13-A30) =====
+
+  // A13: 上级突击检查
+  {
+    id: 'a_surprise_inspection',
+    title: '关于迎接上级检查的紧急通知',
+    category: 'daily',
+    description: '突然接到通知，上级部门明天来检查工作。领导召集所有人开紧急会："今晚必须把材料整理好，谁也不准走。"',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    choices: [
+      { id: 'a13_allnight', text: '通宵准备材料', label: 'A', effects: { stats: { impression: 6, achievement: 4, health: -5 }, hidden: { burnout: 15 }, statExplanations: { impression: '领导看到你主动留下加班' } }, consequence: '你熬了一夜，材料准备得很充分。检查顺利通过，领导松了口气。' },
+      { id: 'a13_organize', text: '组织大家分工', label: 'B', effects: { stats: { teamwork: 5, impression: 3 }, hidden: { burnout: 8 } }, consequence: '你合理分配任务，大家协作完成了准备工作。效率不错。' },
+      { id: 'a13_fake', text: '找以前的材料改改', label: 'C', effects: { stats: { achievement: 2, risk: 4 }, hidden: { discipline: 3 } }, consequence: '你把旧材料翻新了一下，看起来还行。但愿检查组别看太仔细。', narrativeTags: ['cut_corners'] },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A14: 办公室八卦
+  {
+    id: 'a_office_gossip',
+    title: '关于办公室舆论管理的思考',
+    category: 'daily',
+    description: '午饭后，几个同事围在茶水间热议某位领导的私事。你刚好路过，他们冲你招手："快来听听这个！"',
+    choices: [
+      { id: 'a14_join', text: '凑过去听听', label: 'A', effects: { stats: { popularity: 3, political: -2 }, hidden: { network: 3 } }, consequence: '你听了一耳朵劲爆八卦，虽然有趣但总觉得不太合适。' },
+      { id: 'a14_avoid', text: '找借口走开', label: 'B', effects: { stats: { political: 3, popularity: -2 } }, consequence: '你客气地推辞了。同事们有些扫兴，但你觉得少知道点比较安全。' },
+      { id: 'a14_stop', text: '提醒大家注意影响', label: 'C', effects: { stats: { political: 4, popularity: -4 }, hidden: { mentality: 3 } }, consequence: '你好意提醒，但同事们白了你一眼："真扫兴。"' },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A15: 数据注水压力
+  {
+    id: 'a_data_pressure',
+    title: '关于季度数据报送的请示',
+    category: 'daily',
+    description: '科长拿着报表找你："这个数据……能不能再好看一点？上面要的指标我们差了不少。你懂的。"',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    choices: [
+      { id: 'a15_inflate', text: '按领导意思调整', label: 'A', effects: { stats: { impression: 5, risk: 8 }, hidden: { discipline: 5 } }, consequence: '你把数据"优化"了一下，科长满意地点了点头。', narrativeTags: ['data_fraud'] },
+      { id: 'a15_refuse', text: '坚持如实报送', label: 'B', effects: { stats: { impression: -5, political: 5, risk: -3 } }, consequence: '科长脸色不好看："你是不是不想干了？"但你问心无愧。', narrativeTags: ['refused_fraud'] },
+      { id: 'a15_middle', text: '小幅调整不出格', label: 'C', effects: { stats: { impression: 2, risk: 3 }, hidden: { discipline: 2, mentality: -3 } }, consequence: '你做了一些"技术性调整"，不算造假但也不完全真实。心里有些不踏实。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A16: 新系统上线
+  {
+    id: 'a_new_system',
+    title: '关于推行新办公系统的通知',
+    category: 'daily',
+    description: '单位引进了新的OA系统，所有审批流程要在网上走。年纪大的同事一脸茫然，领导让你负责培训。',
+    triggerCondition: { era: 'digital' },
+    choices: [
+      { id: 'a16_teach', text: '耐心教大家用', label: 'A', effects: { stats: { popularity: 5, teamwork: 4, ability: 2 }, hidden: { burnout: 8 } }, consequence: '你花了一周手把手教同事，大家对你感激不尽。' },
+      { id: 'a16_doc', text: '写个操作手册', label: 'B', effects: { stats: { ability: 4, achievement: 3 }, hidden: { burnout: 5 } }, consequence: '你编了一份图文并茂的手册，领导转发到了全局群里。' },
+      { id: 'a16_ignore', text: '让他们自己摸索', label: 'C', effects: { stats: { popularity: -3 } }, consequence: '同事们在新系统上摸索了很久，有人私下说你不够热心。' },
+    ],
+    triggerWeight: 3,
+    maxTriggerCount: 1,
+  },
+
+  // A17: 同事请假你顶岗
+  {
+    id: 'a_cover_shift_extended',
+    title: '关于临时调整工作安排的通知',
+    category: 'daily',
+    description: '同事家里老人住院了，请了两周假。科长把他的工作全部压给你。连续两周你要干两个人的活。',
+    choices: [
+      { id: 'a17_accept', text: '继续扛着，不抱怨', label: 'A', effects: { stats: { impression: 6, health: -5, teamwork: 6 }, hidden: { burnout: 12 }, addTag: '老黄牛', statExplanations: { impression: '领导认可你的担当', health: '连续加班身体扛不住', teamwork: '帮同事扛活让大家很感激' } }, consequence: '你默默坚持了下来。同事回来后感激涕零，但你的身体发出了抗议。' },
+      { id: 'a17_complain', text: '跟领导反映工作量过大', label: 'B', effects: { stats: { impression: -3, health: 2 }, hidden: { mentality: 5 } }, consequence: '领导皱了皱眉："大家都不容易，你先顶一下。"虽然没用，但至少表达了。' },
+      { id: 'a17_sickleave', text: '自己也请一天病假', label: 'C', effects: { stats: { impression: -5, health: 3, teamwork: -3 }, hidden: { burnout: -5 } }, consequence: '你请了一天假休息。回来后发现工作堆得更多了。', isEasiestChoice: true },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A18: 材料被退回
+  {
+    id: 'a_report_rejected',
+    title: '关于修改报送材料的通知',
+    category: 'daily',
+    description: '你花了三天写的报告被上级退回，批注密密麻麻。领导冷冷地说："重写，后天交。"',
+    choices: [
+      { id: 'a18_rewrite', text: '熬夜重写', label: 'A', effects: { stats: { ability: 4, impression: 3, health: -3 }, hidden: { burnout: 10 } }, consequence: '你推翻重来，质量明显提升。领导终于点了头。' },
+      { id: 'a18_patch', text: '按批注修修改改', label: 'B', effects: { stats: { ability: 1, impression: -1 }, hidden: { burnout: 5 } }, consequence: '你逐条修改了批注，勉强过关。但领导觉得你缺乏主动性。' },
+      { id: 'a18_help', text: '请教写作好的同事', label: 'C', effects: { stats: { ability: 3, teamwork: 3 }, hidden: { network: 3, burnout: 5 } }, consequence: '同事帮你修改了结构，质量大幅提升。你也学到了不少。' },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A19: 群众投诉电话
+  {
+    id: 'a_complaint_call',
+    title: '关于处理群众来电的记录',
+    category: 'daily',
+    description: '值班电话响了，一位大爷在电话里激动地投诉社区问题。他越说越激动，声音大得整个办公室都能听见。',
+    choices: [
+      { id: 'a19_patient', text: '耐心倾听，认真记录', label: 'A', effects: { stats: { popularity: 5, ability: 2 }, hidden: { burnout: 5, mentality: -3 } }, consequence: '你花了四十分钟听完，大爷最后说："小同志，就你态度最好。"' },
+      { id: 'a19_transfer', text: '记下信息，转给对口部门', label: 'B', effects: { stats: { popularity: 1, ability: 1 } }, consequence: '你礼貌地记下了信息，转给了相关科室。程序正确但大爷觉得被踢皮球了。' },
+      { id: 'a19_brush', text: '敷衍几句打发', label: 'C', effects: { stats: { popularity: -5, risk: 3 } }, consequence: '大爷更火了："你们就是这个态度！我要去网上曝光！"' },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A20: 领导秘书暗示
+  {
+    id: 'a_secretary_hint',
+    title: '关于近期工作动态的非正式沟通',
+    category: 'daily',
+    description: '领导的秘书在电梯里遇到你，意味深长地说："最近领导对XX方面的工作很关注，你可以留意一下。"',
+    choices: [
+      { id: 'a20_act', text: '立即着手准备相关工作', label: 'A', effects: { stats: { impression: 5, achievement: 3 }, hidden: { burnout: 5 } }, consequence: '你提前准备了相关材料。果然，领导第二天就问起了这个事。' },
+      { id: 'a20_thank', text: '记住但不急着行动', label: 'B', effects: { stats: { political: 3 }, hidden: { network: 2 } }, consequence: '你把这个信息记在心里，打算观察一下再说。' },
+      { id: 'a20_ignore', text: '没当回事', label: 'C', effects: { stats: { impression: -3 } }, consequence: '两天后领导问你进展，你一脸茫然。错过了一次表现机会。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A21: 新来的实习生
+  {
+    id: 'a_new_intern',
+    title: '关于接收实习生的工作安排',
+    category: 'daily',
+    description: '科室来了个大学实习生，领导安排你带。这孩子挺热情但啥也不会，问题一个接一个。',
+    choices: [
+      { id: 'a21_mentor', text: '认真带教', label: 'A', effects: { stats: { popularity: 4, teamwork: 3, ability: 1 }, hidden: { burnout: 8 } }, consequence: '你手把手教了一个月，实习生进步很大。走的时候对你千恩万谢。' },
+      { id: 'a21_task', text: '给些简单任务自己琢磨', label: 'B', effects: { stats: { teamwork: 1 }, hidden: { burnout: 2 } }, consequence: '实习生磕磕绊绊地完成了一些基础工作，也算有所收获。' },
+      { id: 'a21_dump', text: '把杂活都丢给他', label: 'C', effects: { stats: { teamwork: -2, popularity: -2 }, hidden: { burnout: -5 } }, consequence: '实习生成了你的跑腿工。同事们看在眼里有些不满。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A22: 年底突击花钱
+  {
+    id: 'a_year_end_budget',
+    title: '关于年度预算执行的紧急通知',
+    category: 'daily',
+    description: '离年底还有一个月，科室预算还剩30万没花完。不花完明年预算要被砍。领导让你想办法。',
+    seasonalMonth: 11,
+    choices: [
+      { id: 'a22_training', text: '组织培训学习', label: 'A', effects: { stats: { ability: 3, achievement: 2, political: 2 } }, consequence: '你组织了几场业务培训，既花了钱又有实际收获。' },
+      { id: 'a22_equipment', text: '采购办公设备', label: 'B', effects: { stats: { achievement: 2, risk: 2 }, hidden: { discipline: 2 } }, consequence: '换了一批新电脑新打印机，审计时可能会被问。' },
+      { id: 'a22_creative', text: '搞个创新项目充账', label: 'C', effects: { stats: { achievement: 4, risk: 5 }, hidden: { discipline: 5 } }, consequence: '项目看起来高大上，但实际产出存疑。万一被查就麻烦了。', narrativeTags: ['budget_abuse'] },
+    ],
+    triggerWeight: 4,
+  },
+
+  // A23: 上级来调研
+  {
+    id: 'a_research_visit',
+    title: '关于接待上级调研的工作方案',
+    category: 'daily',
+    description: '省厅的调研组要来你们单位了解基层情况。领导让你全程陪同并准备汇报材料。',
+    choices: [
+      { id: 'a23_full', text: '精心准备，全力配合', label: 'A', effects: { stats: { impression: 5, achievement: 4, health: -3 }, hidden: { burnout: 10, orgScore: 5 } }, consequence: '调研组对你们的工作很满意，临走时特意表扬了接待工作。' },
+      { id: 'a23_honest', text: '如实汇报问题', label: 'B', effects: { stats: { impression: -3, political: 5, popularity: 3 }, hidden: { orgScore: 3 } }, consequence: '领导事后有些不高兴，但调研组觉得你很务实。', narrativeTags: ['honest_report'] },
+      { id: 'a23_script', text: '按照领导准备的稿子说', label: 'C', effects: { stats: { impression: 3, political: 2 } }, consequence: '中规中矩地完成了接待任务，不出彩也不出错。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A24: 红头文件传阅
+  {
+    id: 'a_document_circulation',
+    title: '关于重要文件传阅的提醒',
+    category: 'daily',
+    description: '一份标有"特急"的红头文件到了你手里，需要在今天内传阅给六个人签字。但有两个人出差了。',
+    choices: [
+      { id: 'a24_phone', text: '打电话远程确认', label: 'A', effects: { stats: { ability: 3, teamwork: 2 } }, consequence: '你电话联系了出差的同事，对方口头确认了。虽然不够规范但保证了时效。' },
+      { id: 'a24_wait', text: '等他们回来再签', label: 'B', effects: { stats: { impression: -3 }, hidden: { discipline: -2 } }, consequence: '文件延误了两天，领导问起来你被批评了一顿。' },
+      { id: 'a24_forge', text: '帮他们代签', label: 'C', effects: { stats: { risk: 5 }, hidden: { discipline: 5 } }, consequence: '你代签了。文件是按时送出了，但你心里总觉得不踏实。', narrativeTags: ['forged_signature'] },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A25: 科室聚餐AA
+  {
+    id: 'a_team_dinner',
+    title: '关于科室聚餐的非正式讨论',
+    category: 'daily',
+    description: '科室决定搞一次聚餐。关于谁请客的问题，大家都看着你——因为你最近刚拿了一个先进。',
+    choices: [
+      { id: 'a25_treat', text: '大方请客', label: 'A', effects: { stats: { popularity: 5, teamwork: 4 }, hidden: { family: -3 } }, consequence: '你请了一桌，大家吃得很高兴。月底一看银行账户，有点心疼。' },
+      { id: 'a25_aa', text: '建议AA制', label: 'B', effects: { stats: { popularity: -2 }, hidden: { family: 2 } }, consequence: '有人小声嘀咕"太抠了"，但也有人觉得AA合理。' },
+      { id: 'a25_skip', text: '找借口不去', label: 'C', effects: { stats: { popularity: -4, teamwork: -3 } }, consequence: '同事们聚餐的照片发到群里，你的缺席很明显。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A26: 办公室空调之争
+  {
+    id: 'a_thermostat_war',
+    title: '关于办公环境管理的非正式讨论',
+    category: 'daily',
+    description: '夏天办公室里因为空调温度吵了起来。怕冷的同事要26度，怕热的同事要22度。两边都看着你。',
+    choices: [
+      { id: 'a26_mediate', text: '提出折中方案', label: 'A', effects: { stats: { teamwork: 3, popularity: 2 } }, consequence: '你建议24度加小风扇，两边勉强接受了。和事佬不好当。' },
+      { id: 'a26_ignore', text: '戴上耳机不管', label: 'B', effects: { stats: { teamwork: -2 }, hidden: { mentality: 3 } }, consequence: '你假装在工作，让他们自己吵去。清净。' },
+      { id: 'a26_boss', text: '搬出节能规定说事', label: 'C', effects: { stats: { political: 2, popularity: -3 } }, consequence: '你说按规定不能低于26度。怕热的同事翻了个白眼。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A27: 单位运动会
+  {
+    id: 'a_sports_day',
+    title: '关于参加单位运动会的通知',
+    category: 'daily',
+    description: '单位组织运动会，科长让你代表科室参加拔河比赛和接力跑。你最近体力不太好。',
+    choices: [
+      { id: 'a27_allout', text: '拼尽全力上场', label: 'A', effects: { stats: { popularity: 5, teamwork: 4, health: -4 }, hidden: { burnout: 5, mentality: 5 } }, consequence: '你在拔河赛中拼命拉，最后赢了。虽然累得不行但大家很开心。' },
+      { id: 'a27_casual', text: '参加但随便跑跑', label: 'B', effects: { stats: { popularity: 2, teamwork: 2, health: -1 } }, consequence: '你跑了个中等成绩，不丢人但也不出彩。' },
+      { id: 'a27_excuse', text: '以身体不适推辞', label: 'C', effects: { stats: { popularity: -3, teamwork: -3 }, hidden: { burnout: -5 } }, consequence: '同事们有些失望，但你确实觉得需要保存体力。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A28: 加班费争议
+  {
+    id: 'a_overtime_dispute',
+    title: '关于加班补贴发放的意见反映',
+    category: 'daily',
+    description: '这个月加班了八天，但加班费只算了两天。有同事提议联名向上反映，问你签不签。',
+    choices: [
+      { id: 'a28_sign', text: '签名支持', label: 'A', effects: { stats: { popularity: 5, impression: -4 }, hidden: { mentality: 3 } }, consequence: '你签了名。领导知道后没说什么，但看你的眼神有些不同了。' },
+      { id: 'a28_refuse', text: '不签，劝大家忍忍', label: 'B', effects: { stats: { impression: 3, popularity: -4 } }, consequence: '同事们有些失望："就知道你不敢。"但领导那边你的形象倒是更稳了。' },
+      { id: 'a28_anon', text: '匿名在平台反映', label: 'C', effects: { stats: { risk: 3 }, hidden: { discipline: 2 } }, consequence: '你在内部反映平台匿名提交了。不知道会不会有人追查。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A29: 食堂改革
+  {
+    id: 'a_canteen_reform',
+    title: '关于改善职工餐厅的征求意见',
+    category: 'daily',
+    description: '单位征求食堂改革意见。有人建议引入外包，有人觉得自己做更卫生。领导让你牵头做个方案。',
+    choices: [
+      { id: 'a29_research', text: '认真调研出方案', label: 'A', effects: { stats: { ability: 3, popularity: 4, achievement: 2 }, hidden: { burnout: 5 } }, consequence: '你搞了个问卷调查出了详细方案，大家觉得很靠谱。' },
+      { id: 'a29_copy', text: '参考其他单位的做法', label: 'B', effects: { stats: { ability: 1, achievement: 1 } }, consequence: '你照搬了兄弟单位的方案，省事但缺乏针对性。' },
+      { id: 'a29_avoid', text: '拖着不办', label: 'C', effects: { stats: { impression: -3, popularity: -2 } }, consequence: '一个月过去了方案还没出来，领导和同事都在催。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A30: 办公用品争夺
+  {
+    id: 'a_office_supplies',
+    title: '关于办公用品采购的协调事项',
+    category: 'daily',
+    description: '新到了一批办公用品，其中有一把人体工学椅。三个科室都说是自己先报的名。办公室让你协调。',
+    choices: [
+      { id: 'a30_fair', text: '按报名先后分配', label: 'A', effects: { stats: { ability: 2, impression: 2 }, hidden: { mentality: 2 } }, consequence: '你翻出了报名记录，按时间先后排了序。虽然有人不服但无话可说。' },
+      { id: 'a30_leader', text: '请领导定夺', label: 'B', effects: { stats: { impression: 1 } }, consequence: '领导随手指了个科室。其他科室有怨言但不敢说什么。' },
+      { id: 'a30_draw', text: '建议抽签决定', label: 'C', effects: { stats: { popularity: 3, teamwork: 2 } }, consequence: '三个科室抽了签。虽然有点儿戏，但大家觉得公平。' },
+    ],
+    triggerWeight: 3,
+  },
+
+  // A31: 批阅公文日（小游戏：滑动决策）
+  {
+    id: 'a_paperwork_swipe',
+    title: '关于集中处理积压文件的通知',
+    category: 'daily',
+    description: '桌上堆了一摞需要你签字的文件。每一份都需要快速判断：同意还是驳回。科长说今天下班前必须全部处理完。',
+    choices: [
+      { id: 'a31_play', text: '开始批阅', label: 'A', effects: { stats: { ability: 2 } }, consequence: '你拿起笔开始逐份处理。' },
+      { id: 'a31_skip', text: '先处理紧急的，其余明天再说', label: 'B', effects: { stats: { impression: -2 }, hidden: { mentality: 3 } }, consequence: '你挑了几份急件处理了，其余推到了明天。科长看了你一眼没说话。', isEasiestChoice: true },
+    ],
+    triggerWeight: 3,
+    minigame: {
+      type: 'swipe',
+      data: [
+        { text: '同事请你帮忙写总结', leftLabel: '婉拒', rightLabel: '帮忙', leftEffects: { stats: { teamwork: -2 } }, rightEffects: { stats: { teamwork: 3, achievement: -1 }, hidden: { burnout: 5 } }, leftPreview: '同事有些失望', rightPreview: '花了一小时帮忙' },
+        { text: '领导让你周末加班', leftLabel: '有事推掉', rightLabel: '没问题', leftEffects: { stats: { impression: -4 }, hidden: { family: 5 } }, rightEffects: { stats: { impression: 4, achievement: 3 }, hidden: { burnout: 10, family: -5 } }, leftPreview: '领导脸色不太好', rightPreview: '又一个没有的周末' },
+        { text: '实习生问你问题', leftLabel: '让他自己查', rightLabel: '耐心指导', leftEffects: { stats: { popularity: -2 } }, rightEffects: { stats: { popularity: 3, teamwork: 2 }, hidden: { burnout: 3 } }, leftPreview: '实习生有些委屈', rightPreview: '教了半小时' },
+        { text: '有人请你转发通知', leftLabel: '太忙了', rightLabel: '马上转', leftEffects: { stats: { popularity: -1 } }, rightEffects: { stats: { popularity: 1 } }, leftPreview: '举手之劳都不帮', rightPreview: '顺手的事' },
+        { text: '隔壁科室借你们的会议室', leftLabel: '今天排满了', rightLabel: '下午可以', leftEffects: { stats: { teamwork: -1 } }, rightEffects: { stats: { teamwork: 2, popularity: 1 } }, leftPreview: '对方有些不高兴', rightPreview: '小忙赢个人情' },
+      ],
+    },
+  },
+
+  // A32: 领导约谈（小游戏：察言观色）
+  {
+    id: 'a_leader_face_reading',
+    title: '关于近期工作情况的个别谈话通知',
+    category: 'daily',
+    description: '领导让秘书通知你去办公室一趟，"聊聊最近的工作"。你推开门，领导放下手中的文件，示意你坐下。你需要从他的表情判断他的真实态度。',
+    choices: [
+      { id: 'a32_play', text: '仔细观察领导表情', label: 'A', effects: { stats: { impression: 2 } }, consequence: '你定了定神，决定先看看领导的态度再回答。' },
+      { id: 'a32_direct', text: '直接汇报工作', label: 'B', effects: { stats: { ability: 2 }, hidden: { mentality: 2 } }, consequence: '你没多想，直接把最近的工作进展说了一遍。领导听完点了点头。' },
+    ],
+    triggerWeight: 3,
+    minigame: {
+      type: 'face_reading',
+      data: {
+        npcName: '领导',
+        scenario: '约你谈话',
+        expressions: [
+          { browAngle: -5, mouthCurve: 0.1, eyeDirection: 'center', attitude: 'testing' },
+          { browAngle: 5, mouthCurve: -0.2, eyeDirection: 'down', attitude: 'disapprove' },
+          { browAngle: 0, mouthCurve: 0.5, eyeDirection: 'center', attitude: 'approve' },
+        ],
+        choices: [
+          { text: '认真汇报成绩', correctForAttitude: 'approve', effects: { stats: { impression: 3 } }, wrongEffects: { stats: { impression: -2 } } },
+          { text: '主动承认不足', correctForAttitude: 'disapprove', effects: { stats: { impression: 3, political: 2 } }, wrongEffects: { stats: { impression: -1 } } },
+          { text: '试探性询问领导意见', correctForAttitude: 'testing', effects: { stats: { impression: 2, ability: 2 } }, wrongEffects: { stats: { ability: -1 } } },
+          { text: '保持沉默等领导先说', correctForAttitude: 'hesitate', effects: { stats: { political: 2 } }, wrongEffects: { stats: { impression: -2 } } },
+        ],
+      },
+    },
+  },
 ]

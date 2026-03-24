@@ -487,4 +487,402 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
     maxTriggerCount: 1,
     isUnique: true,
   },
+
+  // B9: 出国培训名额
+  {
+    id: 'b_overseas_training',
+    title: '关于推荐出国培训人选的通知',
+    category: 'life_choice',
+    description: '省里分配了一个赴新加坡学习城市治理的名额，为期三个月。领导暗示可以推荐你，但同时也暗示，"回来以后，有些事要帮忙做"。',
+    triggerCondition: { minRankLevel: 2, minStat: { political: 50 } },
+    choices: [
+      {
+        id: 'b9_accept',
+        text: '欣然接受，先走再说',
+        label: 'A',
+        effects: {
+          stats: { ability: 12, political: 5, impression: 5 },
+          hidden: { network: 10, burnout: -15 },
+          addHonor: '出国培训',
+          statExplanations: {
+            ability: '开阔了国际视野，学到先进经验',
+            political: '出国培训是组织信任的体现',
+            impression: '领导对你的配合很满意',
+          },
+        },
+        consequence: '三个月的新加坡之行让你大开眼界。但飞机上你一直在想，领导说的"帮忙"到底是什么。',
+        narrativeTags: ['overseas_training', 'owed_favor'],
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { risk: 8 }, hidden: { discipline: 5 } },
+          description: '领导找你办一件灰色地带的事，"你出国那次，可是我推荐的"。',
+        },
+      },
+      {
+        id: 'b9_decline',
+        text: '感谢好意，我还需要沉淀',
+        label: 'B',
+        effects: {
+          stats: { impression: -8, political: -3 },
+          hidden: { mentality: 5 },
+          statExplanations: {
+            impression: '领导觉得你不识抬举',
+            political: '主动放弃组织给的机会，评价受损',
+          },
+        },
+        consequence: '名额给了别人。领导对你的热情明显降温了。但至少，你不欠任何人。',
+      },
+      {
+        id: 'b9_recommend',
+        text: '推荐其他更合适的同事',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 5, popularity: 5, impression: -3 },
+          hidden: { network: 5 },
+          statExplanations: {
+            teamwork: '同事感激你的推荐',
+            popularity: '大家觉得你大度',
+            impression: '领导觉得你不够有进取心',
+          },
+        },
+        consequence: '你推荐了能力确实更强的老张。领导意味深长地看了你一眼，"行吧"。',
+        narrativeTags: ['yielded_opportunity'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // B10: 竞聘上岗
+  {
+    id: 'b_compete_position',
+    title: '关于公开竞聘科室负责人的公告',
+    category: 'life_choice',
+    description: '一个副科长的位置空出来了，单位决定公开竞聘。你有资格报名，但你知道张明远也在准备。更微妙的是，钱进私下找你说："咱俩联手，把老张挤下去，位子归你。"',
+    triggerCondition: { minRankLevel: 1, minStat: { ability: 50 } },
+    requiresNPC: 'qian_jin',
+    choices: [
+      {
+        id: 'b10_compete_fair',
+        text: '靠实力公平竞争',
+        label: 'A',
+        roll: {
+          successRate: 0.5,
+          relevantStat: 'ability',
+          successEffects: {
+            stats: { impression: 10, achievement: 8, popularity: 5 },
+            hidden: { orgScore: 10, mentality: 10 },
+            addTag: '实干家',
+          },
+          failureEffects: {
+            stats: { impression: -3 },
+            hidden: { mentality: -8 },
+          },
+          successText: '你的述职报告征服了评委，以最高票当选。张明远第一个过来握手。',
+          failureText: '评分你排第二。张明远赢了，但赢得光明正大，你也输得服气。',
+        },
+        consequence: '不管结果如何，你选择了最正的路。',
+        narrativeTags: ['fair_competition'],
+      },
+      {
+        id: 'b10_ally_qian',
+        text: '接受钱进的"合作"',
+        label: 'B',
+        effects: {
+          stats: { impression: 8, risk: 10, teamwork: -8 },
+          hidden: { faction: 15, discipline: 5, network: 10 },
+          statExplanations: {
+            impression: '多方运作让领导听到了你的名字',
+            risk: '小动作总有被发现的一天',
+            teamwork: '张明远和你的关系彻底恶化了',
+          },
+        },
+        consequence: '钱进帮你做了很多"工作"。你当选了，但代价是——你现在欠钱进一个人情。在体制内，这种人情最贵。',
+        narrativeTags: ['dark_alliance', 'owed_qian_jin'],
+      },
+      {
+        id: 'b10_withdraw',
+        text: '主动退出，等下一次机会',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 5, popularity: 3, achievement: -5 },
+          hidden: { mentality: -5 },
+          statExplanations: {
+            teamwork: '不争不抢，同事关系更融洽',
+            popularity: '大家觉得你有格局',
+            achievement: '但机会错过了就是错过了',
+          },
+        },
+        consequence: '"不争是争"——你安慰自己。但看到别人坐上那个位子，心里还是有点空。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // B11: 跨部门借调
+  {
+    id: 'b_transfer_secondment',
+    title: '关于借调干部的函',
+    category: 'life_choice',
+    description: '市委办公室来函，点名借调你去帮忙筹备一个大型活动。这是接近核心的机会，但原单位的项目正到关键期，领导脸色很难看。',
+    triggerCondition: { minRankLevel: 2, minStat: { ability: 55, impression: 45 } },
+    choices: [
+      {
+        id: 'b11_go',
+        text: '服从上级安排，去市委办',
+        label: 'A',
+        effects: {
+          stats: { impression: -8, political: 8, achievement: -5 },
+          hidden: { network: 20, orgScore: 10 },
+          statExplanations: {
+            impression: '原单位领导觉得你"胳膊肘往外拐"',
+            political: '接触了更高层级的工作',
+            achievement: '原单位项目因你离开受影响',
+          },
+        },
+        consequence: '市委办的三个月，你见识了什么叫"大机关"。回来后，看问题的角度不一样了。但原领导三个月没给你好脸色。',
+        narrativeTags: ['municipal_experience', 'expanded_network'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { impression: 5 }, hidden: { orgScore: 8 } },
+          description: '市委办的朋友在关键时刻帮你说了句好话，你的晋升考察多了一个有力支撑。',
+        },
+      },
+      {
+        id: 'b11_stay',
+        text: '向市委办说明情况，留下来',
+        label: 'B',
+        effects: {
+          stats: { impression: 8, achievement: 5 },
+          hidden: { orgScore: -5, network: -5 },
+          statExplanations: {
+            impression: '领导觉得你忠诚可靠',
+            achievement: '项目顺利完成',
+          },
+        },
+        consequence: '领导拍着你的肩："还是你靠谱。"但市委办那边，你的名字可能从此被划掉了。',
+      },
+      {
+        id: 'b11_negotiate',
+        text: '两头兼顾，白天去晚上回',
+        label: 'C',
+        effects: {
+          stats: { health: -8, ability: 5 },
+          hidden: { burnout: 20, mentality: -5 },
+          statExplanations: {
+            health: '每天奔波两地，身体严重透支',
+            ability: '两边的工作都锻炼了能力',
+          },
+        },
+        consequence: '你成了两头跑的陀螺。两边都交了差，但两边都觉得你不够投入。最受伤的是身体。',
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // B12: 举报同事违规
+  {
+    id: 'b_report_colleague',
+    title: '关于加强廉政监督的专题部署',
+    category: 'life_choice',
+    description: '你无意间发现赵鹏飞利用其舅舅的关系，把单位一笔业务交给了自家亲戚的公司，吃了不少回扣。证据就在你手里。赵鹏飞似乎还不知道你知道了。',
+    triggerCondition: { era: 'anti_corruption' },
+    requiresNPC: 'zhao_pengfei',
+    choices: [
+      {
+        id: 'b12_report',
+        text: '向纪委举报',
+        label: 'A',
+        effects: {
+          stats: { political: 10, risk: 5, teamwork: -10 },
+          hidden: { discipline: -10, orgScore: 10, mentality: 5 },
+          addTag: '靠得住',
+          statExplanations: {
+            political: '举报违纪行为是政治立场的体现',
+            risk: '得罪了赵鹏飞背后的关系网',
+            teamwork: '同事们对你有了防备心',
+          },
+        },
+        consequence: '纪委受理了举报。赵鹏飞被停职调查。但他的那些朋友，开始用不同的眼光看你了。',
+        narrativeTags: ['reported_corruption', 'anti_corruption_hero'],
+      },
+      {
+        id: 'b12_warn',
+        text: '私下警告赵鹏飞收手',
+        label: 'B',
+        effects: {
+          stats: { teamwork: 3, risk: 3 },
+          hidden: { network: 5, mentality: -5 },
+          statExplanations: {
+            teamwork: '赵鹏飞感激你的"仗义"',
+            risk: '你成了知情者，这本身就是风险',
+          },
+        },
+        consequence: '"兄弟，我知道你好心。我会收敛的。"赵鹏飞拍着胸脯说。但你知道，他这种人，收敛不了多久。',
+        narrativeTags: ['warned_colleague', 'complicit_knowledge'],
+      },
+      {
+        id: 'b12_ignore',
+        text: '装作什么都不知道',
+        label: 'C',
+        effects: {
+          stats: { risk: 5 },
+          hidden: { mentality: -10, discipline: 3 },
+          addStain: true,
+        },
+        consequence: '你把那份材料锁进了抽屉最底层。夜里偶尔会想起来，翻个身，告诉自己"不关我的事"。',
+        isEasiestChoice: true,
+        narrativeTags: ['ignored_corruption', 'chose_silence'],
+      },
+      {
+        id: 'b12_leverage',
+        text: '留着把柄，关键时刻用',
+        label: 'D',
+        condition: { hasTag: '滑头' },
+        effects: {
+          stats: { risk: 8 },
+          hidden: { network: 10, discipline: 5 },
+          addStain: true,
+          statExplanations: {
+            risk: '手握把柄是双刃剑',
+          },
+        },
+        consequence: '你把证据复印了一份藏好。赵鹏飞不知道，但总有一天这张牌会用上。问题是——到那一天，你还是你吗？',
+        narrativeTags: ['kept_leverage', 'dark_strategy'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // B13: 退休领导暗示接班
+  {
+    id: 'b_succession_hint',
+    title: '关于领导班子换届工作的预通知',
+    category: 'life_choice',
+    description: '即将退休的分管领导私下找你谈话："我走之前，想把你推上去。但你得跟组织部的人吃顿饭，我来安排。"你知道这意味着什么——他在帮你铺路，但这条路的起点是一顿饭局。',
+    triggerCondition: { minRankLevel: 3, minStat: { impression: 55 } },
+    choices: [
+      {
+        id: 'b13_accept',
+        text: '感谢栽培，赴约',
+        label: 'A',
+        effects: {
+          stats: { impression: 10, risk: 8 },
+          hidden: { orgScore: 15, network: 10, discipline: 5 },
+          statExplanations: {
+            impression: '老领导的推荐直接提升了你的能见度',
+            risk: '饭局上的承诺迟早要兑现',
+          },
+        },
+        consequence: '饭局上推杯换盏，你说了很多场面话。组织部的人对你印象不错。但回家的路上，你在想这些话里有几句是真的。',
+        narrativeTags: ['patronage_network', 'political_dining'],
+      },
+      {
+        id: 'b13_self_reliance',
+        text: '感谢好意，我想靠自己',
+        label: 'B',
+        effects: {
+          stats: { impression: -5, political: 5 },
+          hidden: { orgScore: -5, mentality: 10 },
+          statExplanations: {
+            impression: '老领导有些失望',
+            political: '坚持原则在组织眼中是加分项',
+          },
+        },
+        consequence: '老领导叹了口气："你这孩子，太实在了。"走出办公室，你觉得脊梁挺得很直，但心里也有一丝不确定。',
+      },
+      {
+        id: 'b13_delay',
+        text: '先答应着，到时候看情况',
+        label: 'C',
+        effects: {
+          stats: { impression: 3, risk: 3 },
+          hidden: { mentality: -5 },
+        },
+        consequence: '"好的，听您安排。"你笑着说。但心里打算到时候找个理由推掉。左右逢源这件事，你越来越熟练了。',
+        isEasiestChoice: true,
+        narrativeTags: ['fence_sitting'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // B14: 婚姻危机
+  {
+    id: 'b_marriage_crisis',
+    title: '关于加强干部家风建设的通知',
+    category: 'life_choice',
+    description: '爱人最近情绪很差，终于在一个深夜爆发了："你心里只有工作！孩子生病我一个人送医院，家长会从来没去过，你还记得我们的结婚纪念日吗？"你沉默了，因为你确实不记得。',
+    triggerCondition: { minStat: { achievement: 40 }, maxStat: { health: 60 } },
+    choices: [
+      {
+        id: 'b14_family_first',
+        text: '请一周假，好好陪陪家人',
+        label: 'A',
+        effects: {
+          stats: { health: 5, achievement: -8, impression: -5 },
+          hidden: { family: 25, burnout: -15, mentality: 15 },
+          statExplanations: {
+            health: '休息让身体得到恢复',
+            achievement: '请假期间工作交给别人了',
+            impression: '领导觉得你不够拼',
+          },
+        },
+        consequence: '一周的时间，你带孩子去了游乐园，陪爱人逛了街。孩子说"爸爸/妈妈今天好开心"的时候，你鼻子一酸。',
+        narrativeTags: ['chose_family', 'work_life_balance'],
+      },
+      {
+        id: 'b14_promise',
+        text: '承诺会改，但这个月先忙完',
+        label: 'B',
+        effects: {
+          stats: { achievement: 3 },
+          hidden: { family: -5, mentality: -5 },
+        },
+        consequence: '"你每次都这么说。"爱人转身回了卧室，没有摔门。这比摔门更让你难受。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'b14_argue',
+        text: '解释工作压力，希望对方理解',
+        label: 'C',
+        effects: {
+          stats: { political: 2 },
+          hidden: { family: -15, mentality: -10 },
+          statExplanations: {
+            political: '你用"为了这个家"合理化了一切',
+          },
+        },
+        consequence: '"我不是为了这个家吗？"你说完就后悔了。爱人的眼泪比任何反驳都有力。冷战开始了。',
+        narrativeTags: ['family_conflict'],
+      },
+      {
+        id: 'b14_therapy',
+        text: '提议一起去做心理咨询',
+        label: 'D',
+        condition: { minStat: { ability: 60 } },
+        effects: {
+          stats: { health: 3 },
+          hidden: { family: 15, mentality: 10 },
+          statExplanations: {
+            health: '正视问题本身就是一种疗愈',
+          },
+        },
+        consequence: '咨询师说："你们的问题不是不爱，是不会表达。"三次咨询后，家里的气氛好多了。同事问你怎么最近精神好了，你笑而不答。',
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
 ]

@@ -83,6 +83,7 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     staminaCost: 1,
     maxPerMonth: 2,
     primaryStat: 'ability',
+    unlockCondition: { minStat: { ability: 72 } },
     fixedEffects: {
       stats: { ability: 4, political: 3, popularity: -2 },
       hidden: { burnout: 2, mentality: 2 },
@@ -104,6 +105,7 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     staminaCost: 1,
     maxPerMonth: 2,
     primaryStat: 'popularity',
+    unlockCondition: { minStat: { popularity: 62 } },
     roll: {
       successRate: 0.65,
       relevantStat: 'popularity',
@@ -176,6 +178,7 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     staminaCost: 1,
     maxPerMonth: 3,
     primaryStat: 'health',
+    unlockCondition: { minHidden: { burnout: 30 } },
     fixedEffects: {
       stats: { health: 5, impression: -2 },
       hidden: { burnout: -6, mentality: 3 },
@@ -194,6 +197,7 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     staminaCost: 1,
     maxPerMonth: 2,
     primaryStat: 'health',
+    unlockCondition: { maxHidden: { family: 60 } },
     fixedEffects: {
       stats: { health: 2, achievement: -2 },
       hidden: { family: 8, mentality: 5, burnout: -4 },
@@ -231,6 +235,165 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
       },
       successText: '摸了一会儿鱼，没人注意到，心情轻松了不少。',
       failureText: '刷手机的时候被领导撞见了，尴尬地放下手机假装在查资料。',
+    },
+  },
+
+  // ===== v2.0: New progressive-unlock actions =====
+  {
+    id: 'lead_team',
+    name: '带团队',
+    icon: '👥',
+    category: 'career',
+    description: '主导一个小团队完成阶段性任务',
+    staminaCost: 2,
+    maxPerMonth: 1,
+    cooldownMonths: 3,
+    primaryStat: 'teamwork',
+    unlockCondition: { minRankLevel: 3 },
+    roll: {
+      successRate: 0.55,
+      relevantStat: 'teamwork',
+      successEffects: {
+        stats: { teamwork: 5, impression: 3, achievement: 4 },
+        hidden: { burnout: 8 },
+        statExplanations: {
+          teamwork: '团队配合默契，凝聚力增强',
+          impression: '领导看到了你的管理能力',
+          achievement: '团队成果显著',
+        },
+      },
+      failureEffects: {
+        stats: { teamwork: -3, impression: -2 },
+        hidden: { burnout: 10, mentality: -5 },
+        statExplanations: {
+          teamwork: '团队内部产生了矛盾',
+          impression: '领导觉得你还不够成熟',
+        },
+      },
+      successText: '团队在你的带领下高效完成了任务，大家都很服气。',
+      failureText: '团队内部出现了分歧，任务完成得不太理想，你有些自我怀疑。',
+    },
+  },
+  {
+    id: 'write_report',
+    name: '写调研报告',
+    icon: '📊',
+    category: 'career',
+    description: '针对某个议题撰写深度调研报告',
+    staminaCost: 2,
+    maxPerMonth: 1,
+    cooldownMonths: 2,
+    primaryStat: 'ability',
+    unlockCondition: { minStat: { ability: 78 } },
+    roll: {
+      successRate: 0.6,
+      relevantStat: 'ability',
+      successEffects: {
+        stats: { ability: 3, achievement: 5, political: 2 },
+        hidden: { burnout: 6 },
+        statExplanations: {
+          ability: '调研过程深化了专业认知',
+          achievement: '报告得到上级批示',
+          political: '报告体现了政策敏感性',
+        },
+      },
+      failureEffects: {
+        stats: { achievement: 1, health: -2 },
+        hidden: { burnout: 8 },
+        statExplanations: {
+          achievement: '报告质量一般，没引起关注',
+          health: '长时间伏案写作影响身体',
+        },
+      },
+      successText: '调研报告数据详实、分析到位，被上级领导批示推广。',
+      failureText: '报告写了很久但深度不够，提交后没什么反响。',
+    },
+  },
+  {
+    id: 'talk_to_leader',
+    name: '找领导谈心',
+    icon: '💬',
+    category: 'social',
+    description: '主动找领导沟通想法和困惑',
+    staminaCost: 1,
+    maxPerMonth: 1,
+    cooldownMonths: 3,
+    primaryStat: 'impression',
+    unlockCondition: { minStat: { impression: 60 } },
+    roll: {
+      successRate: 0.5,
+      relevantStat: 'political',
+      successEffects: {
+        stats: { impression: 5, political: 2 },
+        hidden: { network: 3, mentality: 5 },
+        statExplanations: {
+          impression: '领导觉得你有想法有追求',
+          political: '谈话中领导点拨了一些关键要点',
+        },
+      },
+      failureEffects: {
+        stats: { impression: -3, risk: 2 },
+        statExplanations: {
+          impression: '谈话不太愉快，说了不该说的话',
+          risk: '无意中暴露了一些想法',
+        },
+      },
+      successText: '领导推心置腹地聊了一会儿，给了你不少有用的建议。',
+      failureText: '谈话中说了几句不太合适的话，领导脸色微变。',
+    },
+  },
+  {
+    id: 'organize_team_building',
+    name: '组织团建',
+    icon: '🎉',
+    category: 'social',
+    description: '组织科室团建活动增进感情',
+    staminaCost: 1,
+    maxPerMonth: 1,
+    cooldownMonths: 4,
+    primaryStat: 'teamwork',
+    unlockCondition: { minStat: { teamwork: 65, popularity: 60 } },
+    fixedEffects: {
+      stats: { teamwork: 5, popularity: 3, health: -2 },
+      hidden: { burnout: -5, mentality: 5, family: -3 },
+      statExplanations: {
+        teamwork: '团建活动增进了同事感情',
+        popularity: '大家对你的组织能力很认可',
+        health: '忙前忙后有些累',
+      },
+    },
+  },
+  {
+    id: 'scheme',
+    name: '暗中布局',
+    icon: '🕵️',
+    category: 'personal',
+    description: '利用人脉暗中为自己铺路',
+    staminaCost: 1,
+    maxPerMonth: 1,
+    cooldownMonths: 3,
+    primaryStat: 'impression',
+    unlockCondition: { minHidden: { network: 50 } },
+    roll: {
+      successRate: 0.4,
+      relevantStat: 'popularity',
+      successEffects: {
+        stats: { impression: 3 },
+        hidden: { network: 5, faction: 10, orgScore: 5 },
+        statExplanations: {
+          impression: '暗中运作起了效果，有人在领导面前帮你说话',
+        },
+      },
+      failureEffects: {
+        stats: { risk: 5, popularity: -3 },
+        hidden: { discipline: 5 },
+        statExplanations: {
+          risk: '操作不够隐蔽，有人注意到了',
+          popularity: '同事觉得你在搞小动作',
+        },
+      },
+      successText: '你通过人脉暗中做了些安排，一些关键人物开始关注你了。',
+      failureText: '消息走漏了一些，有人开始对你的做法产生警觉。',
     },
   },
 ]

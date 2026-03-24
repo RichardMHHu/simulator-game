@@ -548,4 +548,402 @@ export const EMOTIONAL_EVENTS: GameEvent[] = [
     triggerWeight: 6,
     maxTriggerCount: 1,
   },
+
+  // C13: 老同事退休告别
+  {
+    id: 'c_farewell_old_colleague',
+    title: '关于欢送退休同志的通知',
+    category: 'emotional',
+    description: '跟了你十年的搭档老刘要退休了。他把你拉到走廊尽头，递给你一盒茶叶："这盒龙井，是我当年第一次跑省厅时人家给的。我一直没舍得喝。给你吧，你以后的路还长。"',
+    choices: [
+      {
+        id: 'c13_toast',
+        text: '请老刘吃顿饭，好好聊聊',
+        label: 'A',
+        effects: {
+          stats: { teamwork: 5, popularity: 3 },
+          hidden: { mentality: 10, network: 5 },
+        },
+        consequence: '饭桌上老刘喝多了，絮絮叨叨说了很多"当年的事"。有些你知道，有些你第一次听到。末了他拍着你说："以后没人罩你了，自己小心点。"',
+        narrativeTags: ['farewell_mentor'],
+      },
+      {
+        id: 'c13_gift',
+        text: '回赠一支好钢笔',
+        label: 'B',
+        effects: {
+          stats: { teamwork: 3 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '老刘愣了一下，然后笑了："你这孩子。"他把钢笔别在胸口的口袋里，拍了拍。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c13_learn',
+        text: '趁最后几天请教工作经验',
+        label: 'C',
+        effects: {
+          stats: { ability: 5 },
+          hidden: { network: 8 },
+        },
+        consequence: '老刘把他的"通讯录"——一个写满电话号码的笔记本——复印了一份给你。"这些人，关键时刻能救命。"',
+        narrativeTags: ['inherited_network'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    triggerCondition: { minRankLevel: 2 },
+  },
+
+  // C14: 收到群众感谢信
+  {
+    id: 'c_thank_you_letter',
+    title: '关于转发群众来信的通知',
+    category: 'emotional',
+    description: '收发室送来一封手写信。歪歪扭扭的字迹，是你半年前帮助过的一位老农民写的。信上说他家的低保批下来了，女儿也上了大学。末尾写着："X同志是好人，我们一家都记着您的恩。"你盯着信，眼眶发热。',
+    choices: [
+      {
+        id: 'c14_keep',
+        text: '把信仔细收好',
+        label: 'A',
+        effects: {
+          stats: { popularity: 5 },
+          hidden: { mentality: 15, burnout: -10 },
+        },
+        consequence: '你把信夹在了工作日志的第一页。以后每次觉得累了、没意思了，就翻开看看。',
+        narrativeTags: ['peoples_gratitude'],
+      },
+      {
+        id: 'c14_share',
+        text: '在科室分享这封信',
+        label: 'B',
+        effects: {
+          stats: { popularity: 3, teamwork: 5, impression: 3 },
+          hidden: { mentality: 8 },
+        },
+        consequence: '同事们传阅了这封信。平时嬉皮笑脸的陈大志安静了一会儿，说："有时候觉得，我们做的事也不是没有意义。"',
+      },
+      {
+        id: 'c14_humble',
+        text: '回信说这是应该做的',
+        label: 'C',
+        effects: {
+          stats: { popularity: 8, political: 3 },
+          hidden: { mentality: 10 },
+        },
+        consequence: '你认真回了一封信。后来听说老人把你的回信裱起来挂在了堂屋里。你不知道该笑还是该哭。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    triggerCondition: { minStat: { popularity: 50 } },
+  },
+
+  // C15: 深夜加班同事送夜宵
+  {
+    id: 'c_midnight_snack',
+    title: '关于规范加班管理的通知',
+    category: 'emotional',
+    description: '深夜十一点，你一个人在办公室赶材料。门突然被推开，孙晓梅端着一碗热面条进来："我看你灯还亮着。别拿身体不当回事。"面条上卧着一个荷包蛋。',
+    requiresNPC: 'sun_xiaomei',
+    choices: [
+      {
+        id: 'c15_touched',
+        text: '感动，放下笔先吃面',
+        label: 'A',
+        effects: {
+          stats: { health: 3, teamwork: 5 },
+          hidden: { burnout: -10, mentality: 8 },
+        },
+        consequence: '面条很普通，但你吃出了家里的味道。吃完继续写，不知怎的，思路顺畅了很多。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c15_work_first',
+        text: '"等我写完这段再吃"',
+        label: 'B',
+        effects: {
+          stats: { achievement: 3, teamwork: -2 },
+          hidden: { burnout: 5 },
+        },
+        consequence: '孙晓梅叹了口气走了。面条凉了，你也没吃几口。但材料确实赶出来了。',
+      },
+      {
+        id: 'c15_chat',
+        text: '拉她坐下聊几句',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 8 },
+          hidden: { mentality: 10, network: 5 },
+        },
+        consequence: '你们聊了半小时。她说起自己当年也是这么熬过来的。"后来想通了，不值得。但你们年轻人不信。"你笑了。',
+        narrativeTags: ['colleague_bonding'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    triggerCondition: { maxStat: { health: 50 } },
+  },
+
+  // C16: 孩子考试考砸了
+  {
+    id: 'c_child_exam_fail',
+    title: '关于注重家庭教育的倡议',
+    category: 'emotional',
+    description: '班主任打来电话：你家孩子这次期末考试倒数第五。"家长是不是太忙了？孩子作业经常不做。"挂了电话你翻开日历——上次辅导孩子功课是什么时候？你已经想不起来了。',
+    choices: [
+      {
+        id: 'c16_adjust',
+        text: '调整工作节奏，每晚辅导孩子',
+        label: 'A',
+        effects: {
+          stats: { achievement: -5, health: -2 },
+          hidden: { family: 20, burnout: 8, mentality: 5 },
+          statExplanations: {
+            achievement: '精力分散，工作效率下降',
+            health: '白天上班晚上带娃，更累了',
+          },
+        },
+        consequence: '你开始每晚八点准时回家。孩子的成绩慢慢有了起色，领导的脸色慢慢有了变化。人生就是这么难。',
+        narrativeTags: ['chose_family'],
+      },
+      {
+        id: 'c16_tutor',
+        text: '给孩子报个补习班',
+        label: 'B',
+        effects: {
+          hidden: { family: 5, mentality: -5 },
+        },
+        consequence: '花钱解决问题，最省事的办法。孩子不太开心，但成绩确实提上去了。只是每次接送的时候，你发现别人家都是父母亲自来。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c16_talk',
+        text: '和孩子认真谈一次心',
+        label: 'C',
+        effects: {
+          hidden: { family: 15, mentality: 10 },
+        },
+        consequence: '你们坐在阳台上聊了很久。孩子说："爸爸/妈妈，你是不是不喜欢我了？"那一刻，你觉得所有的晋升都不重要了。',
+        narrativeTags: ['family_reflection'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+  },
+
+  // C17: 单位门口老上访户
+  {
+    id: 'c_persistent_petitioner',
+    title: '关于做好信访维稳工作的通知',
+    category: 'emotional',
+    description: '单位门口又来了那个老张头。这已经是他第37次来了——因为十年前的一块宅基地。保安不让他进，他就坐在门口台阶上，身边放着一个编织袋。下着小雨，他没有伞。',
+    choices: [
+      {
+        id: 'c17_help',
+        text: '给他倒杯热茶，认真听他说',
+        label: 'A',
+        effects: {
+          stats: { popularity: 8, achievement: -3 },
+          hidden: { mentality: 10 },
+          statExplanations: {
+            popularity: '群众看到了你的诚意',
+            achievement: '花时间在信访上，其他工作耽误了',
+          },
+        },
+        consequence: '老张头说了两个小时。说到儿子不让他来的时候哭了。你能做的不多，但至少，这是十年来第一次有人认真听他说完。',
+        narrativeTags: ['helped_petitioner', 'peoples_voice'],
+      },
+      {
+        id: 'c17_procedure',
+        text: '按程序登记，转交信访科',
+        label: 'B',
+        effects: {
+          stats: { political: 2 },
+          hidden: { mentality: -3 },
+        },
+        consequence: '你帮他填了表格，交给信访科。信访科的人看了看说："又是他啊。"表格大概率会被归档，然后再也没人翻开。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c17_umbrella',
+        text: '先给他一把伞，改天再来',
+        label: 'C',
+        effects: {
+          stats: { popularity: 3 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你递过去一把伞。老张头抬头看了你一眼，"小同志，你是好人。"然后慢慢站起来走了。伞三天后被放回了门卫室。',
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 2,
+  },
+
+  // C18: 同事家里出事
+  {
+    id: 'c_colleague_family_crisis',
+    title: '关于开展互助关爱活动的通知',
+    category: 'emotional',
+    description: '周慧敏请了紧急假——她妈妈确诊了肺癌。整个科室的气氛都沉了下来。她手头还有一个下周必须交的报告。',
+    requiresNPC: 'zhou_huimin',
+    choices: [
+      {
+        id: 'c18_take_over',
+        text: '主动接过她的报告',
+        label: 'A',
+        effects: {
+          stats: { teamwork: 8, achievement: 3, health: -3 },
+          hidden: { burnout: 8, network: 5 },
+          statExplanations: {
+            teamwork: '危难时刻的帮助最打动人',
+            achievement: '额外完成了一份高质量报告',
+            health: '加班赶两份材料太累了',
+          },
+        },
+        consequence: '你花了三个晚上赶完了报告。周慧敏回来后在你桌上放了一张卡片："我记住了。"简简单单四个字。',
+        narrativeTags: ['helped_colleague_crisis'],
+      },
+      {
+        id: 'c18_organize',
+        text: '组织同事凑钱慰问',
+        label: 'B',
+        effects: {
+          stats: { teamwork: 5, popularity: 5 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '大家凑了五千块钱。你代表科室去医院看望。周慧敏妈妈拉着你的手说："孩子，谢谢你们。"',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c18_visit',
+        text: '下班后去医院看望',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 3 },
+          hidden: { mentality: 8, network: 3 },
+        },
+        consequence: '你买了一篮水果去医院。周慧敏在走廊里靠着墙，眼圈红红的。你什么都没说，陪她坐了半个小时。',
+        narrativeTags: ['colleague_support'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
+
+  // C19: 年终考核后的心酸
+  {
+    id: 'c_review_aftermath',
+    title: '关于公布年度考核结果的通知',
+    category: 'emotional',
+    description: '年终考核结果出来了。你的综合分排第四——差一名就是"优秀"。更让你难受的是，第三名是你帮着写材料的赵鹏飞。领导在走廊上拍着你的肩说："明年继续努力。"',
+    triggerCondition: { minRankLevel: 1 },
+    seasonalMonth: 1,
+    choices: [
+      {
+        id: 'c19_accept',
+        text: '微笑着说"好的领导"',
+        label: 'A',
+        effects: {
+          stats: { political: 3 },
+          hidden: { mentality: -8, burnout: 5 },
+        },
+        consequence: '你笑着点头。回到工位打开电脑，对着屏幕发了十分钟呆。然后继续工作。这就是成年人的崩溃——无声无息。',
+      },
+      {
+        id: 'c19_analyze',
+        text: '找领导了解具体扣分项',
+        label: 'B',
+        effects: {
+          stats: { impression: -2, ability: 3 },
+          hidden: { mentality: 5 },
+          statExplanations: {
+            impression: '领导觉得你有点计较',
+            ability: '了解了差距在哪里',
+          },
+        },
+        consequence: '领导说："你的业务能力没问题，就是……有些场合要多露露脸。"你懂了——这不是能力的问题。',
+        narrativeTags: ['career_reflection'],
+      },
+      {
+        id: 'c19_vent',
+        text: '找好朋友喝一杯',
+        label: 'C',
+        effects: {
+          hidden: { mentality: 8, burnout: -5, family: -3 },
+        },
+        consequence: '你约了老朋友喝了几杯。他说："你这算好的了，我们单位更黑。"不知道为什么，你居然觉得好受了一点。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 2,
+  },
+
+  // C20: 陪领导视察基层
+  {
+    id: 'c_grassroots_inspection',
+    title: '关于组织基层调研活动的通知',
+    category: 'emotional',
+    description: '你陪领导去乡镇视察。走了一圈"盆景点"，看了几个"样板户"。回程的车上领导很满意。但你偷偷绕到村子后面看到了没被安排参观的地方——坑洼的土路，掉了漆的墙壁，一个光脚的孩子在玩泥巴。',
+    triggerCondition: { minRankLevel: 2 },
+    choices: [
+      {
+        id: 'c20_report_truth',
+        text: '找机会向领导反映真实情况',
+        label: 'A',
+        effects: {
+          stats: { impression: -5, political: 5, popularity: 8 },
+          hidden: { mentality: 10, orgScore: 5 },
+          statExplanations: {
+            impression: '领导觉得你扫了兴',
+            political: '敢说真话是难得的品质',
+            popularity: '基层干部私下对你竖了大拇指',
+          },
+        },
+        consequence: '你委婉地提了几句。领导沉默了一会儿说："我知道了。"回去后有没有改变，你不确定。但至少，你说了。',
+        narrativeTags: ['spoke_truth', 'grassroots_empathy'],
+      },
+      {
+        id: 'c20_stay_silent',
+        text: '在总结报告里如实写',
+        label: 'B',
+        effects: {
+          stats: { ability: 3, political: 3 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '报告里你用了"部分区域仍需加强"的措辞。不痛不痒，但留了个尾巴。也许有人会注意到。',
+      },
+      {
+        id: 'c20_pretend',
+        text: '配合完成调研，不多说',
+        label: 'C',
+        effects: {
+          stats: { impression: 3 },
+          hidden: { mentality: -8 },
+        },
+        consequence: '你在报告里写了"成绩显著、群众满意"八个字。笔尖停了一下，然后继续。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 'c20_return',
+        text: '私下再来一次，带上物资',
+        label: 'D',
+        condition: { minStat: { popularity: 50 } },
+        effects: {
+          stats: { popularity: 10, health: -2 },
+          hidden: { mentality: 15, family: -3 },
+          addTag: '靠得住',
+        },
+        consequence: '周末你自己开车来了。带了文具和衣服。那个光脚的孩子收到新鞋时，笑得露出豁了的门牙。你拍了张照片，没发朋友圈。',
+        narrativeTags: ['grassroots_care', 'peoples_servant'],
+      },
+    ],
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+  },
 ]

@@ -14,6 +14,10 @@ import { ALL_ACTIONS } from '../data/actions'
 import { selectEvent, getAvailableChoices, processChoice, createEventSystemState } from '../core/EventSystem'
 import { getAvailableActions, executeAction } from '../core/ActionSystem'
 import { processMonthlySettlement } from '../core/GameEngine'
+import { getMonthlyTheme } from '../core/MonthlyThemeSystem'
+import { generateLocalRumors } from '../core/RumorSystem'
+import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
+import { checkActionUnlocks } from '../core/ActionSystem'
 import { evolveNPCs } from '../core/NPCSystem'
 import { checkEraTransition, updatePolicyHotword } from '../core/EraSystem'
 import { reshuffleFactions } from '../core/FactionSystem'
@@ -30,63 +34,6 @@ import type { ChoiceResult } from '../core/EventSystem'
 import type { PromotionPKResult } from '../core/PromotionSystem'
 
 const LABELS = ['A', 'B', 'C', 'D']
-
-/** 兜底事件：当本地事件池耗尽时使用 */
-function createFallbackEvent(): GameEvent {
-  return {
-    id: `fallback_${Date.now()}`,
-    title: '关于日常办公事务的安排',
-    category: 'daily',
-    description: '今天办公室里一切如常，没有什么特别紧急的事务。你看了看桌上堆积的文件，想着该如何利用这段相对清闲的时间。',
-    speaker: undefined,
-    triggerWeight: 1,
-    choices: [
-      {
-        id: 'fallback_work',
-        text: '处理积压文件',
-        label: 'A',
-        effects: {
-          stats: { achievement: 3, health: -2, teamwork: -1 },
-          hidden: { burnout: 5 },
-          statExplanations: { achievement: '积压文件得到清理', health: '久坐处理文件身体有些疲惫', teamwork: '埋头干活没顾上同事' },
-        },
-        consequence: '你埋头处理了一批积压的文件，虽然辛苦但总算清理了不少。',
-      },
-      {
-        id: 'fallback_rest',
-        text: '稍作休息',
-        label: 'B',
-        effects: {
-          stats: { health: 3, achievement: -1 },
-          hidden: { burnout: -8, mentality: 5 },
-          statExplanations: { health: '适当放松让身体恢复', achievement: '休息时间本可以用来工作' },
-        },
-        consequence: '你趁着难得的空闲喝了杯茶，活动了一下身体，感觉精神好了不少。',
-      },
-      {
-        id: 'fallback_chat',
-        text: '找同事聊聊',
-        label: 'C',
-        effects: {
-          stats: { popularity: 3, teamwork: 3, achievement: -1 },
-          hidden: { network: 3 },
-          statExplanations: { popularity: '同事们觉得你很好相处', teamwork: '闲聊增进了同事感情', achievement: '聊天占用了工作时间' },
-        },
-        consequence: '你和几位同事闲聊了一会儿，增进了彼此的了解。',
-      },
-      {
-        id: 'fallback_study',
-        text: '翻阅政策文件',
-        label: 'D',
-        effects: {
-          stats: { political: 3, ability: 2, popularity: -1 },
-          statExplanations: { political: '政策学习加深了理解', ability: '业务知识得到充实', popularity: '同事觉得你有点自顾自' },
-        },
-        consequence: '你认真研读了最新的政策文件，对工作方向有了更清晰的认识。',
-      },
-    ],
-  }
-}
 
 function aiResponseToGameEvent(resp: AIDialogueResponse): GameEvent {
   return {
@@ -157,6 +104,26 @@ export const useEventStore = defineStore('event', () => {
     npcEvents.value = []
     eraTransition.value = null
     factionShuffle.value = null
+
+    const state = gameStore.state
+
+    // v2.0: Apply monthly theme
+    const theme = getMonthlyTheme(state.time.month)
+    state.currentMonthlyTheme = theme
+
+    // v2.0: Generate rumors at start of each month
+    if (!state.rumors) state.rumors = []
+    const newRumors = generateLocalRumors(state)
+    state.rumors = [...newRumors, ...state.rumors.slice(0, 6)] // Keep max 9 rumors
+
+    // v2.0: Check action unlocks
+    if (!state.unlockedActionIds) state.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
+    if (!state.actionUnlockNotifications) state.actionUnlockNotifications = []
+    const newUnlocks = checkActionUnlocks(ALL_ACTIONS, state)
+    if (newUnlocks.length > 0) {
+      state.unlockedActionIds.push(...newUnlocks)
+      state.actionUnlockNotifications.push(...newUnlocks)
+    }
 
     enterActionSelect()
   }
@@ -293,16 +260,16 @@ export const useEventStore = defineStore('event', () => {
       event = selectEvent(ALL_EVENTS, state, eventState.value.recentEventIds)
     }
 
-    // 仍然没有，生成兜底事件
+    // v2.0: Use procedural generator instead of static fallback
     if (!event) {
-      event = createFallbackEvent()
+      event = generateProceduralEvent(state)
     }
 
     eventState.value.currentEvent = event
     const choices = getAvailableChoices(event, state)
     if (choices.length === 0) {
-      // 所有选项被条件过滤，降级到兜底事件
-      const fallback = createFallbackEvent()
+      // v2.0: All choices filtered out, use procedural event
+      const fallback = generateProceduralEvent(state)
       eventState.value.currentEvent = fallback
       availableChoices.value = fallback.choices
     } else {
@@ -386,6 +353,58 @@ export const useEventStore = defineStore('event', () => {
     // 暗线任务 + 成就检查
     checkQuestProgress(gameStore.state)
     checkAchievements(gameStore.state, 'choice')
+  }
+
+  /** Apply mini-game result as a choice result */
+  function applyMiniGameResult(result: import('../types/events').MiniGameResult) {
+    const state = gameStore.state
+    const statChanges: Array<{ stat: keyof typeof state.player.stats; delta: number; reason: string }> = []
+
+    if (result.effects.stats) {
+      for (const [key, val] of Object.entries(result.effects.stats)) {
+        if (typeof val !== 'number' || val === 0) continue
+        const stat = key as keyof typeof state.player.stats
+        if (!(stat in state.player.stats)) continue
+        const old = state.player.stats[stat]
+        const isRisk = stat === 'risk'
+        state.player.stats[stat] = Math.max(isRisk ? 5 : 0, Math.min(100, old + val))
+        const actualDelta = state.player.stats[stat] - old
+        if (actualDelta !== 0) {
+          statChanges.push({ stat, delta: actualDelta, reason: result.consequenceText })
+        }
+      }
+    }
+
+    if (result.effects.hidden) {
+      for (const [key, val] of Object.entries(result.effects.hidden)) {
+        if (typeof val !== 'number' || val === 0) continue
+        const k = key as keyof HiddenStats
+        const current = state.player.hidden[k]
+        if (typeof current === 'number') {
+          ;(state.player.hidden[k] as number) = Math.max(0, Math.min(100, current + val))
+        }
+      }
+    }
+
+    lastChoiceResult.value = {
+      choiceId: 'minigame',
+      statChanges,
+      hiddenChanges: [],
+      consequenceText: result.consequenceText,
+      stainAdded: false,
+    }
+    showingResult.value = true
+
+    const event = eventState.value.currentEvent
+    if (event) {
+      gameStore.addEventLog({
+        title: event.title,
+        choiceText: '小游戏结果',
+        changes: statChanges,
+      })
+      eventState.value.recentEventIds.push(event.id)
+      state.completedEventIds.push(event.id)
+    }
   }
 
   /** 确认选择结果后继续 */
@@ -512,6 +531,7 @@ export const useEventStore = defineStore('event', () => {
     triggerNextEvent,
     makeChoice,
     confirmResult,
+    applyMiniGameResult,
     endMonth,
     afterYearEnd,
     advanceToNextMonth,

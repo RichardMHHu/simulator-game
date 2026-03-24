@@ -6,6 +6,7 @@ import { DAILY_EVENTS } from './dailyEvents'
 import { LIFE_CHOICE_EVENTS } from './lifeChoiceEvents'
 import { EMOTIONAL_EVENTS } from './emotionalEvents'
 import { FATE_EVENTS } from './fateEvents'
+import { ERA_EVENTS } from './eraEvents'
 import { originSpecialtyEvents } from './originSpecialtyEvents'
 import type { GameEvent } from '../../types/events'
 
@@ -15,6 +16,7 @@ export const ALL_EVENTS: GameEvent[] = [
   ...LIFE_CHOICE_EVENTS,
   ...EMOTIONAL_EVENTS,
   ...FATE_EVENTS,
+  ...ERA_EVENTS,
   ...originSpecialtyEvents,
 ]
 
@@ -28,4 +30,4 @@ export function getEventById(id: string): GameEvent | undefined {
   return ALL_EVENTS.find(e => e.id === id)
 }
 
-export { DAILY_EVENTS, LIFE_CHOICE_EVENTS, EMOTIONAL_EVENTS, FATE_EVENTS, originSpecialtyEvents }
+export { DAILY_EVENTS, LIFE_CHOICE_EVENTS, EMOTIONAL_EVENTS, FATE_EVENTS, ERA_EVENTS, originSpecialtyEvents }

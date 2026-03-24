@@ -2,15 +2,21 @@
 import { computed, ref, onMounted } from 'vue'
 import { useGameStore } from '../../stores/gameStore'
 import { useEventStore } from '../../stores/eventStore'
+import { useSettingsStore } from '../../stores/settingsStore'
 import { STAT_CONFIG } from '../../types/game'
 import type { StatKey } from '../../types/game'
+import type { MiniGameResult } from '../../types/events'
 import { getAvatarById } from '../../data/avatars'
+import { verifyRumor } from '../../core/RumorSystem'
 import NarrativeBox from '../game/NarrativeBox.vue'
 import ChoicePanel from '../game/ChoicePanel.vue'
 import StatDelta from '../game/StatDelta.vue'
 import SaveLoadModal from '../common/SaveLoadModal.vue'
 import GameRulesModal from '../common/GameRulesModal.vue'
 import ActionPanel from '../game/ActionPanel.vue'
+import MiniGameRouter from '../game/MiniGameRouter.vue'
+import RumorPanel from '../game/RumorPanel.vue'
+import MentorChat from '../game/MentorChat.vue'
 import Modal from '../common/Modal.vue'
 import RelationshipWeb from '../game/RelationshipWeb.vue'
 
@@ -18,6 +24,10 @@ const showSaveModal = ref(false)
 const showRulesModal = ref(false)
 const showHomeConfirm = ref(false)
 const showRelationshipWeb = ref(false)
+const showMentorChat = ref(false)
+const playingMiniGame = ref(false)
+
+const settingsStore = useSettingsStore()
 
 function goHome() {
   showHomeConfirm.value = false
@@ -93,6 +103,26 @@ function onNPCInteraction(npcId: string, interactionType: string) {
 function onConfirmActionResult() {
   eventStore.confirmActionResult()
 }
+
+// Mini-game handling
+const currentMiniGame = computed(() => currentEvent.value?.minigame ?? null)
+
+function onMiniGameComplete(result: MiniGameResult) {
+  playingMiniGame.value = false
+  // Apply mini-game effects as if making a choice
+  eventStore.applyMiniGameResult(result)
+}
+
+// Rumor verification
+function onVerifyRumor(rumorId: string) {
+  verifyRumor(rumorId, store.state)
+}
+
+// Action unlock notifications
+const unlockNotifications = computed(() => store.state.actionUnlockNotifications ?? [])
+function dismissUnlockNotifications() {
+  store.state.actionUnlockNotifications = []
+}
 </script>
 
 <template>
@@ -139,6 +169,15 @@ function onConfirmActionResult() {
 
           <!-- 行动选择阶段 -->
           <template v-else-if="phase === 'action_select' && !showingActionResult">
+            <!-- 新行动解锁通知 -->
+            <div v-if="unlockNotifications.length > 0" class="unlock-notification">
+              <div class="unlock-icon">🔓</div>
+              <div class="unlock-text">
+                <strong>新行动已解锁！</strong>
+                <span v-for="id in unlockNotifications" :key="id" class="unlock-name">{{ id }}</span>
+              </div>
+              <button class="unlock-dismiss" @click="dismissUnlockNotifications">知道了</button>
+            </div>
             <ActionPanel
               :actions="currentActions"
               :state="store.state"
@@ -169,11 +208,26 @@ function onConfirmActionResult() {
               :text="currentEvent.description"
               :auto-type="true"
             />
-            <ChoicePanel
-              :choices="choices"
-              :disabled="noStamina"
-              @choose="onChoose"
+            <!-- Mini-game (if event has one) -->
+            <MiniGameRouter
+              v-if="currentMiniGame && playingMiniGame"
+              :config="currentMiniGame"
+              @complete="onMiniGameComplete"
             />
+            <template v-else>
+              <button
+                v-if="currentMiniGame && !playingMiniGame"
+                class="btn btn-primary btn-minigame"
+                @click="playingMiniGame = true"
+              >
+                开始小游戏
+              </button>
+              <ChoicePanel
+                :choices="choices"
+                :disabled="noStamina"
+                @choose="onChoose"
+              />
+            </template>
             <p v-if="noStamina" class="stamina-warning">体力耗尽，无法行动。</p>
           </template>
 
@@ -263,6 +317,26 @@ function onConfirmActionResult() {
             <span v-if="store.state.player.hidden.tags.length === 0" class="tag-empty">暂无</span>
           </div>
         </div>
+
+        <!-- Rumor Panel -->
+        <RumorPanel
+          v-if="store.state.rumors.length > 0"
+          :rumors="store.state.rumors"
+          @verify="onVerifyRumor"
+        />
+
+        <!-- Mentor Chat Button -->
+        <button class="btn-mentor" @click="showMentorChat = !showMentorChat">
+          👴 找老王聊聊
+        </button>
+
+        <!-- Mentor Chat (inline in sidebar) -->
+        <MentorChat
+          v-if="showMentorChat"
+          :state="store.state"
+          :ai-config="settingsStore.aiConfig"
+          @close="showMentorChat = false"
+        />
       </div>
     </div>
 
@@ -365,6 +439,42 @@ function onConfirmActionResult() {
 .hint-text { font-size: 18px; color: var(--color-ink-faint); margin: var(--space-3) 0 var(--space-6); }
 
 .stamina-warning { color: var(--color-primary); font-size: 18px; text-align: center; padding: var(--space-2); background: rgba(204, 0, 0, 0.05); }
+
+.btn-minigame { margin: var(--space-3) 0; width: 100%; }
+
+.btn-mentor {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  background: var(--color-paper-warm);
+  border: 1px dashed var(--color-gold);
+  color: var(--color-gold);
+  cursor: pointer;
+  text-align: center;
+  transition: all var(--transition-fast);
+}
+.btn-mentor:hover { background: var(--color-gold-pale); }
+
+.unlock-notification {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  background: var(--color-gold-pale);
+  border: 2px solid var(--color-gold);
+  animation: fadeIn 0.3s ease;
+}
+.unlock-icon { font-size: 20px; }
+.unlock-text { flex: 1; font-family: var(--font-body); font-size: 14px; color: var(--color-ink); }
+.unlock-text strong { display: block; margin-bottom: 2px; }
+.unlock-name { display: inline-block; margin-right: var(--space-2); padding: 1px 6px; background: var(--color-paper-white); border: 1px solid var(--color-border-light); font-size: 12px; }
+.unlock-dismiss { font-family: var(--font-ui); font-size: 12px; padding: 4px 12px; background: var(--color-gold); color: white; border: none; cursor: pointer; }
+.unlock-dismiss:hover { background: var(--color-gold-light); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
 
 .stamina-bar { padding: var(--space-3) var(--space-6); border-top: 1px solid var(--color-border-light); display: flex; align-items: center; gap: var(--space-1); background: var(--color-paper-warm); flex-wrap: wrap; }
 .stamina-label { font-family: var(--font-body); font-size: 18px; color: var(--color-ink-secondary); margin-right: var(--space-1); }

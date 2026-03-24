@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { VoluntaryAction } from '../../types/actions'
 import type { GameState, StatKey } from '../../types/game'
 import { STAT_CONFIG } from '../../types/game'
-import { isActionLocked, getActionCooldownRemaining, getActionRemainingUses } from '../../core/ActionSystem'
+import { isActionLocked, getActionCooldownRemaining, getActionRemainingUses, getActionUnlockHint } from '../../core/ActionSystem'
 import { getAvailableInteractions } from '../../core/NPCInteractionSystem'
 import { getRelationshipLabel } from '../../core/NPCSystem'
 import type { NPCInteractionDef } from '../../data/npcInteractions'
@@ -43,6 +43,10 @@ function isDisabled(action: VoluntaryAction): boolean {
   if (remaining(action) <= 0) return true
   if (props.stamina < action.staminaCost) return true
   return false
+}
+
+function unlockHint(action: VoluntaryAction): string {
+  return getActionUnlockHint(action)
 }
 
 function statusText(action: VoluntaryAction): string {
@@ -150,7 +154,8 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
             </div>
             <span class="action-desc">{{ action.description }}</span>
             <div class="action-btn-footer">
-              <span class="action-effects">{{ effectPreview(action) }}</span>
+              <span v-if="!isLocked(action)" class="action-effects">{{ effectPreview(action) }}</span>
+              <span v-else class="action-unlock-hint">{{ unlockHint(action) }}</span>
               <span class="action-status" :class="{ warn: isDisabled(action) }">{{ statusText(action) }}</span>
             </div>
           </button>
@@ -324,7 +329,8 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
   cursor: not-allowed;
 }
 .action-btn.locked {
-  opacity: 0.35;
+  opacity: 0.5;
+  background: var(--color-paper-aged);
 }
 .action-btn-header {
   display: flex;
@@ -362,6 +368,13 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
   font-size: 13px;
   color: var(--color-ink-secondary);
   letter-spacing: 0.5px;
+}
+
+.action-unlock-hint {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-ink-faint);
+  font-style: italic;
 }
 .action-status {
   font-family: var(--font-ui);

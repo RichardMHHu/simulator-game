@@ -182,6 +182,30 @@ export type EndingType =
   | 'reformer'          // 体制改革者
   | 'dream'             // 南柯一梦
 
+// ==========================================
+// v2.0: New types
+// ==========================================
+
+/** 小道消息 */
+export interface Rumor {
+  id: string
+  text: string
+  truthLevel: 'true' | 'false' | 'half'
+  verified: boolean
+  month: number
+  relatedSystem?: string
+}
+
+/** 月度主题 */
+export interface MonthlyTheme {
+  month: Month
+  name: string
+  description: string
+  eventWeightModifiers?: Partial<Record<import('./events').EventCategory, number>>
+  statModifiers?: Partial<Record<StatKey, number>>
+  specialActions?: string[]
+}
+
 /** 存档数据 */
 export interface SaveData {
   version: string
@@ -284,6 +308,16 @@ export interface GameState {
     konamiActivated: boolean         // Konami code
     [key: string]: unknown
   }
+
+  // v2.0: Rumors
+  rumors: Rumor[]
+
+  // v2.0: Monthly theme
+  currentMonthlyTheme: MonthlyTheme | null
+
+  // v2.0: Progressive action unlocking
+  unlockedActionIds: string[]
+  actionUnlockNotifications: string[]
 }
 
 /** 事件日志条目 */

@@ -8,6 +8,7 @@ import { clampStat } from '../types/game'
 import { ERAS } from '../data/eras'
 import { getLuckModifiedRate, applyLeaderMultiplier, applyEraRiskMultiplier, applyEfficiency } from './GameEngine'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
+import { applyMonthlyThemeToEventWeights } from './MonthlyThemeSystem'
 
 /** 按属性+方向生成默认解释 */
 function generateDefaultExplanation(stat: StatKey, delta: number): string {
@@ -164,6 +165,9 @@ export function calculateEventWeight(event: GameEvent, state: GameState, recentE
   // 出身影响事件类别权重
   const originWeightMod = ORIGIN_MODIFIERS[state.player.origin]?.eventCategoryWeightMod[event.category] ?? 1.0
   weight *= originWeightMod
+
+  // v2.0: 月度主题影响事件类别权重
+  weight = applyMonthlyThemeToEventWeights(state.currentMonthlyTheme, weight, event.category)
 
   return Math.max(0, weight)
 }
