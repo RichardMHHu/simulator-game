@@ -2,7 +2,7 @@ import type { AIConfig, AIGameContext, IAIProvider } from '../../types/ai'
 import type { AIDialogueResponse } from '../../types/events'
 import type { StatKey, GameState, Rumor } from '../../types/game'
 import { STAT_CONFIG } from '../../types/game'
-import { buildSystemPrompt, buildUserPrompt, buildRumorSystemPrompt, buildRumorUserPrompt, buildMentorSystemPrompt, buildMentorUserPrompt } from './promptBuilder'
+import { buildSystemPrompt, buildUserPrompt, buildRumorSystemPrompt, buildRumorUserPrompt, buildMentorSystemPrompt, buildMentorUserPrompt, buildNPCDialogueSystemPrompt, buildNPCDialogueUserPrompt, buildPoliticalIntrigueSystemPrompt, buildPoliticalIntrigueUserPrompt } from './promptBuilder'
 
 const DEFAULT_URLS: Record<string, string> = {
   deepseek: 'https://api.deepseek.com/v1',
@@ -99,6 +99,34 @@ export class OpenAICompatibleProvider implements IAIProvider {
       advice: String(parsed.advice || '稳中求进吧，年轻人。').slice(0, 400),
       mood: ['关心', '担忧', '欣慰', '感慨', '严肃'].includes(parsed.mood) ? parsed.mood : '关心',
     }
+  }
+
+  async generateNPCDialogue(
+    npcName: string, personality: string, relationship: number, state: GameState,
+  ): Promise<{ scene: string; dialogue: string; mood: string }> {
+    const content = await this.chatCompletion(
+      buildNPCDialogueSystemPrompt(),
+      buildNPCDialogueUserPrompt(npcName, personality, relationship, state),
+      512,
+    )
+    let jsonStr = content.trim()
+    const codeBlockMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/)
+    if (codeBlockMatch) jsonStr = codeBlockMatch[1].trim()
+    const parsed = JSON.parse(jsonStr)
+    return {
+      scene: String(parsed.scene || '').slice(0, 30),
+      dialogue: String(parsed.dialogue || '').slice(0, 200),
+      mood: parsed.mood || 'neutral',
+    }
+  }
+
+  async generatePoliticalIntrigue(state: GameState): Promise<AIDialogueResponse> {
+    const content = await this.chatCompletion(
+      buildPoliticalIntrigueSystemPrompt(),
+      buildPoliticalIntrigueUserPrompt(state),
+      1024,
+    )
+    return this.parseResponse(content)
   }
 
   /**

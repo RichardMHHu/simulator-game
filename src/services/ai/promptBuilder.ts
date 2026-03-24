@@ -174,3 +174,106 @@ export function buildMentorUserPrompt(state: GameState): string {
   lines.push('请以老王的口吻给出建议。')
   return lines.join('\n')
 }
+
+/**
+ * Build system prompt for AI NPC dialogue generation.
+ */
+export function buildNPCDialogueSystemPrompt(): string {
+  return `你是一个中国体制内职场模拟游戏的NPC对话生成器。你需要根据NPC的性格和当前关系，生成一段自然的NPC主动找玩家说话的场景。
+
+NPC性格类型：
+- ambitious（野心家）：说话有目的性，经常暗示竞争和机会
+- social_butterfly（交际花）：热情开朗，喜欢分享八卦和消息
+- veteran（老油条）：说话慢条斯理，常用"当年我……"句式
+- connected（关系户）：爱炫耀人脉，说话暗含优越感
+- writer（笔杆子）：寡言少语，偶尔说出有深度的话
+- schemer（城府深）：说话笑面虎风格，言外之意多
+- principled（原则派）：直来直去，有时候让人不舒服
+- zen（佛系）：淡然处之，偶尔有哲理性发言
+
+要求：
+1. 对话风格要贴合NPC性格
+2. 根据关系好坏调整语气（好感度高=亲近，低=疏远/敌对）
+3. 嵌入游戏当前时代背景和政策热词
+4. 对话不超过150字
+
+你必须严格按以下JSON格式返回：
+{
+  "scene": "场景描述(20字内)",
+  "dialogue": "NPC的话(100-150字)",
+  "mood": "friendly|neutral|hostile|conspiratorial"
+}`
+}
+
+/**
+ * Build user prompt for NPC dialogue.
+ */
+export function buildNPCDialogueUserPrompt(
+  npcName: string,
+  personality: string,
+  relationship: number,
+  state: GameState,
+): string {
+  const relLabel = relationship >= 60 ? '好友' : relationship >= 30 ? '友善' : relationship >= 0 ? '普通' : relationship >= -30 ? '冷淡' : '敌对'
+  const lines = [
+    `NPC：${npcName}，性格：${personality}，与玩家关系：${relLabel}（${relationship}）`,
+    `玩家：${state.player.name}，${state.player.department}，${state.player.rankId}`,
+    `时代：${state.era}，政策热词：${state.policyHotword}`,
+  ]
+
+  const recentEvents = state.eventLog.slice(-2)
+  if (recentEvents.length > 0) {
+    lines.push('最近的事：' + recentEvents.map(e => e.title).join('、'))
+  }
+
+  lines.push('请生成这个NPC主动找玩家说话的场景。')
+  return lines.join('\n')
+}
+
+/**
+ * Build system prompt for AI political intrigue event generation.
+ */
+export function buildPoliticalIntrigueSystemPrompt(): string {
+  return `你是一个中国体制内职场模拟游戏的"政治阴谋"事件生成器。你需要生成一个涉及派系斗争、权力博弈的复杂事件。
+
+要求：
+1. 事件必须涉及至少两个派系或利益集团的博弈
+2. 玩家被卷入其中，需要在多方之间做出选择
+3. 每个选择都有明确的派系后果——站队A则得罪B
+4. 用词含蓄，体现体制内"话里有话"的特点
+5. 提供3个选择，每个选择效果不同
+
+你必须严格按以下JSON格式返回：
+{
+  "scene": "场景描述(30字内)",
+  "dialogue": "NPC对话描述(150-200字)",
+  "speaker": "说话人",
+  "speakerTitle": "职务",
+  "documentTitle": "公文标题",
+  "choices": [
+    {
+      "text": "选择描述(20字内)",
+      "effects": { "impression": 5, "risk": -3 },
+      "consequence": "选择后果(30-50字)"
+    }
+  ],
+  "factionImpact": "哪个派系受益/受损的简要说明"
+}`
+}
+
+/**
+ * Build user prompt for political intrigue events.
+ */
+export function buildPoliticalIntrigueUserPrompt(state: GameState): string {
+  const lines = [
+    `玩家：${state.player.name}，${state.player.department}，职级${state.player.rankId}`,
+    `时代：${state.era}，政策热词：${state.policyHotword}`,
+    `领导：${state.leader.name}（${state.leader.type}型），任期${state.leader.tenure}月`,
+    `派系：${state.factions.a.name} vs ${state.factions.b.name}（关系：${state.factions.relationship}）`,
+    `玩家派系倾向：${state.player.hidden.faction}（正=A派，负=B派，0=中立）`,
+    `当前数值：印象${state.player.stats.impression} 风险${state.player.stats.risk} 政治${state.player.stats.political}`,
+  ]
+
+  lines.push('请生成一个涉及派系博弈的复杂事件。')
+  return lines.join('\n')
+}

@@ -1,10 +1,11 @@
 # v2.0 开发进度
 
 ## 当前状态
-- 阶段: 第一阶段（v2.0-alpha）✅ 全部完成
-- 最后完成的任务: Step 6 QA验收通过（26/26 PASS）
-- 下一个待办: 部署到 GitHub Pages / 进入第二阶段规划
+- 阶段: 第三阶段（v2.0-release）✅ 全部完成
+- 最后完成的任务: AI深度整合（NPC对话/政治阴谋 prompt）
+- 下一个待办: 部署到 GitHub Pages / 进入第四阶段规划
 - 阻塞项: 无
+- 当前事件总数: 148个 | 小游戏类型: 8种 | NPC故事链: 8条
 
 ## 计划文件位置
 - 完整计划: `D:/.claude/plans/vectorized-toasting-map.md`
