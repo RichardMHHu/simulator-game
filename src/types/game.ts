@@ -322,6 +322,9 @@ export interface GameState {
   // v2.0-release: Project system
   currentProject: import('../types/projects').ProjectInstance | null
   completedProjects: import('../types/projects').ProjectInstance[]
+
+  // v2.0-release: Relationship milestones
+  triggeredMilestones: string[]
 }
 
 /** 事件日志条目 */

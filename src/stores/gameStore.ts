@@ -116,6 +116,7 @@ export const useGameStore = defineStore('game', () => {
       actionUnlockNotifications: [],
       currentProject: null,
       completedProjects: [],
+      triggeredMilestones: [],
     }
   }
 
@@ -408,6 +409,7 @@ export const useGameStore = defineStore('game', () => {
       if (!gs.actionUnlockNotifications) gs.actionUnlockNotifications = []
       if (gs.currentProject === undefined) gs.currentProject = null
       if (!gs.completedProjects) gs.completedProjects = []
+      if (!gs.triggeredMilestones) gs.triggeredMilestones = []
       state.value = gs
       return true
     } catch {

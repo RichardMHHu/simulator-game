@@ -19,6 +19,7 @@ import { generateLocalRumors } from '../core/RumorSystem'
 import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
 import { checkActionUnlocks } from '../core/ActionSystem'
 import { checkProjectAssignment, createProjectInstance, checkProjectDeadline, addProjectEffort } from '../core/ProjectSystem'
+import { checkRelationshipMilestones, getSocialNetworkBonus } from '../core/RelationshipMilestoneSystem'
 import { PROJECTS } from '../data/projects'
 import { evolveNPCs } from '../core/NPCSystem'
 import { checkEraTransition, updatePolicyHotword } from '../core/EraSystem'
@@ -472,6 +473,16 @@ export const useEventStore = defineStore('event', () => {
     // 6. 暗线任务 + 成就检查 (月度)
     checkQuestProgress(state)
     checkAchievements(state, 'month_end')
+
+    // 6.2 Relationship milestones + social network
+    checkRelationshipMilestones(state)
+    const networkBonuses = getSocialNetworkBonus(state)
+    for (const bonus of networkBonuses) {
+      const stat = bonus.stat as keyof typeof state.player.stats
+      if (stat in state.player.stats) {
+        state.player.stats[stat] = Math.max(0, Math.min(100, state.player.stats[stat] + bonus.delta))
+      }
+    }
 
     // 6.5 Project deadline check
     if (state.currentProject && !state.currentProject.completed && !state.currentProject.failed) {

@@ -8,6 +8,12 @@ import ToastOrder from './ToastOrder.vue'
 import type { ToastPerson } from './ToastOrder.vue'
 import DocumentWriting from './DocumentWriting.vue'
 import type { DocWritingData } from './DocumentWriting.vue'
+import Proofreading from './Proofreading.vue'
+import type { ProofreadError } from './Proofreading.vue'
+import SeatingArrangement from './SeatingArrangement.vue'
+import type { SeatingData } from './SeatingArrangement.vue'
+import BudgetAllocation from './BudgetAllocation.vue'
+import type { BudgetData } from './BudgetAllocation.vue'
 
 const props = defineProps<{
   config: MiniGameConfig
@@ -44,6 +50,21 @@ const docWritingData = computed(() => {
   return props.config.data as DocWritingData
 })
 
+const proofreadErrors = computed(() => {
+  if (gameType.value !== 'proofread') return []
+  return (props.config.data as { errors: ProofreadError[] }).errors
+})
+
+const seatingData = computed(() => {
+  if (gameType.value !== 'seating') return null
+  return props.config.data as SeatingData
+})
+
+const budgetData = computed(() => {
+  if (gameType.value !== 'budget') return null
+  return props.config.data as BudgetData
+})
+
 function onComplete(result: MiniGameResult) {
   emit('complete', result)
 }
@@ -75,6 +96,21 @@ function onComplete(result: MiniGameResult) {
     <DocumentWriting
       v-else-if="gameType === 'fill_blank' && docWritingData"
       :data="docWritingData"
+      @complete="onComplete"
+    />
+    <Proofreading
+      v-else-if="gameType === 'proofread'"
+      :errors="proofreadErrors"
+      @complete="onComplete"
+    />
+    <SeatingArrangement
+      v-else-if="gameType === 'seating' && seatingData"
+      :data="seatingData"
+      @complete="onComplete"
+    />
+    <BudgetAllocation
+      v-else-if="gameType === 'budget' && budgetData"
+      :data="budgetData"
       @complete="onComplete"
     />
     <div v-else class="minigame-unsupported">
