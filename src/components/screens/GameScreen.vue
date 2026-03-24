@@ -9,6 +9,7 @@ import type { MiniGameResult } from '../../types/events'
 import { getAvatarById } from '../../data/avatars'
 import { verifyRumor } from '../../core/RumorSystem'
 import { getProjectProgress, getProjectRemainingMonths } from '../../core/ProjectSystem'
+import { getRouteLabel, getRouteDescription } from '../../core/StoryRouteSystem'
 import NarrativeBox from '../game/NarrativeBox.vue'
 import ChoicePanel from '../game/ChoicePanel.vue'
 import StatDelta from '../game/StatDelta.vue'
@@ -311,6 +312,12 @@ function dismissUnlockNotifications() {
           <div class="hotword">热词：{{ store.state.policyHotword }}</div>
         </div>
 
+        <div v-if="store.state.currentRoute && store.state.currentRoute !== 'undecided'" class="panel-section">
+          <div class="panel-subtitle">人生路线</div>
+          <div class="route-label">{{ getRouteLabel(store.state.currentRoute as any) }}</div>
+          <div class="route-desc">{{ getRouteDescription(store.state.currentRoute as any) }}</div>
+        </div>
+
         <div class="panel-section">
           <div class="panel-subtitle">口碑标签</div>
           <div class="tags-row">
@@ -489,6 +496,9 @@ function dismissUnlockNotifications() {
 .unlock-dismiss { font-family: var(--font-ui); font-size: 12px; padding: 4px 12px; background: var(--color-gold); color: white; border: none; cursor: pointer; }
 .unlock-dismiss:hover { background: var(--color-gold-light); }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.route-label { font-family: var(--font-ui); font-size: 14px; color: var(--color-gold); font-weight: bold; margin-bottom: 2px; }
+.route-desc { font-family: var(--font-body); font-size: 12px; color: var(--color-ink-light); line-height: 1.6; }
 
 .project-section { background: var(--color-paper-warm); padding: var(--space-3); border: 1px solid var(--color-border-light); margin-top: var(--space-3); }
 .project-name { font-family: var(--font-ui); font-size: 13px; color: var(--color-ink); margin-bottom: var(--space-2); }

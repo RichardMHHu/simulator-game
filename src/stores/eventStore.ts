@@ -20,6 +20,8 @@ import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
 import { checkActionUnlocks } from '../core/ActionSystem'
 import { checkProjectAssignment, createProjectInstance, checkProjectDeadline, addProjectEffort } from '../core/ProjectSystem'
 import { checkRelationshipMilestones, getSocialNetworkBonus } from '../core/RelationshipMilestoneSystem'
+import { determineStoryRoute } from '../core/StoryRouteSystem'
+import { generateDiaryEntry } from '../core/DiarySystem'
 import { PROJECTS } from '../data/projects'
 import { evolveNPCs } from '../core/NPCSystem'
 import { checkEraTransition, updatePolicyHotword } from '../core/EraSystem'
@@ -474,7 +476,12 @@ export const useEventStore = defineStore('event', () => {
     checkQuestProgress(state)
     checkAchievements(state, 'month_end')
 
-    // 6.2 Relationship milestones + social network
+    // 6.2 Story route update + diary
+    state.currentRoute = determineStoryRoute(state)
+    if (!state.diary) state.diary = []
+    state.diary.push(generateDiaryEntry(state))
+
+    // 6.3 Relationship milestones + social network
     checkRelationshipMilestones(state)
     const networkBonuses = getSocialNetworkBonus(state)
     for (const bonus of networkBonuses) {

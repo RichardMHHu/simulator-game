@@ -117,6 +117,8 @@ export const useGameStore = defineStore('game', () => {
       currentProject: null,
       completedProjects: [],
       triggeredMilestones: [],
+      currentRoute: 'undecided',
+      diary: [],
     }
   }
 
@@ -410,6 +412,8 @@ export const useGameStore = defineStore('game', () => {
       if (gs.currentProject === undefined) gs.currentProject = null
       if (!gs.completedProjects) gs.completedProjects = []
       if (!gs.triggeredMilestones) gs.triggeredMilestones = []
+      if (!gs.currentRoute) gs.currentRoute = 'undecided'
+      if (!gs.diary) gs.diary = []
       state.value = gs
       return true
     } catch {

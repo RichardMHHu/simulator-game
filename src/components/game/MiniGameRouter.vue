@@ -14,6 +14,10 @@ import SeatingArrangement from './SeatingArrangement.vue'
 import type { SeatingData } from './SeatingArrangement.vue'
 import BudgetAllocation from './BudgetAllocation.vue'
 import type { BudgetData } from './BudgetAllocation.vue'
+import PublicOpinion from './PublicOpinion.vue'
+import type { OpinionPost } from './PublicOpinion.vue'
+import ElevatorPitch from './ElevatorPitch.vue'
+import type { ElevatorTopic } from './ElevatorPitch.vue'
 
 const props = defineProps<{
   config: MiniGameConfig
@@ -65,6 +69,16 @@ const budgetData = computed(() => {
   return props.config.data as BudgetData
 })
 
+const opinionPosts = computed(() => {
+  if (gameType.value !== 'public_opinion') return []
+  return (props.config.data as { posts: OpinionPost[] }).posts
+})
+
+const elevatorTopics = computed(() => {
+  if (gameType.value !== 'corridor') return []
+  return (props.config.data as { topics: ElevatorTopic[] }).topics
+})
+
 function onComplete(result: MiniGameResult) {
   emit('complete', result)
 }
@@ -111,6 +125,16 @@ function onComplete(result: MiniGameResult) {
     <BudgetAllocation
       v-else-if="gameType === 'budget' && budgetData"
       :data="budgetData"
+      @complete="onComplete"
+    />
+    <PublicOpinion
+      v-else-if="gameType === 'public_opinion'"
+      :posts="opinionPosts"
+      @complete="onComplete"
+    />
+    <ElevatorPitch
+      v-else-if="gameType === 'corridor'"
+      :topics="elevatorTopics"
       @complete="onComplete"
     />
     <div v-else class="minigame-unsupported">

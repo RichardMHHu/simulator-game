@@ -325,6 +325,10 @@ export interface GameState {
 
   // v2.0-release: Relationship milestones
   triggeredMilestones: string[]
+
+  // v2.1: Story route + diary
+  currentRoute: string
+  diary: import('../core/DiarySystem').DiaryEntry[]
 }
 
 /** 事件日志条目 */
