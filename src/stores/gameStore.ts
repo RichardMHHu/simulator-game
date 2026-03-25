@@ -19,6 +19,33 @@ import type { LeaderType } from '../types/game'
 
 const SAVE_KEY_PREFIX = 'gov_sim_save_'
 const META_KEY = 'gov_sim_meta'
+const CURRENT_SAVE_VERSION = '2.1.0'
+
+/** Run all necessary migrations on a loaded game state */
+function migrateSaveData(gs: any, fromVersion: string): void {
+  // v1.0.0 → v2.0.0: added new fields
+  if (!fromVersion || fromVersion === '1.0.0') {
+    if (!gs.actionUsage) gs.actionUsage = { lastUsedMonth: {}, usedThisMonth: {} }
+    if (!gs.choiceHistory) gs.choiceHistory = []
+    if (gs.lastReviewResult === undefined) gs.lastReviewResult = null
+    if (gs.player.stats.teamwork === undefined) gs.player.stats.teamwork = 50
+    if (!gs.questProgress) gs.questProgress = initQuests()
+    if (!gs.npcInteractionCooldown) gs.npcInteractionCooldown = {}
+    if (!gs.rumors) gs.rumors = []
+    if (gs.currentMonthlyTheme === undefined) gs.currentMonthlyTheme = null
+    if (!gs.unlockedActionIds) gs.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
+    if (!gs.actionUnlockNotifications) gs.actionUnlockNotifications = []
+  }
+
+  // v2.0.0 → v2.1.0: projects, milestones, diary, routes
+  if (!fromVersion || fromVersion <= '2.0.0') {
+    if (gs.currentProject === undefined) gs.currentProject = null
+    if (!gs.completedProjects) gs.completedProjects = []
+    if (!gs.triggeredMilestones) gs.triggeredMilestones = []
+    if (!gs.currentRoute) gs.currentRoute = 'undecided'
+    if (!gs.diary) gs.diary = []
+  }
+}
 
 export const useGameStore = defineStore('game', () => {
   // === 核心状态 ===
@@ -216,6 +243,8 @@ export const useGameStore = defineStore('game', () => {
       month: s.player.totalMonths,
       stats: { ...s.player.stats },
     })
+    // Keep only the most recent 36 months of stats history
+    if (s.statsHistory.length > 36) s.statsHistory = s.statsHistory.slice(-36)
 
     // 重置自主行动月内次数
     s.actionUsage.usedThisMonth = {}
@@ -344,7 +373,30 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // === 设置游戏阶段 ===
+  // Valid phase transitions — any phase can go to 'menu' or 'settings'
+  const VALID_TRANSITIONS: Partial<Record<GamePhase, GamePhase[]>> = {
+    menu: ['creating', 'settings', 'archive', 'achievements', 'playing'],
+    creating: ['background', 'menu', 'settings'],
+    background: ['playing', 'menu', 'settings'],
+    playing: ['event', 'action_select', 'month_end', 'game_over', 'victory', 'menu', 'settings'],
+    event: ['playing', 'action_select', 'month_end', 'game_over', 'victory', 'menu', 'settings'],
+    action_select: ['playing', 'event', 'month_end', 'game_over', 'victory', 'menu', 'settings'],
+    month_end: ['year_end', 'playing', 'game_over', 'victory', 'menu', 'settings'],
+    year_end: ['promotion', 'playing', 'game_over', 'victory', 'menu', 'settings'],
+    promotion: ['playing', 'game_over', 'victory', 'menu', 'settings'],
+    game_over: ['menu', 'creating', 'settings'],
+    victory: ['menu', 'creating', 'settings'],
+    archive: ['menu', 'settings'],
+    achievements: ['menu', 'settings'],
+    settings: ['menu', 'creating', 'background', 'playing', 'event', 'action_select', 'month_end', 'year_end', 'promotion', 'game_over', 'victory', 'archive', 'achievements'],
+  }
+
   function setPhase(phase: GamePhase) {
+    const current = state.value.phase
+    const allowed = VALID_TRANSITIONS[current]
+    if (allowed && !allowed.includes(phase)) {
+      console.warn(`[GameStore] Invalid phase transition: ${current} → ${phase}`)
+    }
     if (phase === 'settings') {
       state.value.previousPhase = state.value.phase
       // 游戏中进入设置时自动存档
@@ -370,7 +422,7 @@ export const useGameStore = defineStore('game', () => {
   // === 存档 ===
   function saveGame(slot: number) {
     const data = JSON.stringify({
-      version: '1.0.0',
+      version: CURRENT_SAVE_VERSION,
       timestamp: Date.now(),
       slotName: `存档 ${slot}`,
       gameState: state.value,
@@ -385,35 +437,7 @@ export const useGameStore = defineStore('game', () => {
     try {
       const data = JSON.parse(raw)
       const gs = data.gameState
-      // 存档兼容迁移
-      if (!gs.actionUsage) {
-        gs.actionUsage = { lastUsedMonth: {}, usedThisMonth: {} }
-      }
-      if (!gs.choiceHistory) {
-        gs.choiceHistory = []
-      }
-      if (gs.lastReviewResult === undefined) {
-        gs.lastReviewResult = null
-      }
-      if (gs.player.stats.teamwork === undefined) {
-        gs.player.stats.teamwork = 50
-      }
-      if (!gs.questProgress) {
-        gs.questProgress = initQuests()
-      }
-      if (!gs.npcInteractionCooldown) {
-        gs.npcInteractionCooldown = {}
-      }
-      // v2.0 migration
-      if (!gs.rumors) gs.rumors = []
-      if (gs.currentMonthlyTheme === undefined) gs.currentMonthlyTheme = null
-      if (!gs.unlockedActionIds) gs.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
-      if (!gs.actionUnlockNotifications) gs.actionUnlockNotifications = []
-      if (gs.currentProject === undefined) gs.currentProject = null
-      if (!gs.completedProjects) gs.completedProjects = []
-      if (!gs.triggeredMilestones) gs.triggeredMilestones = []
-      if (!gs.currentRoute) gs.currentRoute = 'undecided'
-      if (!gs.diary) gs.diary = []
+      migrateSaveData(gs, data.version || '1.0.0')
       state.value = gs
       return true
     } catch {

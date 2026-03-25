@@ -27,6 +27,12 @@ export function getAvailableActions(
       return false
     }
 
+    // work_on_project requires an active (not completed/failed) project
+    if (action.id === 'work_on_project') {
+      const proj = state.currentProject
+      if (!proj || proj.completed || proj.failed) return false
+    }
+
     // 冷却检查
     if (action.cooldownMonths) {
       const lastUsed = usage.lastUsedMonth[action.id]

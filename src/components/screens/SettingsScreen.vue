@@ -15,6 +15,27 @@ const showKey = ref(false)
 const testStatus = ref<'idle' | 'testing' | 'success' | 'failed'>('idle')
 const saveMessage = ref('')
 
+// Display settings
+const fontSize = ref(localStorage.getItem('gov_sim_font_size') || 'medium')
+const animSpeed = ref(localStorage.getItem('gov_sim_anim_speed') || 'normal')
+
+function applyFontSize() {
+  localStorage.setItem('gov_sim_font_size', fontSize.value)
+  const sizes: Record<string, string> = { small: '14px', medium: '16px', large: '18px' }
+  document.documentElement.style.setProperty('--base-font-size', sizes[fontSize.value] || '16px')
+}
+function applyAnimSpeed() {
+  localStorage.setItem('gov_sim_anim_speed', animSpeed.value)
+  const durations: Record<string, string> = { fast: '0.15s', normal: '0.3s', slow: '0.6s' }
+  document.documentElement.style.setProperty('--anim-duration', durations[animSpeed.value] || '0.3s')
+}
+function confirmClearData() {
+  if (confirm('确定要清除所有游戏数据吗？此操作不可撤销！存档、成就、结局档案将全部丢失。')) {
+    localStorage.clear()
+    location.reload()
+  }
+}
+
 const placeholderMap = {
   deepseek: 'sk-...',
   spark: 'apikey:apisecret',
@@ -116,6 +137,7 @@ async function testConnection() {
               {{ showKey ? '🙈' : '👁' }}
             </button>
           </div>
+          <p class="key-security-note">API Key 仅保存在浏览器本地，不会上传到任何服务器。请勿在公共设备上保存密钥。</p>
         </div>
 
         <div class="setting-group">
@@ -148,6 +170,33 @@ async function testConnection() {
           <span v-if="testStatus === 'success'" class="test-result test-ok">连接成功</span>
           <span v-if="testStatus === 'failed'" class="test-result test-fail">连接失败</span>
           <button class="btn btn-primary" @click="saveConfig">保存配置</button>
+        </div>
+
+        <hr class="settings-divider" />
+
+        <div class="setting-group">
+          <label class="setting-label">显示设置</label>
+          <div class="setting-row">
+            <span>文字大小</span>
+            <select v-model="fontSize" class="form-select" @change="applyFontSize">
+              <option value="small">小</option>
+              <option value="medium">中（默认）</option>
+              <option value="large">大</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <span>动画速度</span>
+            <select v-model="animSpeed" class="form-select" @change="applyAnimSpeed">
+              <option value="fast">快</option>
+              <option value="normal">正常（默认）</option>
+              <option value="slow">慢</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">数据管理</label>
+          <button class="btn btn-danger btn-sm" @click="confirmClearData">清除所有游戏数据</button>
         </div>
       </div>
     </div>
@@ -220,6 +269,39 @@ async function testConnection() {
 }
 .key-input-wrapper .form-input {
   flex: 1;
+}
+.settings-divider {
+  border: none;
+  border-top: 1px dashed var(--color-border);
+  margin: var(--space-4) 0;
+}
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-1) 0;
+  font-size: 15px;
+}
+.form-select {
+  padding: 4px 8px;
+  border: 1px solid var(--color-border);
+  background: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+.btn-danger {
+  background: #C62828;
+  color: white;
+  border: none;
+  padding: 6px 16px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.btn-danger:hover { background: #B71C1C; }
+.key-security-note {
+  font-size: 12px;
+  color: var(--color-ink-light);
+  margin-top: var(--space-1);
 }
 .btn-eye {
   background: none;

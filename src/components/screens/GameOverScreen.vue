@@ -6,6 +6,8 @@ import type { EndingType } from '../../types/game'
 import OfficialSeal from '../common/OfficialSeal.vue'
 import TypeWriter from '../common/TypeWriter.vue'
 import { createPlaythroughRecord, saveToArchive } from '../../core/ArchiveSystem'
+import { generateCareerSummary, generateShareText, saveToLeaderboard } from '../../core/ShareSystem'
+import { getRankById } from '../../data/ranks'
 
 const store = useGameStore()
 
@@ -34,14 +36,58 @@ onMounted(() => {
 })
 onUnmounted(() => timers.forEach(clearTimeout))
 
+const shareMessage = ref('')
+
 function backToMenu() {
-  // 保存到结局档案馆
+  // Save to archive and leaderboard
   const record = createPlaythroughRecord(store.state)
   saveToArchive(record)
 
-  // 增加周目数
+  const summary = generateCareerSummary(store.state)
+  saveToLeaderboard({
+    playerName: summary.playerName,
+    route: summary.route,
+    score: summary.score,
+    totalMonths: summary.totalMonths,
+    rank: getRankById(store.state.player.rankId).name,
+    ending: endingType.value,
+    timestamp: Date.now(),
+  })
+
   store.incrementPlaythrough()
   store.setPhase('menu')
+}
+
+function startNewGame() {
+  const record = createPlaythroughRecord(store.state)
+  saveToArchive(record)
+
+  const summary = generateCareerSummary(store.state)
+  saveToLeaderboard({
+    playerName: summary.playerName,
+    route: summary.route,
+    score: summary.score,
+    totalMonths: summary.totalMonths,
+    rank: getRankById(store.state.player.rankId).name,
+    ending: endingType.value,
+    timestamp: Date.now(),
+  })
+
+  store.incrementPlaythrough()
+  store.newGame()
+  store.setPhase('creating')
+}
+
+async function shareResult() {
+  const summary = generateCareerSummary(store.state)
+  const text = generateShareText(summary)
+  try {
+    await navigator.clipboard.writeText(text)
+    shareMessage.value = '已复制到剪贴板！'
+  } catch {
+    shareMessage.value = '复制失败，请手动复制'
+  }
+  setTimeout(() => { shareMessage.value = '' }, 2000)
 }
 </script>
 
@@ -113,10 +159,17 @@ function backToMenu() {
 
       <!-- 操作按钮 -->
       <div class="gameover-actions" v-if="showActions">
+        <button class="btn btn-share" @click="shareResult">
+          {{ ending.visualStyle === 'dark' ? '██' : '分享成绩' }}
+        </button>
+        <button class="btn btn-restart" @click="startNewGame">
+          {{ ending.visualStyle === 'dark' ? '████' : '重新开始' }}
+        </button>
         <button class="btn btn-end" @click="backToMenu">
-          {{ ending.visualStyle === 'dark' ? '\u2588\u2588\u2588\u2588' : '\u8fd4\u56de\u4e3b\u83dc\u5355' }}
+          {{ ending.visualStyle === 'dark' ? '████' : '返回主菜单' }}
         </button>
       </div>
+      <div v-if="shareMessage" class="share-toast">{{ shareMessage }}</div>
     </div>
   </div>
 </template>
@@ -307,22 +360,42 @@ function backToMenu() {
 .gameover-actions {
   display: flex;
   justify-content: center;
+  gap: var(--space-3);
   padding-top: var(--space-4);
   animation: fade-in 0.6s ease-out;
+  flex-wrap: wrap;
 }
-.btn-end {
+.gameover-actions .btn {
   background: transparent;
   border: 1px solid rgba(128, 128, 128, 0.4);
   color: inherit;
-  padding: 10px 32px;
+  padding: 10px 24px;
   font-family: var(--font-body);
-  font-size: 17px;
+  font-size: 16px;
   cursor: pointer;
   transition: all 0.3s;
 }
-.btn-end:hover {
+.gameover-actions .btn:hover {
   border-color: rgba(128, 128, 128, 0.8);
   background: rgba(128, 128, 128, 0.1);
+}
+.btn-share {
+  border-color: rgba(212, 175, 55, 0.5) !important;
+  color: #D4AF37 !important;
+}
+.btn-share:hover {
+  border-color: rgba(212, 175, 55, 0.8) !important;
+  background: rgba(212, 175, 55, 0.1) !important;
+}
+.btn-restart {
+  border-color: rgba(76, 175, 80, 0.5) !important;
+}
+.share-toast {
+  text-align: center;
+  padding: var(--space-2);
+  font-size: 14px;
+  color: #D4AF37;
+  animation: fade-in 0.3s ease-out;
 }
 
 /* === dark 特效 === */

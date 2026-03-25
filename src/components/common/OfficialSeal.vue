@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, getCurrentInstance } from 'vue'
+import { ref, onMounted, onUnmounted, getCurrentInstance } from 'vue'
 
 const uid = getCurrentInstance()?.uid ?? Math.floor(Math.random() * 10000)
 const filterId = `stamp-rough-${uid}`
@@ -18,10 +18,14 @@ const props = withDefaults(defineProps<{
 
 const visible = ref(!props.animate)
 
+let delayTimer: ReturnType<typeof setTimeout> | null = null
 onMounted(() => {
   if (props.animate) {
-    setTimeout(() => { visible.value = true }, props.delay)
+    delayTimer = setTimeout(() => { visible.value = true }, props.delay)
   }
+})
+onUnmounted(() => {
+  if (delayTimer) clearTimeout(delayTimer)
 })
 </script>
 

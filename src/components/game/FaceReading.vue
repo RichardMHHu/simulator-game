@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onUnmounted } from 'vue'
 import type { FaceReadingData } from '../../types/events'
 import type { MiniGameResult } from '../../types/events'
 
@@ -16,6 +16,9 @@ const hasChosen = ref(false)
 const choiceResult = ref<{ correct: boolean; text: string } | null>(null)
 const totalScore = ref(0)
 const totalEffects = ref<Record<string, number>>({})
+
+const pendingTimers: ReturnType<typeof setTimeout>[] = []
+onUnmounted(() => pendingTimers.forEach(clearTimeout))
 
 const currentExpr = computed(() => props.data.expressions[currentExprIdx.value])
 const isFinished = computed(() => currentExprIdx.value >= props.data.expressions.length)
@@ -56,7 +59,7 @@ function makeChoice(choiceIdx: number) {
     text: isCorrect ? '判断准确！' : '看走眼了……',
   }
 
-  setTimeout(() => {
+  pendingTimers.push(setTimeout(() => {
     hasChosen.value = false
     choiceResult.value = null
     currentExprIdx.value++
@@ -64,7 +67,7 @@ function makeChoice(choiceIdx: number) {
     if (currentExprIdx.value >= props.data.expressions.length) {
       finishGame()
     }
-  }, 1200)
+  }, 1200))
 }
 
 function finishGame() {

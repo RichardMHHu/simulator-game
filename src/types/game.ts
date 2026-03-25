@@ -3,9 +3,10 @@
 // ==========================================
 
 import type { ActionUsageState } from './actions'
-import type { ChoiceHistoryEntry } from './events'
+import type { ChoiceHistoryEntry, EventCategory } from './events'
 import type { QuestProgress } from './quests'
 import type { YearEndReviewResult } from '../core/YearEndReviewSystem'
+import type { ProjectInstance } from '../types/projects'
 
 /** 八大可见数值 */
 export interface PlayerStats {
@@ -201,7 +202,7 @@ export interface MonthlyTheme {
   month: Month
   name: string
   description: string
-  eventWeightModifiers?: Partial<Record<import('./events').EventCategory, number>>
+  eventWeightModifiers?: Partial<Record<EventCategory, number>>
   statModifiers?: Partial<Record<StatKey, number>>
   specialActions?: string[]
 }
@@ -212,6 +213,15 @@ export interface SaveData {
   timestamp: number
   slotName: string
   gameState: GameState
+}
+
+/** 日记条目 */
+export interface DiaryEntry {
+  month: number
+  year: number
+  totalMonths: number
+  content: string
+  mood: 'positive' | 'neutral' | 'negative' | 'reflective'
 }
 
 /** 核心游戏状态 */
@@ -306,7 +316,7 @@ export interface GameState {
     helpedCanteenLady: boolean       // 帮食堂阿姨搬菜
     helpedAllCitizens: boolean       // 帮过所有群众
     konamiActivated: boolean         // Konami code
-    [key: string]: unknown
+    [key: string]: boolean | number  // dynamic flags (seen_era_*, quest_tag_*, max_risk, etc.)
   }
 
   // v2.0: Rumors
@@ -320,15 +330,15 @@ export interface GameState {
   actionUnlockNotifications: string[]
 
   // v2.0-release: Project system
-  currentProject: import('../types/projects').ProjectInstance | null
-  completedProjects: import('../types/projects').ProjectInstance[]
+  currentProject: ProjectInstance | null
+  completedProjects: ProjectInstance[]
 
   // v2.0-release: Relationship milestones
   triggeredMilestones: string[]
 
   // v2.1: Story route + diary
   currentRoute: string
-  diary: import('../core/DiarySystem').DiaryEntry[]
+  diary: DiaryEntry[]
 }
 
 /** 事件日志条目 */
@@ -362,6 +372,13 @@ export interface NPCState {
 /** 数值钳制到范围 */
 export function clampStat(value: number, min = 0, max = 100): number {
   return Math.max(min, Math.min(max, value))
+}
+
+/** Clamp a hidden stat value using the correct range for each key */
+export function clampHidden(key: string, value: number): number {
+  if (key === 'luck') return clampStat(value, -30, 30)
+  if (key === 'faction') return clampStat(value, -100, 100)
+  return clampStat(value, 0, 100)
 }
 
 /** 创建初始隐藏变量 */

@@ -5,7 +5,7 @@
 
 import type { GameState } from '../types/game'
 import type { AIConfig } from '../types/ai'
-import { OpenAICompatibleProvider } from '../services/ai/deepseekProvider'
+import { createAIProvider } from '../services/ai/aiFactory'
 
 export interface MentorResponse {
   advice: string
@@ -18,7 +18,7 @@ export interface MentorResponse {
 export async function getMentorAdvice(state: GameState, aiConfig?: AIConfig): Promise<MentorResponse> {
   if (aiConfig?.enabled && aiConfig.apiKey) {
     try {
-      const provider = new OpenAICompatibleProvider(aiConfig)
+      const provider = createAIProvider(aiConfig)
       const result = await provider.getMentorAdvice(state)
       return { advice: result.advice, mood: result.mood as MentorResponse['mood'] }
     } catch (e) {

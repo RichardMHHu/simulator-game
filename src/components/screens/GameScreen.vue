@@ -8,7 +8,9 @@ import type { StatKey } from '../../types/game'
 import type { MiniGameResult } from '../../types/events'
 import { getAvatarById } from '../../data/avatars'
 import { verifyRumor } from '../../core/RumorSystem'
+import { getDiaryEntries } from '../../core/DiarySystem'
 import { getProjectProgress, getProjectRemainingMonths } from '../../core/ProjectSystem'
+import { ALL_ACTIONS } from '../../data/actions'
 import { getRouteLabel, getRouteDescription } from '../../core/StoryRouteSystem'
 import NarrativeBox from '../game/NarrativeBox.vue'
 import ChoicePanel from '../game/ChoicePanel.vue'
@@ -27,6 +29,8 @@ const showRulesModal = ref(false)
 const showHomeConfirm = ref(false)
 const showRelationshipWeb = ref(false)
 const showMentorChat = ref(false)
+const showDiary = ref(false)
+const showInnerWorld = ref(false)
 const playingMiniGame = ref(false)
 
 const settingsStore = useSettingsStore()
@@ -72,6 +76,17 @@ const docTitle = computed(() => {
   return '关于日常工作事项的请示'
 })
 
+// Tutorial tips for new players (first 3 months)
+const tutorialDismissed = ref(false)
+const tutorialTip = computed(() => {
+  if (tutorialDismissed.value || store.state.player.totalMonths > 3) return ''
+  const month = store.state.player.totalMonths
+  if (month <= 1) return '每月你有10点体力，可以处理事件或自主行动。属性会自然衰减，要注意平衡发展。'
+  if (month === 2) return '8大属性中「风险指数」越低越安全。注意领导类型会影响你的评价标准。'
+  if (month === 3) return '和NPC搞好关系能获得情报和帮助。点底部「人脉」可查看关系网。'
+  return ''
+})
+
 onMounted(() => {
   if (store.state.phase === 'playing' && !currentEvent.value) {
     eventStore.startMonth()
@@ -87,6 +102,19 @@ function onConfirmResult() {
 }
 
 function onEndMonth() {
+  eventStore.endMonth()
+}
+
+function onQuickMonth() {
+  // Auto-consume remaining stamina with random actions, then end month
+  while (store.state.time.stamina > 0) {
+    const actions = eventStore.currentActions
+    if (actions.length === 0) break
+    const randomAction = actions[Math.floor(Math.random() * actions.length)]
+    eventStore.executeVoluntaryAction(randomAction.id)
+    // Clear action result immediately
+    if (eventStore.showingActionResult) eventStore.confirmActionResult()
+  }
   eventStore.endMonth()
 }
 
@@ -115,13 +143,22 @@ function onMiniGameComplete(result: MiniGameResult) {
   eventStore.applyMiniGameResult(result)
 }
 
+// Diary entries
+const diaryEntries = computed(() => getDiaryEntries(store.state).slice().reverse())
+
 // Rumor verification
+const rumorVerifyResult = ref('')
 function onVerifyRumor(rumorId: string) {
-  verifyRumor(rumorId, store.state)
+  const { result } = verifyRumor(rumorId, store.state)
+  rumorVerifyResult.value = result
+  setTimeout(() => { rumorVerifyResult.value = '' }, 3000)
 }
 
 // Action unlock notifications
 const unlockNotifications = computed(() => store.state.actionUnlockNotifications ?? [])
+function getActionName(id: string): string {
+  return ALL_ACTIONS.find(a => a.id === id)?.name ?? id
+}
 function dismissUnlockNotifications() {
   store.state.actionUnlockNotifications = []
 }
@@ -137,6 +174,12 @@ function dismissUnlockNotifications() {
         <span>{{ playerName }} / {{ rank.shortName }}</span>
       </div>
     </header>
+
+    <!-- 新手引导提示 -->
+    <div v-if="tutorialTip" class="tutorial-banner">
+      <span class="tutorial-text">{{ tutorialTip }}</span>
+      <button class="tutorial-dismiss" @click="tutorialDismissed = true">知道了</button>
+    </div>
 
     <!-- 主内容区 -->
     <div class="game-main">
@@ -176,7 +219,7 @@ function dismissUnlockNotifications() {
               <div class="unlock-icon">🔓</div>
               <div class="unlock-text">
                 <strong>新行动已解锁！</strong>
-                <span v-for="id in unlockNotifications" :key="id" class="unlock-name">{{ id }}</span>
+                <span v-for="id in unlockNotifications" :key="id" class="unlock-name">{{ getActionName(id) }}</span>
               </div>
               <button class="unlock-dismiss" @click="dismissUnlockNotifications">知道了</button>
             </div>
@@ -250,7 +293,10 @@ function dismissUnlockNotifications() {
             <div class="idle-text">
               <p>本月暂无特殊事务。</p>
               <p class="hint-text">你可以选择结束本月，进入结算。</p>
-              <button class="btn btn-primary" @click="onEndMonth">结束本月</button>
+              <div class="idle-actions">
+                <button class="btn btn-primary" @click="onEndMonth">结束本月</button>
+                <button class="btn btn-secondary btn-sm" @click="onQuickMonth" title="自动消耗剩余体力并结束本月">快速度过</button>
+              </div>
             </div>
           </template>
         </div>
@@ -326,6 +372,26 @@ function dismissUnlockNotifications() {
           </div>
         </div>
 
+        <!-- 内心世界 (hidden attributes visualization) -->
+        <div class="panel-section inner-world">
+          <div class="panel-subtitle" @click="showInnerWorld = !showInnerWorld" style="cursor:pointer">
+            内心世界 {{ showInnerWorld ? '▼' : '▶' }}
+          </div>
+          <div v-if="showInnerWorld" class="inner-hints">
+            <div class="inner-hint" v-if="store.state.player.hidden.burnout > 50">你感到身心俱疲。</div>
+            <div class="inner-hint" v-else-if="store.state.player.hidden.burnout > 25">工作压力有些大。</div>
+            <div class="inner-hint" v-else>精力充沛，状态不错。</div>
+            <div class="inner-hint" v-if="store.state.player.hidden.family < 30">家庭关系亮起了红灯。</div>
+            <div class="inner-hint" v-else-if="store.state.player.hidden.family < 50">家人偶有怨言。</div>
+            <div class="inner-hint" v-else>家庭和睦。</div>
+            <div class="inner-hint" v-if="store.state.player.hidden.mentality > 70">斗志昂扬，想要更上一层楼。</div>
+            <div class="inner-hint" v-else-if="store.state.player.hidden.mentality < 30">有些迷茫，不知道继续拼是否值得。</div>
+            <div class="inner-hint" v-if="store.state.player.hidden.network > 50">人脉广泛，消息灵通。</div>
+            <div class="inner-hint" v-else-if="store.state.player.hidden.network < 20">朋友不多，消息闭塞。</div>
+            <div class="inner-hint" v-if="Math.abs(store.state.player.hidden.faction) > 40">你已经深度卷入了派系之争。</div>
+          </div>
+        </div>
+
         <!-- Project Progress -->
         <div v-if="store.state.currentProject && !store.state.currentProject.completed && !store.state.currentProject.failed" class="panel-section project-section">
           <div class="panel-subtitle">📊 专项任务</div>
@@ -345,6 +411,7 @@ function dismissUnlockNotifications() {
           :rumors="store.state.rumors"
           @verify="onVerifyRumor"
         />
+        <div v-if="rumorVerifyResult" class="rumor-toast">{{ rumorVerifyResult }}</div>
 
         <!-- Mentor Chat Button -->
         <button class="btn-mentor" @click="showMentorChat = !showMentorChat">
@@ -367,6 +434,7 @@ function dismissUnlockNotifications() {
       <button class="btn btn-secondary btn-sm" @click="store.setPhase('settings')">设置</button>
       <button class="btn btn-secondary btn-sm" @click="showRulesModal = true">说明</button>
       <button class="btn btn-secondary btn-sm" @click="showRelationshipWeb = true">人脉</button>
+      <button class="btn btn-secondary btn-sm" @click="showDiary = true" :disabled="diaryEntries.length === 0">日记</button>
       <button class="btn btn-secondary btn-sm" @click="showHomeConfirm = true">主页</button>
       <span class="footer-info">工龄 {{ store.state.player.totalYears }}年 | 第{{ store.state.player.totalMonths }}个月</span>
     </footer>
@@ -382,6 +450,20 @@ function dismissUnlockNotifications() {
       <RelationshipWeb :state="store.state" />
       <template #footer>
         <button class="btn btn-secondary" @click="showRelationshipWeb = false">关闭</button>
+      </template>
+    </Modal>
+
+    <!-- 日记弹窗 -->
+    <Modal title="工作日记" :show="showDiary" @close="showDiary = false">
+      <div class="diary-list" v-if="diaryEntries.length > 0">
+        <div v-for="entry in diaryEntries" :key="entry.totalMonths" class="diary-entry" :class="'mood-' + entry.mood">
+          <div class="diary-date">{{ entry.year }}年{{ entry.month }}月</div>
+          <div class="diary-content">{{ entry.content }}</div>
+        </div>
+      </div>
+      <div v-else class="diary-empty">还没有日记记录。</div>
+      <template #footer>
+        <button class="btn btn-secondary" @click="showDiary = false">关闭</button>
       </template>
     </Modal>
 
@@ -555,8 +637,19 @@ function dismissUnlockNotifications() {
 
 @media (max-width: 768px) {
   .game-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .stats-panel { order: -1; max-height: 180px; }
-  .topbar-org { font-size: 16px; letter-spacing: 1px; }
+  .stats-panel { order: -1; max-height: none; overflow-y: visible; }
+  .topbar-org { font-size: 14px; letter-spacing: 1px; }
+  .topbar-info { font-size: 13px; gap: var(--space-1); }
+  .game-footer { flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2); }
+  .game-footer .btn-sm { padding: var(--space-1) var(--space-2); font-size: 14px; }
+  .footer-info { font-size: 14px; width: 100%; text-align: center; margin-left: 0; }
+  .document-area { padding: var(--space-3); }
+  .doc-title { font-size: 20px; }
+  .panel-section { padding: var(--space-1) var(--space-2); }
+  .stat-row { font-size: 14px; }
+  .stat-value { font-size: 14px; min-width: 24px; }
+  .tutorial-banner { font-size: 13px; padding: var(--space-1) var(--space-2); }
+  .inner-world { display: none; }
 }
 
 /* AI事件生成loading */
@@ -634,5 +727,93 @@ function dismissUnlockNotifications() {
 @keyframes dotBounce {
   0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
   40% { opacity: 1; transform: translateY(-6px); }
+}
+
+/* === 日记 === */
+.diary-list {
+  max-height: 400px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.diary-entry {
+  padding: var(--space-3);
+  border-left: 3px solid var(--color-ink-light);
+  background: rgba(0, 0, 0, 0.02);
+}
+.diary-entry.mood-positive { border-left-color: #4CAF50; }
+.diary-entry.mood-negative { border-left-color: #E53935; }
+.diary-entry.mood-reflective { border-left-color: #FF9800; }
+.diary-date {
+  font-size: 13px;
+  color: var(--color-ink-light);
+  margin-bottom: var(--space-1);
+  font-family: var(--font-number);
+}
+.diary-content {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--color-ink-secondary);
+}
+.diary-empty {
+  text-align: center;
+  color: var(--color-ink-light);
+  padding: var(--space-6);
+}
+
+/* === 快速度过 === */
+.idle-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* === 内心世界 === */
+.inner-hints {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: var(--space-1);
+}
+.inner-hint {
+  font-size: 13px;
+  color: var(--color-ink-light);
+  line-height: 1.5;
+  padding-left: var(--space-2);
+  border-left: 2px solid var(--color-border);
+}
+
+/* === 新手引导 === */
+.tutorial-banner {
+  background: linear-gradient(90deg, #FFF3E0, #FFF8E1);
+  border-bottom: 1px solid #FFE0B2;
+  padding: var(--space-2) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: 14px;
+  color: #E65100;
+}
+.tutorial-text { flex: 1; line-height: 1.6; }
+.tutorial-dismiss {
+  background: none;
+  border: 1px solid #FFB74D;
+  color: #E65100;
+  padding: 2px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* === 谣言核实反馈 === */
+.rumor-toast {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border);
+  padding: var(--space-2) var(--space-3);
+  font-size: 14px;
+  color: var(--color-ink-secondary);
+  text-align: center;
+  animation: fade-in 0.3s ease-out;
 }
 </style>

@@ -6,7 +6,7 @@
 
 import type { GameState, Rumor } from '../types/game'
 import type { AIConfig } from '../types/ai'
-import { OpenAICompatibleProvider } from '../services/ai/deepseekProvider'
+import { createAIProvider } from '../services/ai/aiFactory'
 
 interface RumorTemplate {
   text: (state: GameState) => string
@@ -134,7 +134,7 @@ export function generateLocalRumors(state: GameState): Rumor[] {
 export async function generateRumors(state: GameState, aiConfig?: AIConfig): Promise<Rumor[]> {
   if (aiConfig?.enabled && aiConfig.apiKey) {
     try {
-      const provider = new OpenAICompatibleProvider(aiConfig)
+      const provider = createAIProvider(aiConfig)
       return await provider.generateRumors(state)
     } catch (e) {
       console.warn('[RumorSystem] AI generation failed, falling back to local:', e)

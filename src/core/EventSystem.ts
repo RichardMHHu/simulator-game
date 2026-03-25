@@ -9,6 +9,8 @@ import { ERAS } from '../data/eras'
 import { getLuckModifiedRate, applyLeaderMultiplier, applyEraRiskMultiplier, applyEfficiency } from './GameEngine'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
 import { applyMonthlyThemeToEventWeights } from './MonthlyThemeSystem'
+import { getRouteEventWeightModifier } from './StoryRouteSystem'
+import type { StoryRoute } from './StoryRouteSystem'
 
 /** 按属性+方向生成默认解释 */
 function generateDefaultExplanation(stat: StatKey, delta: number): string {
@@ -121,17 +123,25 @@ function getRankLevel(state: GameState): number {
 }
 
 /** 计算事件触发权重 */
-export function calculateEventWeight(event: GameEvent, state: GameState, recentEventIds: string[] = []): number {
+export function calculateEventWeight(
+  event: GameEvent,
+  state: GameState,
+  recentEventIds: string[] = [],
+  completedCounts?: Map<string, number>,
+): number {
   if (!checkCondition(event.triggerCondition, state)) return 0
 
   // 近期已触发的事件不再重复
   if (recentEventIds.includes(event.id)) return 0
 
-  if (event.isUnique && state.completedEventIds.includes(event.id)) return 0
+  const eventCount = completedCounts
+    ? (completedCounts.get(event.id) ?? 0)
+    : state.completedEventIds.filter(id => id === event.id).length
+
+  if (event.isUnique && eventCount > 0) return 0
 
   if (event.maxTriggerCount !== undefined) {
-    const count = state.completedEventIds.filter(id => id === event.id).length
-    if (count >= event.maxTriggerCount) return 0
+    if (eventCount >= event.maxTriggerCount) return 0
   }
 
   // 月份限制
@@ -169,15 +179,26 @@ export function calculateEventWeight(event: GameEvent, state: GameState, recentE
   // v2.0: 月度主题影响事件类别权重
   weight = applyMonthlyThemeToEventWeights(state.currentMonthlyTheme, weight, event.category)
 
+  // v2.1: Story route boosts relevant events
+  const route = (state.currentRoute || 'undecided') as StoryRoute
+  const choiceTags = event.choices.flatMap(c => c.narrativeTags ?? [])
+  weight *= getRouteEventWeightModifier(route, event.id, choiceTags)
+
   return Math.max(0, weight)
 }
 
 /** 从事件池中选择一个事件 */
 export function selectEvent(events: GameEvent[], state: GameState, recentEventIds: string[] = []): GameEvent | null {
+  // Build completed event counts map once for O(1) lookups
+  const completedCounts = new Map<string, number>()
+  for (const id of state.completedEventIds) {
+    completedCounts.set(id, (completedCounts.get(id) ?? 0) + 1)
+  }
+
   const weighted: Array<{ event: GameEvent; weight: number }> = []
 
   for (const event of events) {
-    const w = calculateEventWeight(event, state, recentEventIds)
+    const w = calculateEventWeight(event, state, recentEventIds, completedCounts)
     if (w > 0) {
       weighted.push({ event, weight: w })
     }

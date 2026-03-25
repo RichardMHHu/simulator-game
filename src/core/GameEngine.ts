@@ -8,6 +8,7 @@ import { ERAS } from '../data/eras'
 import { LEADER_TEMPLATES } from '../data/leaders'
 import type { GameState } from '../types/game'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
+import { getRankById } from '../data/ranks'
 
 /** 效率系数：基于心态值 */
 export function getMentalityEfficiency(mentality: number): number {
@@ -187,15 +188,6 @@ export function applyEfficiency(state: GameState, delta: number): number {
 }
 
 /** 运气缓存（否极泰来） */
-export function updateLuck(state: GameState, wasGoodOutcome: boolean): void {
-  const hidden = state.player.hidden
-  if (wasGoodOutcome) {
-    hidden.luck = clampStat(hidden.luck - 5, -30, 30)
-  } else {
-    hidden.luck = clampStat(hidden.luck + 8, -30, 30)
-  }
-}
-
 /** 获取运气修正的成功率 */
 export function getLuckModifiedRate(baseRate: number, luck: number): number {
   return clampStat(baseRate + luck / 100, 0, 0.95)
@@ -223,7 +215,7 @@ export function settleMonthlyIncome(state: GameState): number {
 
 /** 难度系数计算 */
 export function getDifficultyMultiplier(state: GameState): number {
-  const rankLevel = parseInt(state.player.rankId) || 1
+  const rankLevel = getRankById(state.player.rankId).level
   const rankCoefficients: Record<number, number> = { 1: 0.7, 2: 1.0, 3: 1.3, 4: 1.6, 5: 2.0, 6: 2.5 }
   const rankCoef = rankCoefficients[rankLevel] ?? 1.0
 

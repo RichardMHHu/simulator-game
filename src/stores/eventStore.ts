@@ -6,6 +6,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { EventChoice, EventSystemState, GameEvent, AIDialogueResponse, ChoiceHistoryEntry } from '../types/events'
 import type { HiddenStats } from '../types/game'
+import { clampHidden } from '../types/game'
 import type { VoluntaryAction } from '../types/actions'
 import { useGameStore } from './gameStore'
 import { useSettingsStore } from './settingsStore'
@@ -13,23 +14,13 @@ import { ALL_EVENTS } from '../data/events/index'
 import { ALL_ACTIONS } from '../data/actions'
 import { selectEvent, getAvailableChoices, processChoice, createEventSystemState, resolveEventVariant } from '../core/EventSystem'
 import { getAvailableActions, executeAction } from '../core/ActionSystem'
-import { processMonthlySettlement } from '../core/GameEngine'
-import { getMonthlyTheme } from '../core/MonthlyThemeSystem'
-import { generateLocalRumors } from '../core/RumorSystem'
-import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
-import { checkActionUnlocks } from '../core/ActionSystem'
-import { checkProjectAssignment, createProjectInstance, checkProjectDeadline, addProjectEffort } from '../core/ProjectSystem'
-import { checkRelationshipMilestones, getSocialNetworkBonus } from '../core/RelationshipMilestoneSystem'
-import { determineStoryRoute } from '../core/StoryRouteSystem'
-import { generateDiaryEntry } from '../core/DiarySystem'
+import { addProjectEffort } from '../core/ProjectSystem'
 import { PROJECTS } from '../data/projects'
-import { evolveNPCs } from '../core/NPCSystem'
-import { checkEraTransition, updatePolicyHotword } from '../core/EraSystem'
-import { reshuffleFactions } from '../core/FactionSystem'
-import { checkPromotionEligibility, runPromotionPK, executePromotion, checkVictory, determineEnding } from '../core/PromotionSystem'
+import { generateProceduralEvent } from '../core/ProceduralEventGenerator'
 import { trackEasyChoice } from '../core/EasterEggSystem'
 import { checkAchievements } from '../core/AchievementSystem'
 import { checkQuestProgress } from '../core/QuestSystem'
+import { initializeMonth, processEndOfMonth, processAfterYearEnd } from '../services/GameController'
 import { executeNPCInteraction as execNPCInteraction } from '../core/NPCInteractionSystem'
 import type { NPCInteractionResult } from '../core/NPCInteractionSystem'
 import { createAIProvider } from '../services/ai/aiFactory'
@@ -100,6 +91,7 @@ export const useEventStore = defineStore('event', () => {
 
   /** 开始新的一个月 */
   function startMonth() {
+    // Reset UI state
     lastChoiceResult.value = null
     showingResult.value = false
     lastActionResult.value = null
@@ -110,36 +102,8 @@ export const useEventStore = defineStore('event', () => {
     eraTransition.value = null
     factionShuffle.value = null
 
-    const state = gameStore.state
-
-    // v2.0: Apply monthly theme
-    const theme = getMonthlyTheme(state.time.month)
-    state.currentMonthlyTheme = theme
-
-    // v2.0: Generate rumors at start of each month
-    if (!state.rumors) state.rumors = []
-    const newRumors = generateLocalRumors(state)
-    state.rumors = [...newRumors, ...state.rumors.slice(0, 6)] // Keep max 9 rumors
-
-    // v2.0: Check action unlocks
-    if (!state.unlockedActionIds) state.unlockedActionIds = ['report_to_leader', 'overtime_writing', 'slack_off']
-    if (!state.actionUnlockNotifications) state.actionUnlockNotifications = []
-    const newUnlocks = checkActionUnlocks(ALL_ACTIONS, state)
-    if (newUnlocks.length > 0) {
-      state.unlockedActionIds.push(...newUnlocks)
-      state.actionUnlockNotifications.push(...newUnlocks)
-    }
-
-    // v2.0-release: Check project assignment
-    if (state.currentProject === undefined) state.currentProject = null
-    if (!state.completedProjects) state.completedProjects = []
-    const hasActiveProject = state.currentProject && !state.currentProject.completed && !state.currentProject.failed
-    if (!hasActiveProject) {
-      const newProject = checkProjectAssignment(state)
-      if (newProject) {
-        state.currentProject = createProjectInstance(newProject, state.player.totalMonths)
-      }
-    }
+    // Delegate business logic to GameController
+    initializeMonth(gameStore.state)
 
     enterActionSelect()
   }
@@ -361,6 +325,10 @@ export const useEventStore = defineStore('event', () => {
       narrativeTags: choice.narrativeTags,
     }
     gameStore.state.choiceHistory.push(historyEntry)
+    // Keep only the most recent 60 entries for narrative tag queries
+    if (gameStore.state.choiceHistory.length > 60) {
+      gameStore.state.choiceHistory = gameStore.state.choiceHistory.slice(-60)
+    }
 
     gameStore.state.completedEventIds.push(event.id)
 
@@ -392,6 +360,8 @@ export const useEventStore = defineStore('event', () => {
   /** Apply mini-game result as a choice result */
   function applyMiniGameResult(result: import('../types/events').MiniGameResult) {
     const state = gameStore.state
+    // Mini-games consume stamina just like regular choices
+    gameStore.useStamina()
     const statChanges: Array<{ stat: keyof typeof state.player.stats; delta: number; reason: string }> = []
 
     if (result.effects.stats) {
@@ -415,7 +385,7 @@ export const useEventStore = defineStore('event', () => {
         const k = key as keyof HiddenStats
         const current = state.player.hidden[k]
         if (typeof current === 'number') {
-          ;(state.player.hidden[k] as number) = Math.max(0, Math.min(100, current + val))
+          ;(state.player.hidden[k] as number) = clampHidden(key, current + val)
         }
       }
     }
@@ -448,111 +418,43 @@ export const useEventStore = defineStore('event', () => {
     enterActionSelect()
   }
 
-  /** 月度结算 */
+  /** 月度结算 — delegates to GameController */
   function endMonth() {
-    const state = gameStore.state
+    const result = processEndOfMonth(
+      gameStore.state,
+      () => gameStore.checkGameOver(),
+      () => gameStore.yearEndReview(),
+    )
 
-    // 1. 月度数值结算
-    const settlement = processMonthlySettlement(state)
-    monthlySettlement.value = settlement
-    chainReactions.value = settlement.chainReactions
+    // Update UI state from controller result
+    monthlySettlement.value = result.settlement
+    chainReactions.value = result.chainReactions
+    npcEvents.value = result.npcEvents
+    eraTransition.value = result.eraTransition
+    factionShuffle.value = result.factionShuffle
 
-    // 2. NPC演化
-    const npcEvts = evolveNPCs(state)
-    npcEvents.value = npcEvts
-
-    // 3. 时代检查
-    const eraCheck = checkEraTransition(state)
-    eraTransition.value = eraCheck
-
-    // 4. 政策热词更新
-    updatePolicyHotword(state)
-
-    // 5. 派系洗牌
-    const factionCheck = reshuffleFactions(state)
-    factionShuffle.value = factionCheck
-
-    // 6. 暗线任务 + 成就检查 (月度)
-    checkQuestProgress(state)
-    checkAchievements(state, 'month_end')
-
-    // 6.2 Story route update + diary
-    state.currentRoute = determineStoryRoute(state)
-    if (!state.diary) state.diary = []
-    state.diary.push(generateDiaryEntry(state))
-
-    // 6.3 Relationship milestones + social network
-    checkRelationshipMilestones(state)
-    const networkBonuses = getSocialNetworkBonus(state)
-    for (const bonus of networkBonuses) {
-      const stat = bonus.stat as keyof typeof state.player.stats
-      if (stat in state.player.stats) {
-        state.player.stats[stat] = Math.max(0, Math.min(100, state.player.stats[stat] + bonus.delta))
-      }
-    }
-
-    // 6.5 Project deadline check
-    if (state.currentProject && !state.currentProject.completed && !state.currentProject.failed) {
-      const projectResult = checkProjectDeadline(state)
-      if (projectResult) {
-        const def = PROJECTS.find(p => p.id === state.currentProject!.projectId)
-        if (def) {
-          const effects = projectResult.completed ? def.rewards : def.failurePenalty
-          if (effects.stats) {
-            for (const [k, v] of Object.entries(effects.stats)) {
-              if (typeof v === 'number') {
-                const stat = k as keyof typeof state.player.stats
-                state.player.stats[stat] = Math.max(0, Math.min(100, state.player.stats[stat] + v))
-              }
-            }
-          }
-        }
-        if (!state.completedProjects) state.completedProjects = []
-        state.completedProjects.push({ ...state.currentProject! })
-      }
-    }
-
-    // 7. Game Over检查
-    const gameOverReason = gameStore.checkGameOver()
-    if (gameOverReason) {
-      const ending = determineEnding(state)
-      state.unlockedEndings.push(ending as any)
-      checkAchievements(state, 'game_over')
+    if (result.gameOver) {
       gameStore.setPhase('game_over')
       return
     }
-
-    // 7. 年终考核 (12月)
-    if (state.time.month === 12) {
-      gameStore.yearEndReview()
+    if (result.isYearEnd) {
       gameStore.setPhase('year_end')
       return
     }
-
-    // 8. 显示月度结算
     gameStore.setPhase('month_end')
   }
 
   /** 年终考核后处理 */
+  /** 年终考核后处理 — delegates to GameController */
   function afterYearEnd() {
-    const state = gameStore.state
+    const outcome = processAfterYearEnd(gameStore.state)
+    promotionResult.value = outcome.promotionResult
 
-    const eligibility = checkPromotionEligibility(state)
-    if (eligibility.eligible) {
-      const pkResult = runPromotionPK(state)
-      promotionResult.value = pkResult
-
-      if (pkResult.promoted) {
-        executePromotion(state)
-        gameStore.setPhase('promotion')
-        return
-      }
+    if (outcome.promoted) {
+      gameStore.setPhase('promotion')
+      return
     }
-
-    if (checkVictory(state)) {
-      const ending = determineEnding(state)
-      state.unlockedEndings.push(ending as any)
-      checkAchievements(state, 'game_over')
+    if (outcome.victory) {
       gameStore.setPhase('victory')
       return
     }

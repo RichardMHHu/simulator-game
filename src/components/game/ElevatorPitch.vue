@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import type { MiniGameResult } from '../../types/events'
 
 export interface ElevatorTopic {
@@ -35,7 +35,7 @@ function startTimer() {
       clearInterval(timer!)
       // Time's up — worst outcome
       answered.value = true
-      setTimeout(nextTopic, 1000)
+      pendingTimeouts.push(setTimeout(nextTopic, 1000))
     }
   }, 1000)
 }
@@ -48,7 +48,7 @@ function selectOption(idx: number) {
   if (idx === topic.value.bestIndex) score.value += 2
   else if (idx !== topic.value.worstIndex) score.value += 1
 
-  setTimeout(nextTopic, 800)
+  pendingTimeouts.push(setTimeout(nextTopic, 800))
 }
 
 function nextTopic() {
@@ -81,7 +81,13 @@ function finish() {
   })
 }
 
+const pendingTimeouts: ReturnType<typeof setTimeout>[] = []
+
 onMounted(startTimer)
+onUnmounted(() => {
+  if (timer) clearInterval(timer)
+  pendingTimeouts.forEach(clearTimeout)
+})
 </script>
 
 <template>

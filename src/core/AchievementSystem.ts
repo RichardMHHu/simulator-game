@@ -10,18 +10,28 @@ import { loadArchive } from './ArchiveSystem'
 
 const STORAGE_KEY = 'gov_sim_achievements'
 
-// ---------- 持久化 ----------
+// ---------- 持久化 (with in-memory cache) ----------
+
+let _cachedState: AchievementState | null = null
 
 export function loadAchievementState(): AchievementState {
+  if (_cachedState) return _cachedState
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) return JSON.parse(raw)
+    if (raw) { _cachedState = JSON.parse(raw); return _cachedState! }
   } catch { /* ignore */ }
-  return {}
+  _cachedState = {}
+  return _cachedState
 }
 
 export function saveAchievementState(state: AchievementState): void {
+  _cachedState = state
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
+}
+
+/** Flush cache to localStorage (call on month_end / game_over) */
+export function flushAchievementCache(): void {
+  if (_cachedState) saveAchievementState(_cachedState)
 }
 
 export function getProgress(achState: AchievementState, id: string): AchievementProgress {
@@ -154,10 +164,7 @@ export function checkAchievements(
 
   // 左右逢源: 派系值|faction|<10 持续12个月 (累计型)
   if (Math.abs(player.hidden.faction) < 10 && context === 'month_end') {
-    tryUnlock(achState, 'fence_sitter', 1)
-    if (achState['fence_sitter']?.unlocked && !newlyUnlocked.includes('fence_sitter')) {
-      newlyUnlocked.push('fence_sitter')
-    }
+    unlock('fence_sitter')
   }
 
   // ===== secret =====
@@ -209,7 +216,9 @@ export function checkAchievements(
   if (stats.achievement < 30 && stats.popularity > 90) unlock('peoples_man')
 
   // 效率大师: 3个月内晋升 (yearsInRank < 0.25 → months < 3)
-  if (player.yearsInRank === 0 && player.totalMonths > 1) unlock('fast_promotion')
+  // Must have actually been promoted (rank level > 1) — yearsInRank=0 at game start too
+  const currentRankLevel = getRankById(player.rankId).level
+  if (player.yearsInRank === 0 && player.totalMonths > 1 && currentRankLevel > 1) unlock('fast_promotion')
 
   // 逆风翻盘: 去年不称职 + 今年优秀
   if (yearlyRatings.length >= 2) {
@@ -238,13 +247,11 @@ export function checkAchievements(
   }
 
   // 五朝元老: 经历不同时代
-  const erasSeen = new Set<string>()
-  // 从choiceHistory推导经历过的时代
-  const eraChanges = state.choiceHistory.filter(c => c.narrativeTags?.includes('era_change'))
-  erasSeen.add(state.era)
-  for (const c of eraChanges) erasSeen.add(c.eventId) // approximation
-  // 简化: 用总月数推算
-  const eraCount = Math.min(Math.floor(player.totalMonths / 60) + 1, 5)
+  // Track seen eras via easterEggs markers
+  const eraKey = `seen_era_${state.era}`
+  if (!easterEggs[eraKey]) state.easterEggs[eraKey] = true
+  const allEras = ['development', 'transition', 'anti_corruption', 'new_normal', 'digital']
+  const eraCount = allEras.filter(e => easterEggs[`seen_era_${e}`]).length
   setP('five_eras', eraCount)
 
   // 阅人无数: 与所有8种性格NPC共事 (跨周目)
@@ -275,8 +282,12 @@ export function checkAchievements(
   }
   setP('egg_hunter', Math.min(eggCount, 5))
 
-  // 持久化
-  saveAchievementState(achState)
+  // Only persist to localStorage on month_end or game_over to avoid high-frequency I/O
+  if (context === 'month_end' || context === 'game_over') {
+    saveAchievementState(achState)
+  } else {
+    _cachedState = achState
+  }
 
   return newlyUnlocked
 }

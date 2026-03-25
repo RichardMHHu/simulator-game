@@ -3,15 +3,10 @@
 // Auto-generates reflective diary entries from game events
 // ==========================================
 
-import type { GameState } from '../types/game'
+import type { GameState, DiaryEntry } from '../types/game'
 
-export interface DiaryEntry {
-  month: number
-  year: number
-  totalMonths: number
-  content: string
-  mood: 'positive' | 'neutral' | 'negative' | 'reflective'
-}
+// DiaryEntry is now defined in types/game.ts
+export type { DiaryEntry }
 
 /**
  * Generate a diary entry for the current month based on events and stats.

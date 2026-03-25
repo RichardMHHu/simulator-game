@@ -4,6 +4,7 @@
 // ==========================================
 
 import type { GameState, ReputationTag } from '../types/game'
+import { clampHidden } from '../types/game'
 
 export interface RelationshipMilestone {
   npcId: string
@@ -78,7 +79,7 @@ export function checkRelationshipMilestones(state: GameState): string[] {
           const hk = k as keyof typeof state.player.hidden
           const current = state.player.hidden[hk]
           if (typeof current === 'number') {
-            ;(state.player.hidden[hk] as number) = Math.max(0, Math.min(100, current + v))
+            ;(state.player.hidden[hk] as number) = clampHidden(k, current + v)
           }
         }
       }

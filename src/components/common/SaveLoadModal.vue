@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { useGameStore } from '../../stores/gameStore'
 import Modal from './Modal.vue'
 
@@ -28,6 +28,8 @@ const slots = ref<SlotInfo[]>([null, null, null, null])
 const editingSlot = ref<number | null>(null)
 const editName = ref('')
 const message = ref('')
+let messageTimer: ReturnType<typeof setTimeout> | null = null
+onUnmounted(() => { if (messageTimer) clearTimeout(messageTimer) })
 
 function refreshSlots() {
   slots.value = store.getFullSaveMeta()
@@ -50,7 +52,7 @@ function handleClick(index: number) {
     store.saveGame(index)
     message.value = `已保存到「${slotLabel(index)}」`
     refreshSlots()
-    setTimeout(() => { message.value = ''; emit('done') }, 800)
+    messageTimer = setTimeout(() => { message.value = ''; emit('done') }, 800)
   } else {
     const info = slots.value[index]
     if (!info) return

@@ -69,10 +69,12 @@ function applyReward(reward: Record<string, any> | undefined, state: GameState):
     }
   }
 
-  // addTag
+  // addTag — add to player's reputation tags (max 3)
   if (reward.addTag && typeof reward.addTag === 'string') {
-    // 添加tag到easterEggs作为标记（tags系统在别处管理）
-    state.easterEggs[`quest_tag_${reward.addTag}`] = true
+    const tag = reward.addTag as import('../types/game').ReputationTag
+    if (!state.player.hidden.tags.includes(tag) && state.player.hidden.tags.length < 3) {
+      state.player.hidden.tags.push(tag)
+    }
   }
 }
 

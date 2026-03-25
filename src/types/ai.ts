@@ -58,4 +58,6 @@ export interface IAIProvider {
   name: string
   generateDialogue(context: AIGameContext): Promise<AIDialogueResponse>
   testConnection(): Promise<boolean>
+  getMentorAdvice(state: import('./game').GameState): Promise<{ advice: string; mood: string }>
+  generateRumors(state: import('./game').GameState): Promise<import('./game').Rumor[]>
 }
