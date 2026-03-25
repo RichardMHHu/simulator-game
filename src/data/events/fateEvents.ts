@@ -27,6 +27,11 @@ export const FATE_EVENTS: GameEvent[] = [
           },
         },
         consequence: '钱进脸上笑容不变："哎呀，误会误会，我可不是那个意思。"但眼神里没有一丝歉意。',
+        delayedConsequence: {
+          monthsLater: 8,
+          effects: { stats: { teamwork: -4 }, hidden: { network: -5 } },
+          description: '钱进没有正面报复，但开始在各种小事上为难你——会议通知晚发，材料审签拖延，信息不及时共享。全是细节，全是无法追究的细节。你明白了，在这里，让对方当众"输"一次，代价可以拖很久来还。',
+        },
       },
       {
         id: 'd1_clarify',
@@ -172,6 +177,11 @@ export const FATE_EVENTS: GameEvent[] = [
           removeTag: '靠得住',
         },
         consequence: '你在民主生活会上主动表态，和老领导划清界限。有人说你"识时务"，也有人说你"忘恩负义"。',
+        delayedConsequence: {
+          monthsLater: 10,
+          effects: { stats: { political: 3 }, hidden: { network: -8 } },
+          description: '老领导的旧部里，有几个人当时是把你看作"自己人"的。你划清界限的那番表态，他们都看在眼里。后来有件事需要他们配合，他们没有拒绝，但也没有出力。有些关系，是用沉默来回应的。',
+        },
       },
       {
         id: 'd3_silent',
@@ -193,6 +203,11 @@ export const FATE_EVENTS: GameEvent[] = [
           hidden: { discipline: -10, orgScore: 8, network: -15 },
         },
         consequence: '你如实交代了你所知道的一切。组织对你的态度是积极的，但你在圈子里成了"不可靠"的人。',
+        delayedConsequence: {
+          monthsLater: 14,
+          effects: { stats: { political: 8 }, hidden: { orgScore: 10, network: -5 } },
+          description: '组织部门在考察你时，将你"主动配合调查、如实说明情况"列为正面记录。与此同时，你知道圈子里的某些人提起你，背后有个隐形的标签："这个人，靠不住的。"两件事都是真的。',
+        },
       },
     ],
     triggerWeight: 4,
@@ -282,6 +297,11 @@ export const FATE_EVENTS: GameEvent[] = [
           },
         },
         consequence: '你继续埋头做事。但那天夜里你在车库里坐了很久，方向盘上全是眼泪的痕迹。',
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { ability: 5 }, hidden: { mentality: 10 } },
+          description: '赵鹏飞那个副处上去之后，在一次重要会议上的发言漏洞百出，被上级批评了。之后的工作越来越多压到你肩上，因为"只有你懂"。没有头衔，却做着副处的活。领导说，"下次你的机会来了。"你已经不确定自己还信不信"下次"了。',
+        },
       },
       {
         id: 'd5_question',
@@ -347,6 +367,11 @@ export const FATE_EVENTS: GameEvent[] = [
           },
         },
         consequence: '你迅速转向。新领导收了你的"投名状"，但旧阵营的人把你视为叛徒。两边都不信任你。',
+        delayedConsequence: {
+          monthsLater: 11,
+          effects: { stats: { risk: 10 }, hidden: { faction: -10, network: -8 } },
+          description: '新领导在一次重要评优中，没有提名你。办公室里的消息是——他觉得你"立场不稳定，跑得太快的人不可靠"。你帮他做过的那些事，在他眼里只是"投名状"，不是忠诚。',
+        },
       },
       {
         id: 'd6_low',
@@ -444,6 +469,11 @@ export const FATE_EVENTS: GameEvent[] = [
         },
         consequence: '你如实陈述了你所知道的。走出谈话室时，你长出了一口气。但你知道，如果领导查不出问题，你可能会有麻烦。',
         narrativeTags: ['cooperated_investigation', 'high_integrity'],
+        delayedConsequence: {
+          monthsLater: 7,
+          effects: { stats: { political: 5 }, hidden: { orgScore: 8, network: -5 } },
+          description: '调查结果出来了，那位领导确实有问题。纪委给你发了一封"感谢配合调查"的函，措辞很官方。但那位领导的圈子里，现在提起你的名字，声音会压低一两度。',
+        },
       },
       {
         id: 'd8_minimal',
@@ -467,6 +497,11 @@ export const FATE_EVENTS: GameEvent[] = [
         },
         consequence: '你替领导圆了话。但纪委的人什么都没说，只是在本子上记了几笔。你不知道他们信不信。',
         narrativeTags: ['protected_leader', 'compromised_integrity'],
+        delayedConsequence: {
+          monthsLater: 9,
+          effects: { stats: { risk: 12 }, hidden: { discipline: 12 } },
+          description: '领导被查实了。纪委再次找你，这次的问题不再是"了解什么情况"，而是："你上次说的那些话，和我们掌握的事实不符，请你解释一下。"你那时才明白，纪委的本子上，你说的每一句话都有存档。',
+        },
       },
     ],
     triggerWeight: 4,

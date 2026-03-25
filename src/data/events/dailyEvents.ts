@@ -81,7 +81,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     maxTriggerCount: 3,
   },
 
-  // A2: 标点符号之战
+  // A2: 标点符号之战（新人专属：刚入职不懂「服从即美德」）
   {
     id: 'a_punctuation_war',
     title: '关于文件校对意见的批复',
@@ -89,6 +89,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     description: '你花了三天写的汇报材料，领导看了八遍，每次都改几个字。第八次，领导把文件扔回来："第三段第二行，这个逗号应该是顿号。改了重新印。"你深吸一口气。',
     speaker: '科长',
     speakerTitle: '直属领导',
+    triggerCondition: { maxRankLevel: 2 },
     choices: [
       {
         id: 'a2_obey',
@@ -100,6 +101,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { impression: '服从指示领导很满意', teamwork: '配合度高同事觉得好相处' },
         },
         consequence: '你默默改了。但心里知道，这个逗号本来就是对的——按照《标点符号用法》。',
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { hidden: { mentality: -5 } },
+          description: '你发现自己已经习惯了不去查国标，每次改稿不再抬头，只等领导点头。那个曾经较真的自己，不知道哪天开始消失了。',
+        },
       },
       {
         id: 'a2_explain',
@@ -152,6 +158,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           hidden: { mentality: -3 },
         },
         consequence: '会议结束后你回拨电话，对方冷冷地说已经找了别的部门对接。',
+        delayedConsequence: {
+          monthsLater: 5,
+          effects: { stats: { achievement: -5, teamwork: -3 } },
+          description: '那个合作项目最终由另一个科室接手，年终绩效评分他们科排名一跃而上。同事说起这件事时，你只能笑笑。',
+        },
       },
       {
         id: 'a3_sneak',
@@ -183,6 +194,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     ],
     triggerWeight: 7,
     maxTriggerCount: 3,
+    triggerCondition: { maxRankLevel: 2 },
   },
 
   // A4: 信访办的下午
@@ -200,6 +212,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           stats: { political: 3, popularity: -5 },
         },
         consequence: '你认真填了转办单。老大爷走的时候回头看了你一眼，什么都没说。三周后你跟踪了一下，路灯还是没修。',
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { popularity: -5 }, hidden: { mentality: -3 } },
+          description: '老大爷又来了，带来了一份联名投诉信，上面有二十几个签名。他找到你时说："我们就是想要一盏灯，你们为什么这么难？"',
+        },
       },
       {
         id: 'a4_personal',
@@ -213,6 +230,11 @@ export const DAILY_EVENTS: GameEvent[] = [
         consequence: '你打了七八个电话，终于找到市政的负责人。路灯一周后修好了。老大爷专门来送了面锦旗。',
         narrativeTags: ['helped_citizen', 'proactive_coordination'],
         easterEggFlag: 'helpedCitizen_lantern',
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { popularity: 5 }, hidden: { network: 5 } },
+          description: '老大爷的儿子是镇上的施工队老板。他找到你："那年我爸的事，我记着呢，您这边有什么工程需要人，打个招呼。"',
+        },
       },
       {
         id: 'a4_boss',
@@ -291,6 +313,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     triggerWeight: 6,
     maxTriggerCount: 2,
     seasonalMonth: 12,
+    triggerCondition: { maxStat: { impression: 60 } },
   },
 
   // A6: 饭局邀约
@@ -299,6 +322,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于外单位交流活动的请示',
     category: 'daily',
     description: '外单位的老处长打电话请你吃饭，说是"几个朋友聚聚"。你到了才发现，饭桌上还有一位做工程的企业老板，正在跟你们单位有业务往来。',
+    triggerCondition: { era: 'anti_corruption' },
     choices: [
       {
         id: 'a6_stay',
@@ -360,6 +384,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { impression: '离开让领导觉得你不忠', teamwork: '走了之后同事要帮你分担工作', ability: '上级机关视野更开阔' },
         },
         consequence: '你去了上级机关。视野开阔了不少，也结识了一些"能量"更大的人。但原单位领导对你颇有微词。',
+        delayedConsequence: {
+          monthsLater: 9,
+          effects: { stats: { impression: -5 }, hidden: { network: 10 } },
+          description: '借调期间认识的上级机关处长，在你的职称评定上悄悄帮你说了话。但原单位的领导在年终考评上给了你一个"良好"而不是"优秀"。',
+        },
       },
       {
         id: 'a7_decline',
@@ -371,6 +400,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { impression: '关键时刻靠得住', teamwork: '留下来和同事并肩战斗', },
         },
         consequence: '领导很感动："关键时刻靠得住啊。"但你知道，这样的机会可能不会再有第二次了。',
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { impression: 5 }, hidden: { orgScore: -8 } },
+          description: '那次被你拒绝的借调岗位，后来的人升了副处。你和领导的关系依然不错，但你心里有个念头再也压不下去了。',
+        },
       },
       {
         id: 'a7_negotiate',
@@ -407,6 +441,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { teamwork: '帮同事扛活让大家很感激', health: '连续加班身体扛不住', impression: '领导认可你的担当' },
         },
         consequence: '你默默坚持了下来。同事回来后感激涕零，但你的身体发出了抗议。',
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { health: -3, teamwork: 3 }, hidden: { burnout: 5 } },
+          description: '体检发现颈椎有问题，医生说是长期伏案所致。那位被你顶岗的同事，特意请你吃了顿饭，席间好几次说"你这个人真是太好了"，但你吃出了一种叫做"理所当然"的味道。',
+        },
       },
       {
         id: 'a8_complain',
@@ -433,6 +472,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     ],
     triggerWeight: 7,
     maxTriggerCount: 3,
+    triggerCondition: { maxRankLevel: 2 },
   },
 
   // A9: 培训进修名额
@@ -479,6 +519,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { popularity: '大度让人的做法赢得口碑', teamwork: '主动谦让让同事关系更好' },
         },
         consequence: '张明远很感激，领导也觉得你大度。但两个月后张明远回来，你发现差距更大了。',
+        delayedConsequence: {
+          monthsLater: 8,
+          effects: { stats: { teamwork: 5 }, hidden: { mentality: -8, network: 5 } },
+          description: '张明远从党校回来，明显更受领导器重。提干候选人讨论时，领导说"小张党校培训过，理论基础扎实"。你当时让出去的那个名额，此刻具体变成了什么形状，你终于看清楚了。',
+        },
       },
       {
         id: 'a9_lobby',
@@ -491,11 +536,17 @@ export const DAILY_EVENTS: GameEvent[] = [
         },
         consequence: '领导若有所思地点点头。最终你去了，但张明远知道后态度变了。',
         isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { teamwork: -5 }, hidden: { network: 3 } },
+          description: '张明远在一次非正式聚会上，当着几个同事的面说了一句意味深长的话："有些人拿到东西，自己心里清楚是怎么拿的。"没人接话，但都低下了头。',
+        },
       },
     ],
     triggerWeight: 5,
     maxTriggerCount: 1,
     isUnique: true,
+    triggerCondition: { minRankLevel: 3, maxRankLevel: 4 },
   },
 
   // A10: 公车私用的诱惑
@@ -504,6 +555,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于公务用车管理的补充规定',
     category: 'daily',
     description: '暴雨之夜，孩子突然发高烧，急需去医院。打车软件显示等待时间45分钟，外面瓢泼大雨。你想起单位的公车钥匙就在你手边——你是公车管理员。',
+    triggerCondition: { minStat: { risk: 20 } },
     choices: [
       {
         id: 'a10_use',
@@ -515,6 +567,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           addStain: true,
         },
         consequence: '孩子及时送到了医院。但你心里很清楚，这笔油费和出车记录都是问题。',
+        delayedConsequence: {
+          monthsLater: 8,
+          effects: { stats: { risk: 8 }, hidden: { discipline: 8 } },
+          description: '单位整治公车使用，翻查出车台账。车辆管理员找你谈话，说那次出车记录"没有签批手续"，要你补个说明。你写了一个"家庭紧急情况"，但那份说明被归入了你的人事档案。',
+        },
       },
       {
         id: 'a10_wait',
@@ -548,6 +605,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于年度述职工作的安排',
     category: 'daily',
     description: '年终述职，每人5分钟。你这一年说实话没做出什么大成绩，但也没出什么篓子。5分钟里，你怎么讲？',
+    triggerCondition: { minRankLevel: 3 },
     choices: [
       {
         id: 'a11_honest',
@@ -558,6 +616,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           hidden: { mentality: 3 },
         },
         consequence: '你的汇报朴实无华，领导面无表情。同事们觉得你"太实在了"。',
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { popularity: 5 }, hidden: { mentality: 5 } },
+          description: '半年后，当年那些包装漂亮的述职里说的"亮点"大多无疾而终，反倒是你列出的那项"存在不足"，被领导在一次会议上当成了改进案例。"敢于说实话的人不多了。"',
+        },
       },
       {
         id: 'a11_package',
@@ -568,6 +631,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           statExplanations: { impression: '包装到位领导很满意', achievement: '亮点被放大了', teamwork: '同事觉得你在抢功' },
         },
         consequence: '你把日常工作讲得有声有色，PPT做得漂亮。领导频频点头，但有同事在下面撇嘴。',
+        delayedConsequence: {
+          monthsLater: 5,
+          effects: { stats: { impression: 5, achievement: -5 }, hidden: { mentality: -5 } },
+          description: '年初领导提到你述职时说的"亮点项目"，问进展如何。你说了一堆理由解释为什么没完成。领导沉默了一会儿："当时汇报得挺好的。"',
+        },
       },
       {
         id: 'a11_tearful',
@@ -604,6 +672,11 @@ export const DAILY_EVENTS: GameEvent[] = [
           hidden: { burnout: 10, family: -15, mentality: -5 },
         },
         consequence: '你在空荡荡的办公室里过了除夕。发完报告已是凌晨，窗外是零星的鞭炮声。妈妈在电话那头哭了。',
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { hidden: { family: -8 } },
+          description: '父亲住院，你请假赶回去。妈妈说，去年除夕你没回来，爸爸一晚上没说话。这句话之后，你和父亲的每一次见面，都会想起那个独自在办公室里的除夕夜。',
+        },
       },
       {
         id: 'a12_rush_both',
@@ -633,6 +706,11 @@ export const DAILY_EVENTS: GameEvent[] = [
         },
         consequence: '你"刚好"已经离开办公室了。年后领导谈话时，你说"手机没电了"。领导信不信，你心里有数。',
         isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { stats: { impression: -5 }, hidden: { mentality: -5 } },
+          description: '单位评先进时，领导说了一句"那种关键时刻掉链子的就算了"。没有点名，但科室里所有人都安静了几秒，然后若无其事地继续。',
+        },
       },
     ],
     triggerWeight: 6,
@@ -762,6 +840,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     description: '突然接到通知，上级部门明天来检查工作。领导召集所有人开紧急会："今晚必须把材料整理好，谁也不准走。"',
     speaker: '科长',
     speakerTitle: '直属领导',
+    triggerCondition: { era: 'anti_corruption' },
     choices: [
       { id: 'a13_allnight', text: '通宵准备材料', label: 'A', effects: { stats: { impression: 6, achievement: 4, health: -5 }, hidden: { burnout: 15 }, statExplanations: { impression: '领导看到你主动留下加班' } }, consequence: '你熬了一夜，材料准备得很充分。检查顺利通过，领导松了口气。' },
       { id: 'a13_organize', text: '组织大家分工', label: 'B', effects: { stats: { teamwork: 5, impression: 3 }, hidden: { burnout: 8 } }, consequence: '你合理分配任务，大家协作完成了准备工作。效率不错。' },
@@ -792,6 +871,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     description: '科长拿着报表找你："这个数据……能不能再好看一点？上面要的指标我们差了不少。你懂的。"',
     speaker: '科长',
     speakerTitle: '直属领导',
+    triggerCondition: { era: 'development' },
     choices: [
       { id: 'a15_inflate', text: '按领导意思调整', label: 'A', effects: { stats: { impression: 5, risk: 8 }, hidden: { discipline: 5 } }, consequence: '你把数据"优化"了一下，科长满意地点了点头。', narrativeTags: ['data_fraud'] },
       { id: 'a15_refuse', text: '坚持如实报送', label: 'B', effects: { stats: { impression: -5, political: 5, risk: -3 } }, consequence: '科长脸色不好看："你是不是不想干了？"但你问心无愧。', narrativeTags: ['refused_fraud'] },
@@ -836,6 +916,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于修改报送材料的通知',
     category: 'daily',
     description: '你花了三天写的报告被上级退回，批注密密麻麻。领导冷冷地说："重写，后天交。"',
+    triggerCondition: { maxRankLevel: 2 },
     choices: [
       { id: 'a18_rewrite', text: '熬夜重写', label: 'A', effects: { stats: { ability: 4, impression: 3, health: -3 }, hidden: { burnout: 10 } }, consequence: '你推翻重来，质量明显提升。领导终于点了头。' },
       { id: 'a18_patch', text: '按批注修修改改', label: 'B', effects: { stats: { ability: 1, impression: -1 }, hidden: { burnout: 5 } }, consequence: '你逐条修改了批注，勉强过关。但领导觉得你缺乏主动性。' },
@@ -864,6 +945,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于近期工作动态的非正式沟通',
     category: 'daily',
     description: '领导的秘书在电梯里遇到你，意味深长地说："最近领导对XX方面的工作很关注，你可以留意一下。"',
+    triggerCondition: { minRankLevel: 3, maxRankLevel: 4 },
     choices: [
       { id: 'a20_act', text: '立即着手准备相关工作', label: 'A', effects: { stats: { impression: 5, achievement: 3 }, hidden: { burnout: 5 } }, consequence: '你提前准备了相关材料。果然，领导第二天就问起了这个事。' },
       { id: 'a20_thank', text: '记住但不急着行动', label: 'B', effects: { stats: { political: 3 }, hidden: { network: 2 } }, consequence: '你把这个信息记在心里，打算观察一下再说。' },
@@ -878,6 +960,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于接收实习生的工作安排',
     category: 'daily',
     description: '科室来了个大学实习生，领导安排你带。这孩子挺热情但啥也不会，问题一个接一个。',
+    triggerCondition: { maxRankLevel: 2 },
     choices: [
       { id: 'a21_mentor', text: '认真带教', label: 'A', effects: { stats: { popularity: 4, teamwork: 3, ability: 1 }, hidden: { burnout: 8 } }, consequence: '你手把手教了一个月，实习生进步很大。走的时候对你千恩万谢。' },
       { id: 'a21_task', text: '给些简单任务自己琢磨', label: 'B', effects: { stats: { teamwork: 1 }, hidden: { burnout: 2 } }, consequence: '实习生磕磕绊绊地完成了一些基础工作，也算有所收获。' },
@@ -893,6 +976,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     category: 'daily',
     description: '离年底还有一个月，科室预算还剩30万没花完。不花完明年预算要被砍。领导让你想办法。',
     seasonalMonth: 11,
+    triggerCondition: { minRankLevel: 3 },
     choices: [
       { id: 'a22_training', text: '组织培训学习', label: 'A', effects: { stats: { ability: 3, achievement: 2, political: 2 } }, consequence: '你组织了几场业务培训，既花了钱又有实际收获。' },
       { id: 'a22_equipment', text: '采购办公设备', label: 'B', effects: { stats: { achievement: 2, risk: 2 }, hidden: { discipline: 2 } }, consequence: '换了一批新电脑新打印机，审计时可能会被问。' },
@@ -907,6 +991,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于接待上级调研的工作方案',
     category: 'daily',
     description: '省厅的调研组要来你们单位了解基层情况。领导让你全程陪同并准备汇报材料。',
+    triggerCondition: { minRankLevel: 3, maxRankLevel: 4 },
     choices: [
       { id: 'a23_full', text: '精心准备，全力配合', label: 'A', effects: { stats: { impression: 5, achievement: 4, health: -3 }, hidden: { burnout: 10, orgScore: 5 } }, consequence: '调研组对你们的工作很满意，临走时特意表扬了接待工作。' },
       { id: 'a23_honest', text: '如实汇报问题', label: 'B', effects: { stats: { impression: -3, political: 5, popularity: 3 }, hidden: { orgScore: 3 } }, consequence: '领导事后有些不高兴，但调研组觉得你很务实。', narrativeTags: ['honest_report'] },
@@ -935,6 +1020,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于科室聚餐的非正式讨论',
     category: 'daily',
     description: '科室决定搞一次聚餐。关于谁请客的问题，大家都看着你——因为你最近刚拿了一个先进。',
+    triggerCondition: { era: 'new_normal' },
     choices: [
       { id: 'a25_treat', text: '大方请客', label: 'A', effects: { stats: { popularity: 5, teamwork: 4 }, hidden: { family: -3 } }, consequence: '你请了一桌，大家吃得很高兴。月底一看银行账户，有点心疼。' },
       { id: 'a25_aa', text: '建议AA制', label: 'B', effects: { stats: { popularity: -2 }, hidden: { family: 2 } }, consequence: '有人小声嘀咕"太抠了"，但也有人觉得AA合理。' },
@@ -963,6 +1049,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于参加单位运动会的通知',
     category: 'daily',
     description: '单位组织运动会，科长让你代表科室参加拔河比赛和接力跑。你最近体力不太好。',
+    triggerCondition: { maxStat: { health: 60 } },
     choices: [
       { id: 'a27_allout', text: '拼尽全力上场', label: 'A', effects: { stats: { popularity: 5, teamwork: 4, health: -4 }, hidden: { burnout: 5, mentality: 5 } }, consequence: '你在拔河赛中拼命拉，最后赢了。虽然累得不行但大家很开心。' },
       { id: 'a27_casual', text: '参加但随便跑跑', label: 'B', effects: { stats: { popularity: 2, teamwork: 2, health: -1 } }, consequence: '你跑了个中等成绩，不丢人但也不出彩。' },
@@ -977,6 +1064,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于加班补贴发放的意见反映',
     category: 'daily',
     description: '这个月加班了八天，但加班费只算了两天。有同事提议联名向上反映，问你签不签。',
+    triggerCondition: { minHidden: { burnout: 50 } },
     choices: [
       { id: 'a28_sign', text: '签名支持', label: 'A', effects: { stats: { popularity: 5, impression: -4 }, hidden: { mentality: 3 } }, consequence: '你签了名。领导知道后没说什么，但看你的眼神有些不同了。' },
       { id: 'a28_refuse', text: '不签，劝大家忍忍', label: 'B', effects: { stats: { impression: 3, popularity: -4 } }, consequence: '同事们有些失望："就知道你不敢。"但领导那边你的形象倒是更稳了。' },
@@ -991,6 +1079,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于改善职工餐厅的征求意见',
     category: 'daily',
     description: '单位征求食堂改革意见。有人建议引入外包，有人觉得自己做更卫生。领导让你牵头做个方案。',
+    triggerCondition: { minRankLevel: 3, maxRankLevel: 4 },
     choices: [
       { id: 'a29_research', text: '认真调研出方案', label: 'A', effects: { stats: { ability: 3, popularity: 4, achievement: 2 }, hidden: { burnout: 5 } }, consequence: '你搞了个问卷调查出了详细方案，大家觉得很靠谱。' },
       { id: 'a29_copy', text: '参考其他单位的做法', label: 'B', effects: { stats: { ability: 1, achievement: 1 } }, consequence: '你照搬了兄弟单位的方案，省事但缺乏针对性。' },
@@ -1073,6 +1162,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于公示有关事项的通知',
     category: 'daily',
     description: '公示栏上贴出了一份名单——拟推荐优秀公务员候选人。你扫了一眼，没有你的名字。但你注意到，有个平时业绩不如你的人赫然在列。',
+    triggerCondition: { maxRankLevel: 2 },
     choices: [
       { id: 'a33_accept', text: '坦然接受，继续努力', label: 'A', effects: { hidden: { mentality: -5 } }, consequence: '你告诉自己"是金子总会发光"。但回到座位后，还是盯着天花板发了好一会儿呆。' },
       { id: 'a33_ask', text: '找领导了解评选标准', label: 'B', effects: { stats: { impression: -2, political: 3 } }, consequence: '"标准是综合考虑的。"领导的回答没有回答任何问题。你明白了——有些标准不在纸上。' },
@@ -1114,6 +1204,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于安排夜间值班的通知',
     category: 'daily',
     description: '轮到你值夜班了。空荡荡的办公楼里只有你一个人，荧光灯嗡嗡响。桌上放着值班记录本和一台旧电话。你不确定今晚会不会有事——大多数值班夜什么都不会发生，但万一呢？',
+    triggerCondition: { minHidden: { burnout: 40 } },
     choices: [
       { id: 'a36_alert', text: '保持警醒，认真值守', label: 'A', effects: { stats: { political: 2, health: -2 }, hidden: { burnout: 5 } }, consequence: '你强撑着没睡，每小时巡视一遍。凌晨三点电话响了一次，是打错的。天亮后你像行尸走肉一样回家，但值班记录写得很完整。' },
       { id: 'a36_nap', text: '在沙发上打个盹', label: 'B', effects: { stats: { health: 1 }, hidden: { mentality: 2 } }, consequence: '你在沙发上迷迷糊糊睡了几个小时。还好什么事都没发生。第二天精神还行，但总觉得有点心虚。', isEasiestChoice: true },
@@ -1121,6 +1212,618 @@ export const DAILY_EVENTS: GameEvent[] = [
     ],
     triggerWeight: 3,
     seasonalMonth: undefined,
+  },
+
+  // ===== 生活切片事件（S系列）—— 让玩家"会心一笑"的体制内日常 =====
+
+  // S1: 第一次做会议记录
+  {
+    id: 'daily_first_meeting_notes',
+    title: '关于指定会议记录人员的通知',
+    category: 'daily',
+    description: '领导扫视了一圈会议室，目光最终落在你身上："小X，你来记录。"你连忙点头，掏出笔记本。领导开始讲话，语速极快——每分钟大约一百五十个字，你最多能记七十个。你左手握笔，右手攥着手机准备偷录，脑子里飞速运转：这句话是重点吗？这个数字要写准确吗？那个名字怎么写？领导停下来喝了口茶，你低头看着自己的本子——全是东一句西一句的碎片，第二段起的字迹越来越潦草，最后三行已经退化成了某种失传的速记符号。',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's1_struggle',
+        text: '硬着头皮整理，能写多少写多少',
+        label: 'A',
+        effects: {
+          stats: { impression: 2, ability: 3 },
+          hidden: { burnout: 8, mentality: -3 },
+        },
+        consequence: '你花了两个小时，把碎片拼成了一份勉强能看的纪要。有几处实在记不清只好模糊处理。领导看了说"还行"，但你心里知道有三处数字是你自己估的。',
+        narrativeTags: ['first_meeting_notes'],
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { ability: 3 }, hidden: { mentality: 5 } },
+          description: '三个月后，你做会议记录已经驾轻就熟。坐在那把椅子上，你甚至有点同情今天刚被点名记录的新同事，她的眼神和你当初一模一样。',
+        },
+      },
+      {
+        id: 's1_ask_colleague',
+        text: '会后悄悄问同事帮忙回忆细节',
+        label: 'B',
+        effects: {
+          stats: { ability: 2, teamwork: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '"第三项决议是什么来着？"老李想了想，"好像是说Q3指标要上调，还是下调？算了，你写个「结合实际情况适时调整」，万能的。"你郑重地记下来。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's1_phone_record',
+        text: '趁人不注意悄悄打开手机录音',
+        label: 'C',
+        effects: {
+          stats: { ability: 4, risk: 2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '手机藏在笔记本下面，录了整整九十分钟。会后你用录音整理出了一份有史以来最完整的会议纪要，连领导说了句"好了我们继续"都被忠实记录。领导满意地说："以后会议记录就你来。"这不一定是好消息。',
+        narrativeTags: ['clever_workaround'],
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 2,
+  },
+
+  // S2: 第一次出差不知道坐哪
+  {
+    id: 'daily_first_business_trip',
+    title: '关于参加外出调研工作的通知',
+    category: 'daily',
+    description: '你人生中第一次跟着领导出差。到了站台，领导和副科长往前走，你跟在后面不知道该和谁并排走。上了火车，领导坐了靠窗的座位，副科长坐了对面，你扫了一眼剩下的座位——是不是应该坐走廊那个？还是坐副科长旁边？万一坐错了有什么讲究？你站在过道里僵持了大约十秒钟，车厢里的人都在看着你，你感觉比任何工作汇报都更紧张。',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's2_ask',
+        text: '笑着问"领导，我坐哪儿合适？"',
+        label: 'A',
+        effects: {
+          stats: { impression: 3, ability: 2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '领导指了指旁边的位置，说了句"随便坐"。就这么简单——但你花了十秒才想到可以直接问这个问题。从此你明白了很多体制内的困境，其实只差一句"我可以问一下吗"。',
+        narrativeTags: ['learned_directness'],
+      },
+      {
+        id: 's2_stand',
+        text: '先站着假装看风景，等人坐定再找空位',
+        label: 'B',
+        effects: {
+          stats: { impression: -1 },
+          hidden: { mentality: -2, burnout: 3 },
+        },
+        consequence: '你在过道里站了整整五分钟，直到副科长说"坐啊，干站着干嘛"。你连忙道谢坐下，假装刚才只是在欣赏沿途风景。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's2_observe',
+        text: '观察领导的落座逻辑，下次出差一定能搞懂',
+        label: 'C',
+        effects: {
+          stats: { political: 2, ability: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你坐下后偷偷把座位规律记在手机备忘录里。"靠窗/领导，对面/副手，走廊/我。"你甚至给这条笔记加了置顶。下次出差，你会是全车厢最淡定的那个。',
+        narrativeTags: ['systematic_observer'],
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { stats: { political: 2 }, hidden: { mentality: 5 } },
+          description: '带新人出差时，你看到她站在过道里一脸茫然，笑着说："来，坐这儿。"你成了那个懂得规则、也愿意告诉别人的人。',
+        },
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
+  },
+
+  // S3: 电梯里只有你和大领导
+  {
+    id: 'daily_elevator_awkward',
+    title: '关于加强领导干部廉洁自律的通知',
+    category: 'daily',
+    description: '电梯门打开的瞬间，你发现里面只有一个人——分管你们的副局长，比你高五个级别的存在。你们都没有退路，你只能走进去，电梯门缓缓关上。副局长看了你一眼，你飞速在脑子里搜索：他认识你吗？要主动打招呼吗？说什么？汇报工作？夸天气？十楼，目前在三楼，还有四十秒。',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's3_greet',
+        text: '主动打招呼，简单汇报近期工作',
+        label: 'A',
+        effects: {
+          stats: { impression: 5, political: 2 },
+          hidden: { mentality: 3, burnout: 3 },
+        },
+        consequence: '"局长好！我是XX科的小X。"副局长嗯了一声，随口问了句"最近工作怎么样"。你用最快的语速做了个三十秒的工作汇报，电梯到了十楼。副局长点了点头走了出去。你站在电梯里深吸一口气——刚才那个汇报，比任何一次正式述职都紧张。',
+        isEasiestChoice: true,
+        narrativeTags: ['impressed_senior_leader'],
+      },
+      {
+        id: 's3_silent',
+        text: '低头看手机，假装没注意到他',
+        label: 'B',
+        effects: {
+          stats: { impression: -2 },
+          hidden: { mentality: -5 },
+        },
+        consequence: '四十秒的沉默，漫长得像四十年。你盯着一条已读的微信，假装在看重要消息。副局长出了电梯，没有多看你一眼。你松了口气，同时感到莫名的失落——这是你离他最近的一次，你什么都没做。',
+        delayedConsequence: {
+          monthsLater: 2,
+          effects: { hidden: { mentality: -3 } },
+          description: '一个月后，副局长在会议上提到"科里的年轻人要主动展示自己"，你不确定他是不是在说你。',
+        },
+      },
+      {
+        id: 's3_weather',
+        text: '说句"今天天气不错"破个冰',
+        label: 'C',
+        effects: {
+          stats: { impression: 2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你鼓起勇气说了句"局长，今天天气挺好的啊。"副局长抬头看了看天花板，"嗯，不错。"接下来又是沉默，但不知为何，这种沉默比刚才舒服多了。有时候，尬聊比沉默更像个人。',
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 2,
+  },
+
+  // S4: 食堂座位的隐形规则
+  {
+    id: 'daily_canteen_hierarchy',
+    title: '关于规范职工食堂秩序的通知',
+    category: 'daily',
+    description: '你端着餐盘在食堂环顾四周，找了个靠窗的空位坐下，感觉不错。旁边的同事小李悄悄凑过来，压低声音说："这桌……是局长他们吃饭的桌。"你看了看桌子，和其他桌没有任何区别——同样的塑料桌椅，同样的油渍。但每个老员工都知道，这是不能坐的。你的餐盘还没打开。',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's4_move',
+        text: '道谢后立刻换桌',
+        label: 'A',
+        effects: {
+          stats: { political: 2, impression: 2 },
+          hidden: { mentality: -3 },
+        },
+        consequence: '你端着餐盘移到了普通区域。新人总要把这些隐形规则一条一条地学会，每次代价不同，这次还好只是换个位置。',
+        isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { political: 3 }, hidden: { mentality: 5 } },
+          description: '半年后你带新来的实习生去吃饭，他端着盘子往那张桌子走，你不动声色地引开了他。你发现，自己已经成了那个懂规矩也传规矩的人。',
+        },
+      },
+      {
+        id: 's4_stay',
+        text: '佯装不知道，继续坐着',
+        label: 'B',
+        effects: {
+          stats: { impression: -5, political: -2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你当了回刺头，吃完饭从那桌离开的。不知道是否有人注意到了，但有时候，不是每个规矩都值得遵守。代价是一周内有几个老同事看你的眼神带了些耐人寻味。',
+        narrativeTags: ['ignored_unspoken_rule'],
+      },
+      {
+        id: 's4_investigate',
+        text: '记下这条规则，回头整理体制内隐形规则清单',
+        label: 'C',
+        effects: {
+          stats: { political: 3, ability: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你一边换桌一边在手机备忘录里记下："食堂第三排靠窗=领导桌，不能坐。"这已经是你的隐形规则清单第七条了。职场生存，本质上是一本永远在更新的攻略。',
+        narrativeTags: ['systematic_observer'],
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
+  },
+
+  // S5: 工作群消息点赞的陷阱
+  {
+    id: 'daily_wechat_group_trap',
+    title: '关于规范工作群使用的提醒',
+    category: 'daily',
+    description: '领导在工作群里发了一条消息："今天的工作完成得很好，感谢大家的努力。"你盯着屏幕看了三秒，手指悬在屏幕上方——要第一个点赞吗？点赞是不是太谄媚？不点赞会不会显得冷漠？还是要回一句"辛苦了领导"？此时你注意到已有一个小红点，是副科长点了赞。然后第二个赞出现了，然后第三个……每隔几秒就有人补上，你数着，快轮到你了，还是等一等？',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's5_first_like',
+        text: '果断成为第一波点赞的人',
+        label: 'A',
+        effects: {
+          stats: { impression: 3, political: 1 },
+          hidden: { mentality: -2 },
+        },
+        consequence: '你点了赞，第四个。领导大概不会注意到第几个赞，但你注意到了。之后很长一段时间，你都在思考：那三秒的犹豫算什么？',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's5_late_like',
+        text: '等到下班前，低调地补上一个赞',
+        label: 'B',
+        effects: {
+          stats: { political: 2 },
+          hidden: { mentality: 2 },
+        },
+        consequence: '你是第十七个点赞的，已经有人发了"辛苦了领导""感谢领导带领"等回复。你的赞淹没在一片热情里，不显眼，但也在。',
+      },
+      {
+        id: 's5_reply',
+        text: '发一条"感谢领导，继续努力！"',
+        label: 'C',
+        effects: {
+          stats: { impression: 5, teamwork: -1 },
+          hidden: { mentality: -3 },
+        },
+        consequence: '你的消息刚发出去，下面紧跟着几条相似的："向领导学习！""科长辛苦了！"你们形成了一个微型的表忠心接龙，领导最后回了个"大家辛苦了"的表情包，结束了这场集体仪式。',
+        narrativeTags: ['social_performance'],
+        delayedConsequence: {
+          monthsLater: 1,
+          effects: { hidden: { mentality: -5 } },
+          description: '一个月后有个新来的同事不回复工作群的内容，只是安静地做事。你看着他，想起了入职第一天的自己，不知道该羡慕还是担心他。',
+        },
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 3,
+  },
+
+  // S6: 发现同事给你起了外号
+  {
+    id: 'daily_nickname_discovery',
+    title: '关于加强科室团队建设的倡议',
+    category: 'daily',
+    description: '茶水间，你端着杯子路过，隐约听到有人说"……X老师那份材料写得不错……"你愣了一下。X老师？那是……你吗？你在这个科室待了不到一年，居然已经有了外号——"X老师"，因为你写材料写得比较认真。你站在门口，一时不知道是该走进去还是假装没听到。',
+    choices: [
+      {
+        id: 's6_join',
+        text: '推门进去，笑着说"听到了，哈哈"',
+        label: 'A',
+        effects: {
+          stats: { popularity: 5, teamwork: 3 },
+          hidden: { mentality: 8 },
+        },
+        consequence: '大家哄笑，气氛反而更融洽了。有人说："你确实厉害，上次那个报告写得……"这个外号，慢慢成了一种认可的方式。',
+        isEasiestChoice: true,
+        narrativeTags: ['earned_nickname'],
+      },
+      {
+        id: 's6_back_away',
+        text: '悄悄退出去，假装没听到',
+        label: 'B',
+        effects: {
+          hidden: { mentality: 5 },
+        },
+        consequence: '你悄悄溜走了。但心里有什么东西悄悄暖了一下——他们叫你"X老师"，说明在他们眼里你有两把刷子。这个发现比任何绩效评分都让你高兴。',
+      },
+      {
+        id: 's6_investigate',
+        text: '找最熟的同事问清楚这个外号怎么来的',
+        label: 'C',
+        effects: {
+          stats: { teamwork: 2 },
+          hidden: { mentality: 6, network: 2 },
+        },
+        consequence: '"就是说你材料写得好呗。"同事解释说，"科里还有个叫\'拖拉机\'的，就是那个……你懂的。"你一下子明白了这个科室的隐秘语言体系，每个人都有个外号，外号是一种微型的人格评价。',
+        delayedConsequence: {
+          monthsLater: 5,
+          effects: { stats: { popularity: 3 }, hidden: { network: 5 } },
+          description: '五个月后科里来了个新人，你发现大家已经开始用外号称呼他了——"小眼镜"。你主动去跟他解释了这个"定名仪式"，他感激地说"谢谢，你太懂了"。',
+        },
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+  },
+
+  // S7: 过年亲戚问公务员是干嘛的
+  {
+    id: 'daily_parents_explain',
+    title: '关于做好春节走亲访友文明引导的通知',
+    category: 'daily',
+    description: '大年初三，亲戚聚会。小舅妈第三次端着酒杯找到你，拉着你说："小X啊，你那个公务员，每天都在干嘛呢？是不是就是盖章？"旁边坐着她儿子，今年刚高考失利准备复读，用一种复杂的眼神看着你。你想了想怎么解释你这一年：开会、写材料、开会、再开会、写更多材料、处理群众投诉、开会……',
+    seasonalMonth: 1,
+    choices: [
+      {
+        id: 's7_honest',
+        text: '如实说，主要是开会写材料',
+        label: 'A',
+        effects: {
+          hidden: { mentality: 5, family: 3 },
+        },
+        consequence: '"开会写材料？那你们上班不就是聊聊天？"你点了点头，没有解释。有些工作的价值，在亲戚聚会的饭桌上说不清楚，也不必说清楚。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's7_package',
+        text: '包装一下，说你在参与地方治理',
+        label: 'B',
+        effects: {
+          stats: { political: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '"我们参与政策制定和执行，推动民生项目落地……"你说到一半，小舅妈已经转头去关注别人了。没关系，你把剩下的那段话吞回去，发现它其实也是你今年工作总结的第一段。',
+      },
+      {
+        id: 's7_redirect',
+        text: '笑着转移话题，聊她儿子复读的事',
+        label: 'C',
+        effects: {
+          stats: { popularity: 3 },
+          hidden: { mentality: 5, family: 5 },
+        },
+        consequence: '"小舅妈，你儿子明年打算报什么？"话题成功切换。你深知，在亲戚聚会上，最好的自我保护就是把聚光灯打到别人身上。这也是你在体制内学到的：话语的方向比话语的内容更重要。',
+        narrativeTags: ['social_wisdom'],
+        delayedConsequence: {
+          monthsLater: 8,
+          effects: { hidden: { family: 3, mentality: 3 } },
+          description: '八个月后，小舅妈的儿子考上了大学，打电话来问你公务员考试的经验。你花了一个小时认认真真讲了。那天你感觉特别好。',
+        },
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 2,
+  },
+
+  // S8: 翻到入职第一天的照片
+  {
+    id: 'daily_old_photo',
+    title: '关于加强职工精神文明建设的通知',
+    category: 'daily',
+    description: '整理手机相册，你翻出了入职第一天的照片。照片里的你穿着新买的衬衫，站在单位门口，笑得有点拘谨，有点期待。那时候你还不知道逗号和顿号的公文规范，还不会在会议结束前就判断出今天能不能准时走，还对"材料要有灵魂"这句话一脸懵逼。你看着照片里的自己，一时没有说话。',
+    choices: [
+      {
+        id: 's8_nostalgic',
+        text: '给这张照片点了个赞——给当时的自己',
+        label: 'A',
+        effects: {
+          hidden: { mentality: 10, burnout: -5 },
+        },
+        consequence: '你把这张照片设成了手机壁纸。不是因为那时候的你更好，而是因为你想记住那个还相信很多事情的自己。',
+        isEasiestChoice: true,
+        narrativeTags: ['career_reflection'],
+      },
+      {
+        id: 's8_compare',
+        text: '拍了张现在的自己做对比',
+        label: 'B',
+        effects: {
+          hidden: { mentality: -5, burnout: 5 },
+        },
+        consequence: '你看看当年的自己，再看看镜头里现在的自己——眼睛下面有了淡淡的阴影，领带不那么方正了，笑容也更像一个习惯性动作而非真实情绪。你把两张照片都删了。',
+      },
+      {
+        id: 's8_write',
+        text: '写一封信给当时的自己',
+        label: 'C',
+        effects: {
+          hidden: { mentality: 12, burnout: -8 },
+          stats: { ability: 2 },
+        },
+        consequence: '"亲爱的第一天的我：你以为最难的是写材料，其实最难的是想清楚你到底想要什么……"你在备忘录里写了五百字，没有发给任何人，但写完后感觉轻松了很多。',
+        narrativeTags: ['self_reflection'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { hidden: { mentality: 10 } },
+          description: '一年后你又翻到了这封信，发现一年前的自己提出的问题，你现在竟然可以回答其中的几个了。',
+        },
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    triggerCondition: { minRankLevel: 1 },
+  },
+
+  // S9: 厕所里听到关于自己的议论
+  {
+    id: 'daily_toilet_wisdom',
+    title: '关于加强办公环境文明建设的倡议',
+    category: 'daily',
+    description: '你在隔间里，两个同事推门进来，洗手的同时随意交谈着。然后你听到了自己的名字。"……小X嘛，能干是挺能干，就是有时候太较真……""是啊，上次那个报告……"你屏住呼吸，脚尖抬起来。',
+    choices: [
+      {
+        id: 's9_listen',
+        text: '继续听下去',
+        label: 'A',
+        effects: {
+          hidden: { mentality: -5, network: 3 },
+        },
+        consequence: '"……不过这种人靠得住，关键时候不会坑你。"——后半段你听到了。人从来都是复杂的，评价也是。你从隔间出来，他们吓了一跳，尴尬地笑了笑，然后迅速走了。你们谁都没提这件事。',
+        narrativeTags: ['overheard_honest_opinion'],
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { stats: { teamwork: 3 }, hidden: { mentality: 5 } },
+          description: '四个月后你和那两个同事在一次项目里配合得很好。你不知道他们是否还记得厕所那次，但你记得他们说的"靠得住"，你决定一直做那种人。',
+        },
+      },
+      {
+        id: 's9_cough',
+        text: '轻轻咳嗽一声，提醒他们有人在',
+        label: 'B',
+        effects: {
+          stats: { popularity: 3, teamwork: 2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '外面立刻安静了两秒，然后水龙头关上，门关上。你一个人在隔间里，对着瓷砖露出了一个苦笑。这种处理方式，体面，也善意。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's9_confront',
+        text: '出来后若无其事地跟他们打招呼',
+        label: 'C',
+        effects: {
+          stats: { popularity: 2, teamwork: 4 },
+          hidden: { mentality: 8 },
+        },
+        consequence: '你推开隔间门，对着他们微笑打了声招呼，就好像什么都没发生。他们僵硬地回应，然后仓皇离去。你洗手时看着镜子里的自己——这种坦然，是最高级的给对方的压力。',
+        narrativeTags: ['social_confidence'],
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 2,
+  },
+
+  // S10: 接待时叫错了领导的名字
+  {
+    id: 'daily_forgot_leader_name',
+    title: '关于接待工作规范的补充说明',
+    category: 'daily',
+    description: '市里来了个调研组，你负责接待。领导事先交代了一遍，你也记下来了：带队的是张局长，但他喜欢被叫"张总"；还有个王处长，不带眼镜那个……你还没理清楚，车队已经到了。握手的瞬间，你张嘴就说了句"李局长您好"——对方楞了一秒，脸上的微笑僵了0.3秒，然后说："我是张局长。"',
+    choices: [
+      {
+        id: 's10_apologize',
+        text: '立刻道歉，"对不起对不起，张局您好！"',
+        label: 'A',
+        effects: {
+          stats: { impression: -3 },
+          hidden: { mentality: -5, burnout: 5 },
+        },
+        consequence: '你一连说了三个"对不起"，对方摆摆手说没关系，但你明显感觉气氛硬了一下。接下来两个小时你如履薄冰，名字的问题没了，但过度紧张带来了新的问题——递名片时你把名片递反了。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's10_smooth',
+        text: '不动声色地过去，继续正常接待',
+        label: 'B',
+        effects: {
+          stats: { impression: 3, ability: 3 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '"啊，您好您好！"你立刻切换，没有过度道歉，没有尴尬停顿，直接进入正常接待流程。事后领导说："你处理得还行。"接待工作有时候考验的就是这种从容。',
+        narrativeTags: ['handled_awkward_moment'],
+      },
+      {
+        id: 's10_joke',
+        text: '轻轻自嘲一句化解尴尬',
+        label: 'C',
+        effects: {
+          stats: { impression: 5, popularity: 3 },
+          hidden: { mentality: 8 },
+        },
+        consequence: '"真是对不起，紧张坏了——张局您好！欢迎来指导！"对方哈哈一笑："年轻人，紧张正常。"气氛一下子轻松了。会自嘲的人，总是更容易赢得信任。',
+        narrativeTags: ['charming_recovery'],
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { impression: 3 }, hidden: { mentality: 5 } },
+          description: '三个月后，那个张局长又来了一次，竟然记得你，还主动开玩笑说"这次记住我了吗"。你笑了——原来有时候，出糗比顺利更让人记住你。',
+        },
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 2,
+    triggerCondition: { maxRankLevel: 2 },
+  },
+
+  // S11: 重要场合穿错了衣服
+  {
+    id: 'daily_dress_code_fail',
+    title: '关于重要活动着装要求的说明',
+    category: 'daily',
+    description: '今天有个重要活动，通知上写的是"正式着装"。你换上了深色西装，到了才发现——所有人都穿着统一发的红马甲。你是唯一一个穿西装的人，像一只误入麻雀群的乌鸦。主办方的人拿着一件最后的备用马甲走过来：小，而且左边有一块洗不掉的墨水渍。',
+    choices: [
+      {
+        id: 's11_wear',
+        text: '穿上那件有墨水渍的备用马甲',
+        label: 'A',
+        effects: {
+          stats: { impression: 3, teamwork: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你穿上了那件尴尬的马甲，覆盖住了西装的上半身。看起来有点奇怪，但总算没有格格不入。合群，有时候需要付出形象代价。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's11_stay',
+        text: '婉拒马甲，说会注意站在画面外',
+        label: 'B',
+        effects: {
+          stats: { political: 2, impression: -2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你在集体合影时主动退到了镜头边缘，站在后排角落。对自己的失误有自知之明，懂得减少影响，这本身就是一种工作能力。',
+        narrativeTags: ['handled_awkward_moment'],
+      },
+      {
+        id: 's11_lean_in',
+        text: '坦然接受，调侃自己"行走的对比度"',
+        label: 'C',
+        effects: {
+          stats: { popularity: 5, impression: 2 },
+          hidden: { mentality: 10 },
+        },
+        consequence: '旁边的同事没忍住笑了出来，活动前的紧张气氛松动了一下。领导听到了，也笑着说了句"小X就是有特色"。有些尴尬，你坦然接受了，反而变成了独特的记忆点。',
+        narrativeTags: ['charming_recovery', 'social_confidence'],
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { stats: { popularity: 3 }, hidden: { mentality: 5 } },
+          description: '四个月后的团建上，有人说起那次活动，还专门提到"那个穿西装的"——笑声里都是善意。你从那次以后，出门前一定要提前问清着装要求。',
+        },
+      },
+    ],
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+  },
+
+  // S12: 第一次代表单位盖公章
+  {
+    id: 'daily_stamp_ritual',
+    title: '关于规范印章使用管理的规定',
+    category: 'daily',
+    description: '同事临时有事，让你去档案室代为在一份文件上盖章。你捧着那枚沉甸甸的单位公章走到文件前，停下来了。那是一个你从没拿过的东西——两寸见方，钢印，上面刻着单位全称。你忽然意识到，这一下盖下去，代表的是整个机构的意志。你的手……有点抖。',
+    triggerCondition: { maxRankLevel: 2 },
+    choices: [
+      {
+        id: 's12_careful',
+        text: '深呼吸，端端正正盖下去',
+        label: 'A',
+        effects: {
+          stats: { ability: 3, political: 2 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你盖得歪了一点点，但在合法范围内。你对着印记看了很久，想起你站在这里的原因，想起这份工作的意义，想起你曾经对它有过期待。那一刻，你感觉到了某种真实的重量。',
+        narrativeTags: ['official_responsibility'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { political: 3 }, hidden: { mentality: 5 } },
+          description: '一年后，盖章对你来说已经是日常操作。但有一天你看见一个新同事第一次拿起公章，那种紧张和郑重，让你想起了曾经的自己。你告诉他："别紧张，但也别忘记紧张的感觉。"',
+        },
+      },
+      {
+        id: 's12_check',
+        text: '先打电话确认：这份文件我可以盖章吗？',
+        label: 'B',
+        effects: {
+          stats: { political: 3, impression: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '同事接了电话，说了句"可以，放心盖"。你盖了。多问一句，是对权力的敬畏，也是对自己的保护——这在体制内不叫多余，叫谨慎。',
+        isEasiestChoice: true,
+        narrativeTags: ['procedural_compliance'],
+      },
+      {
+        id: 's12_practice',
+        text: '先在白纸上盖一下练练手',
+        label: 'C',
+        effects: {
+          stats: { ability: 2 },
+          hidden: { mentality: 8 },
+        },
+        consequence: '你找了张废纸，先盖了一下确认用力和角度。正式的那一下，端正、清晰。你把那张废纸折叠好放进口袋，说不清楚为什么——也许是你人生中第一次真正意义上的"预演"，值得留着。',
+        narrativeTags: ['meticulous', 'first_stamp'],
+        delayedConsequence: {
+          monthsLater: 2,
+          effects: { stats: { ability: 2 }, hidden: { mentality: 3 } },
+          description: '两个月后，你在整理口袋时翻到了那张废纸上的练习章印。你笑了，把它放进了抽屉里——留着，当入职纪念品用。',
+        },
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
   },
 
   // A37: 食堂阿姨的特殊待遇
@@ -1143,6 +1846,7 @@ export const DAILY_EVENTS: GameEvent[] = [
     title: '关于规范办公区域收发快递的通知',
     category: 'daily',
     description: '你在网上买了一个新键盘，快递送到了单位门口。你去取的时候，正好碰到了领导。领导看了一眼你手里的大箱子，什么都没说就走了。',
+    triggerCondition: { maxRankLevel: 2 },
     choices: [
       { id: 'a38_explain', text: '主动解释"是工作用品"', label: 'A', effects: { stats: { impression: 1 } }, consequence: '"领导，这是键盘，打字多手腕疼所以换一个。"领导嗯了一声。其实他根本不在意，但你的主动解释反而让人觉得你心思细。' },
       { id: 'a38_ignore', text: '当什么都没发生', label: 'B', effects: { hidden: { mentality: 2 } }, consequence: '你抱着箱子回了工位。其实领导根本不会在意你买了什么，在意的是你——你在意领导怎么看你。', isEasiestChoice: true },
@@ -1241,5 +1945,761 @@ export const DAILY_EVENTS: GameEvent[] = [
         ],
       },
     },
+  },
+
+  // ==========================================
+  // Level 4-7 政治博弈事件（科长/处长级）
+  // ==========================================
+
+  // P1: 人事去留 — 你第一次有权决定下属命运
+  {
+    id: 'daily_power_personnel',
+    title: '关于科室人员调整的内部研究',
+    category: 'daily',
+    description: '你刚升到科长不久，人事科的小王私下找到你："科里有个老同志，干了二十年，一直在最末尾档，局里想借这次机构调整换掉他，让你这边配合——写个「工作表现不适应」的评语。"你想起这个老同志，他人不坏，只是年纪大了做事慢。但上面的意思很明确。下午他还给你带了一把自家种的蒜苗。',
+    triggerCondition: { minRankLevel: 4 },
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_personnel_comply',
+        text: '配合上面，写评语',
+        label: 'A',
+        effects: {
+          stats: { impression: 10, political: 5, popularity: -8, teamwork: -5 },
+          hidden: { orgScore: 8, faction: 5, mentality: -10 },
+          statExplanations: {
+            impression: '上级看到你识大体，有眼色',
+            popularity: '下属听说后，心里开始有了距离',
+            teamwork: '科室气氛微妙，大家各自掂量',
+          },
+        },
+        consequence: '你写下了那几行字。老同志第二周就办了离岗手续，走的时候没跟你打招呼。',
+        narrativeTags: ['sacrificed_subordinate', 'power_compliant'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { hidden: { mentality: -8, orgScore: 3 } },
+          description: '一年后，有人在背后叫你"踩着老人上位的人"。你的科室没人敢当面说，但年终匿名考核，你的"廉洁自律"一项评分罕见地偏低。',
+        },
+      },
+      {
+        id: 'dp_personnel_protect',
+        text: '向上反映，为老同志说话',
+        label: 'B',
+        effects: {
+          stats: { impression: -8, popularity: 10, teamwork: 8 },
+          hidden: { orgScore: -5, mentality: 8, network: 3 },
+          statExplanations: {
+            impression: '上面觉得你不好用，有些不满',
+            popularity: '下属对你刮目相看，感到踏实',
+            teamwork: '科室凝聚力上升，大家更愿意跟你干',
+          },
+        },
+        consequence: '你找局里说了情，老同志暂时留岗。局长叫你"想清楚以后的路怎么走"。',
+        narrativeTags: ['protected_subordinate', 'power_resistant'],
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { hidden: { network: 8, orgScore: -3 } },
+          description: '老同志逢人便说你是"好科长"，他的亲戚——市里某位调研员——主动加了你的联系方式。',
+        },
+      },
+      {
+        id: 'dp_personnel_dodge',
+        text: '以"需要再观察"为由拖延',
+        label: 'C',
+        effects: {
+          stats: { impression: -3, teamwork: 2 },
+          hidden: { burnout: 5, mentality: 3 },
+          statExplanations: {
+            impression: '上面觉得你在拖，有些不悦',
+            teamwork: '下属觉得你没有立刻顺着上面走，稍感安心',
+          },
+        },
+        consequence: '你以"还需再看看"搪塞了过去。人事科的人嗯了一声，挂了电话。问题只是被推后了。',
+        narrativeTags: ['power_evasive'],
+        isEasiestChoice: true,
+      },
+    ],
+  },
+
+  // P2: 预算分配权 — 各方来拉拢
+  {
+    id: 'daily_power_budget',
+    title: '关于年度经费分配方案的征求意见函',
+    category: 'daily',
+    description: '你分管的科室今年意外多拿了一笔专项经费，金额不大但足够在几个项目间做选择。消息传出去，三路人马都来了：老王说项目A是局长点过名的；小李说项目B是自己在基层跑出来的真实需求；财务科张姐说项目C符合上级指导意见，最容易报账。你知道，钱分出去那天，你就站队了。',
+    triggerCondition: { minRankLevel: 4 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_budget_leader',
+        text: '支持项目A，跟领导走',
+        label: 'A',
+        effects: {
+          stats: { impression: 12, achievement: 3, popularity: -5 },
+          hidden: { faction: 8, orgScore: 5 },
+          statExplanations: {
+            impression: '局长满意，你懂事',
+            popularity: '基层同志觉得你光顾着讨好上面',
+          },
+        },
+        consequence: '经费拨下去，局长在协调会上提到"科里执行力不错"。老李没说什么，只是之后开会不再坐你旁边了。',
+        narrativeTags: ['budget_leader_aligned'],
+        delayedConsequence: {
+          monthsLater: 8,
+          effects: { stats: { impression: 5 }, hidden: { faction: 5 } },
+          description: '项目A结项时，局长特意发来一条消息："这次做得漂亮。"你感到离核心又近了一步。',
+        },
+      },
+      {
+        id: 'dp_budget_grassroots',
+        text: '支持项目B，解决基层问题',
+        label: 'B',
+        effects: {
+          stats: { popularity: 10, achievement: 5, impression: -5 },
+          hidden: { mentality: 8, orgScore: 3 },
+          statExplanations: {
+            popularity: '基层干部记住了你，口碑悄悄传开',
+            impression: '局长觉得你没读懂他的意思',
+          },
+        },
+        consequence: '经费用在了最有实际意义的地方，基层的反馈很好。局长那边没表态，张姐说"你这个人啊，太实了"。',
+        narrativeTags: ['budget_grassroots_aligned'],
+        delayedConsequence: {
+          monthsLater: 10,
+          effects: { stats: { popularity: 5 }, hidden: { network: 6 } },
+          description: '几个乡镇干部在市里调研时主动提了你的名字："这个科长是真干事的人。"',
+        },
+      },
+      {
+        id: 'dp_budget_safe',
+        text: '支持项目C，最安全的路',
+        label: 'C',
+        effects: {
+          stats: { achievement: 2, risk: -3 },
+          hidden: { burnout: 2, mentality: -3 },
+          statExplanations: {
+            achievement: '项目合规，好报账，能交差',
+            risk: '没有得罪任何人，风险降低',
+          },
+        },
+        consequence: '经费按最稳妥的方式拨了出去。谁也没说什么，你也没得罪谁——但同样，谁也不欠你情。',
+        narrativeTags: ['budget_safe_choice'],
+        isEasiestChoice: true,
+      },
+    ],
+  },
+
+  // P3: 列席常委会
+  {
+    id: 'daily_power_standing_committee',
+    title: '关于列席党委常委会的通知',
+    category: 'daily',
+    description: '你第一次收到通知，要列席党委常委会——作为分管业务处长，就一个重点项目向常委们汇报。会前，老同事拍了拍你的肩："常委会上，讲什么不重要，怎么讲才重要。"走进会议室那一刻，你数了数，椅子上坐着七位常委，最大的是副书记。你在门口站了三秒，调整了一下呼吸。',
+    triggerCondition: { minRankLevel: 5 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_committee_bold',
+        text: '直接讲问题和建议，不绕弯',
+        label: 'A',
+        roll: {
+          successRate: 0.45,
+          relevantStat: 'political',
+          successEffects: {
+            stats: { impression: 15, political: 8, achievement: 6 },
+            hidden: { orgScore: 10, mentality: 10 },
+            statExplanations: {
+              impression: '常委们认为你有担当，说真话',
+              political: '直接表达问题展示了政治格局',
+            },
+          },
+          failureEffects: {
+            stats: { impression: -10, risk: 8 },
+            hidden: { orgScore: -5, mentality: -8 },
+            statExplanations: {
+              impression: '常委们觉得你过于冒进，不懂分寸',
+              risk: '你的话让几位委员皱眉，留下了印象',
+            },
+          },
+          successText: '副书记点了点头："这个同志说话实在，思路清晰。"会后有人悄悄告诉你，书记问起了你的名字。',
+          failureText: '你刚说到问题的核心，一位常委打断："这个不是今天讨论的范围。"你意识到自己越线了。',
+        },
+        consequence: '一场汇报，你用自己的方式亮了相。',
+        narrativeTags: ['committee_bold_speaker'],
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { hidden: { orgScore: 5, network: 5 } },
+          description: '半年后，组织部的人约你谈话，问了一些职业发展方向的问题。你隐约感到，那次常委会上的发言，有人记住了。',
+        },
+      },
+      {
+        id: 'dp_committee_safe',
+        text: '按照准备好的稿子照本宣科',
+        label: 'B',
+        effects: {
+          stats: { impression: 3, risk: -2 },
+          hidden: { burnout: 3 },
+          statExplanations: {
+            impression: '稳妥完成了任务，没有出错',
+          },
+        },
+        consequence: '你一字不差地念完了稿子，没有出错。会后没有任何人特别关注你——这是一次零分险胜。',
+        narrativeTags: ['committee_safe_speaker'],
+        isEasiestChoice: true,
+      },
+      {
+        id: 'dp_committee_strategic',
+        text: '重点展示成绩，问题轻描淡写',
+        label: 'C',
+        effects: {
+          stats: { impression: 8, achievement: 3, risk: 3 },
+          hidden: { orgScore: 3, discipline: 3 },
+          statExplanations: {
+            impression: '领导满意，你善于展示工作',
+            risk: '隐瞒的问题如果暴露，后患无穷',
+          },
+        },
+        consequence: '常委们听得频频点头。但会后，一位纪委常委专门问你："你说的那个项目，有没有什么遗留问题？"你心头一紧。',
+        narrativeTags: ['committee_selective_reporting'],
+        delayedConsequence: {
+          monthsLater: 4,
+          effects: { stats: { risk: 5 }, hidden: { discipline: 5 } },
+          description: '那位纪委常委没有再追问，但三个月后，分管你业务的副书记叫你单独谈话，话里有话："凡事要实事求是。"',
+        },
+      },
+    ],
+  },
+
+  // P4: 上面来调查
+  {
+    id: 'daily_power_investigation',
+    title: '关于开展专项督察工作的通知',
+    category: 'daily',
+    description: '上级部门派了一个三人调研组下来，说是"了解情况"，实际上人人都知道这是在查你分管的那块业务去年的一笔专项资金去向。调研组组长找到你，态度很客气，但问题很具体："那笔钱，用在哪儿了？票据都在吗？"你分管了两年，大部分情况你清楚，但有几笔是前任留下的烂摊子，票据不全，当时没有仔细交接。',
+    triggerCondition: { minRankLevel: 5 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_investigation_transparent',
+        text: '如实交代，包括前任的问题',
+        label: 'A',
+        effects: {
+          stats: { risk: -10, political: 8, impression: -5 },
+          hidden: { discipline: -5, mentality: 5 },
+          statExplanations: {
+            risk: '如实说明情况，减少了被动局面',
+            political: '展现出了直面问题的政治素养',
+            impression: '上级觉得你的前任给你惹了麻烦',
+          },
+        },
+        consequence: '调研组组长记录了你的陈述，说"会客观反映情况"。你知道自己清白，但等待总是煎熬的。',
+        narrativeTags: ['investigation_transparent'],
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { risk: -5 }, hidden: { orgScore: 5 } },
+          description: '督察报告出来，你被列为"主动配合、积极说明情况"，前任的问题由前任承担。你的档案没有新的记录。',
+        },
+      },
+      {
+        id: 'dp_investigation_cover',
+        text: '模糊说明，尽量保护前任',
+        label: 'B',
+        effects: {
+          stats: { risk: 8, teamwork: 3 },
+          hidden: { discipline: 8, network: 5 },
+          statExplanations: {
+            risk: '遮掩可能留下后患',
+            teamwork: '同事觉得你讲义气',
+          },
+        },
+        consequence: '调研组走了，你帮前任挡了一些话。同事们私下都说你"够意思"。但那几张票据，你心里清楚，迟早是个问题。',
+        narrativeTags: ['investigation_protective'],
+        delayedConsequence: {
+          monthsLater: 9,
+          effects: { stats: { risk: 12 }, hidden: { discipline: 10 } },
+          description: '九个月后，上级再次启动专项审计，这次范围更大。调研组的人再次出现在你的办公室，语气不再那么客气了。',
+        },
+      },
+      {
+        id: 'dp_investigation_lawyer',
+        text: '委托单位法律顾问，按流程回应',
+        label: 'C',
+        effects: {
+          stats: { risk: -3, impression: 2 },
+          hidden: { burnout: 5, network: 3 },
+          statExplanations: {
+            risk: '走法律途径最大程度保护自己',
+            impression: '调研组认为你处事规范',
+          },
+        },
+        consequence: '法律顾问帮你整理了材料，回应合规。调研组对这种方式有些意外，但也只能认可。你的应对为同级干部提供了一个新思路。',
+        narrativeTags: ['investigation_procedural'],
+      },
+    ],
+  },
+
+  // P5: 派系争夺
+  {
+    id: 'daily_power_faction_war',
+    title: '关于干部选拔任用工作的相关情况',
+    category: 'daily',
+    description: '机构改革的风声刚出来，两个派系的人都开始活动了。副书记A的人找到你，话说得很明确："你只要表个态，未来不会亏待你。"两天后，副书记B的人也来了："B记对你评价很高，到时候提名推荐你这边一个职位。"两位领导都有实力，都在等你。更要命的是，你同时受到两个派系青睐，意味着你现在还没有明确站队——这本身就是一种危险。',
+    triggerCondition: { minRankLevel: 5 },
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_faction_a',
+        text: '向副书记A靠拢',
+        label: 'A',
+        effects: {
+          stats: { impression: 10, risk: 5 },
+          hidden: { faction: -20, orgScore: 5, network: 8 },
+          statExplanations: {
+            impression: '副书记A认为你识时务，拉你进了核心圈',
+            risk: '站队意味着你在B系那里已经"被登记"',
+          },
+        },
+        consequence: '你通过一次饭局传达了自己的倾向。副书记A的人点头说"记住了"。副书记B从此见到你只是礼貌性点头。',
+        narrativeTags: ['faction_a_aligned'],
+        delayedConsequence: {
+          monthsLater: 18,
+          effects: { stats: { impression: 8 }, hidden: { faction: -10 } },
+          description: '一年半后，副书记A提拔了一批人，你在名单里——但副书记B恰好也升了一级，日后的日子，你得小心了。',
+        },
+      },
+      {
+        id: 'dp_faction_b',
+        text: '向副书记B靠拢',
+        label: 'B',
+        effects: {
+          stats: { impression: 10, risk: 5 },
+          hidden: { faction: 20, orgScore: 5, network: 8 },
+          statExplanations: {
+            impression: '副书记B认为你识时务',
+            risk: '站队意味着你在A系那里已经"被登记"',
+          },
+        },
+        consequence: '你选择了副书记B，对方表示"有机会会想到你的"。之后副书记A在一次会议上对你的发言没有给任何回应。',
+        narrativeTags: ['faction_b_aligned'],
+        delayedConsequence: {
+          monthsLater: 18,
+          effects: { stats: { impression: 8 }, hidden: { faction: 10 } },
+          description: '副书记B的圈子里你站稳了脚跟，但当A系在某次人事讨论中否决了你的一项提案，你明白代价来了。',
+        },
+      },
+      {
+        id: 'dp_faction_neutral',
+        text: '保持中立，两边都不明确表态',
+        label: 'C',
+        effects: {
+          stats: { risk: 8, impression: -5 },
+          hidden: { mentality: -5, burnout: 8 },
+          statExplanations: {
+            risk: '两边都不满意，随时可能成为牺牲品',
+            impression: '两位副书记都觉得你不可靠',
+          },
+        },
+        consequence: '你用含糊的话应付了两边。表面上什么都没发生，但两边的人开始在背后叫你"骑墙派"。你知道，这条路走不了太久。',
+        narrativeTags: ['faction_neutral_stance'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { risk: 8 }, hidden: { orgScore: -5 } },
+          description: '一年后机构调整，两个派系各拿了一批名额，没有一个位置留给你。你的名字出现在了"暂不考虑"的那一列。',
+        },
+      },
+    ],
+  },
+
+  // P6: 媒体危机
+  {
+    id: 'daily_power_media',
+    title: '关于媒体采访事项的请示',
+    category: 'daily',
+    description: '一位自称是省级媒体记者的人联系上了你，说是"正在做一组基层治理专题报道，想采访你们部门"。但你的联系人悄悄告诉你，这个记者之前写过几篇揭露地方政府问题的深度稿，"他来不是为了夸你的"。你翻了翻，他要关注的正是去年你分管的那个项目，有一些执行细节当时有争议。一边是群众知情权，一边是单位形象——更要命的是，分管你的副局长说："这件事，你自己拿主意。"',
+    triggerCondition: { minRankLevel: 5 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_media_open',
+        text: '接受采访，开放透明',
+        label: 'A',
+        roll: {
+          successRate: 0.4,
+          relevantStat: 'political',
+          successEffects: {
+            stats: { popularity: 15, political: 8, impression: -5, achievement: 6 },
+            hidden: { mentality: 8, orgScore: 5 },
+            statExplanations: {
+              popularity: '公众认为你敢于面对媒体，好感度上升',
+              impression: '上级认为你"不请示就接受采访"不够稳重',
+            },
+          },
+          failureEffects: {
+            stats: { risk: 15, impression: -12, popularity: -5 },
+            hidden: { discipline: 8 },
+            statExplanations: {
+              risk: '采访内容被断章取义，引发舆论风波',
+              impression: '上级认为你捅了娄子，追究责任',
+            },
+          },
+          successText: '报道出来，角度客观公正，你的回应被引用为"干部敢于担当"的正面案例，上级没有追究——甚至悄悄称赞。',
+          failureText: '报道出来，重点落在了那些执行争议上，单位被推上了舆论风口。副局长第二天叫你谈话，语气冰冷。',
+        },
+        consequence: '你选择了直面媒体。结果如何，取决于那位记者的立场。',
+        narrativeTags: ['media_open_response'],
+      },
+      {
+        id: 'dp_media_block',
+        text: '以"单位程序"为由婉拒采访',
+        label: 'B',
+        effects: {
+          stats: { risk: -5, popularity: -8, impression: 5 },
+          hidden: { discipline: -3, mentality: -5 },
+          statExplanations: {
+            risk: '暂时避开了舆论风险',
+            popularity: '公众觉得政府在回避，形象受损',
+          },
+        },
+        consequence: '记者吃了闭门羹，在社交媒体上发了一条"某部门拒绝采访"。阅读量不高，但点赞的人不少。',
+        narrativeTags: ['media_blocked'],
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { popularity: -5 }, hidden: { discipline: 3 } },
+          description: '三个月后，那位记者换了个切入点，写了一篇分析稿，"拒绝采访"作为开头被引用，阅读量破了十万。',
+        },
+      },
+      {
+        id: 'dp_media_redirect',
+        text: '把记者引导到"正面成果"上',
+        label: 'C',
+        effects: {
+          stats: { impression: 8, popularity: 3, achievement: 3 },
+          hidden: { burnout: 5, mentality: 3 },
+          statExplanations: {
+            impression: '上级认为你处置得体，善于公关',
+            popularity: '公众看到了一些实际成果',
+          },
+        },
+        consequence: '你提前准备了一套数据和案例，把采访引导到了成绩部分。记者按要求写了一篇中规中矩的正面报道。争议的那部分，他没有放弃，只是还没发。',
+        narrativeTags: ['media_managed'],
+        isEasiestChoice: true,
+      },
+    ],
+  },
+
+  // P7: 物色接班人
+  {
+    id: 'daily_power_successor',
+    title: '关于干部培养工作的系统安排',
+    category: 'daily',
+    description: '你在这个位置坐了几年，上面开始有意无意地提示：要"注意梯队建设"，要"带好年轻人"。你明白这话的意思——是时候开始物色接班人了。科里有两个年轻人：小陈，能力强，想法多，但有点锋芒毕露，有时会让你下不了台；小吴，踏实肯干，服从性好，但缺乏独当一面的气魄。你还有一个选项：向外借调一个你信任的人来接手。',
+    triggerCondition: { minRankLevel: 6 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_successor_capable',
+        text: '培养小陈，选有能力的人',
+        label: 'A',
+        effects: {
+          stats: { achievement: 8, teamwork: 3, impression: -3 },
+          hidden: { orgScore: 8, mentality: 5, network: 5 },
+          statExplanations: {
+            achievement: '有能力的接班人让工作延续性更好',
+            impression: '上级认为你有气度，但小陈日后可能抢你风头',
+          },
+        },
+        consequence: '你开始刻意让小陈接触更多重要工作。他很快就证明了自己——有时甚至比你更出色。你意识到，真正的"传承"需要放下自我。',
+        narrativeTags: ['successor_capable_choice'],
+        delayedConsequence: {
+          monthsLater: 18,
+          effects: { stats: { achievement: 5 }, hidden: { orgScore: 10 } },
+          description: '小陈顺利成长，接手了你的工作。上级在一次考核中提到你"善于培养干部，有领导格局"——这句话，含金量很高。',
+        },
+      },
+      {
+        id: 'dp_successor_loyal',
+        text: '培养小吴，选忠诚的人',
+        label: 'B',
+        effects: {
+          stats: { teamwork: 8, impression: 3 },
+          hidden: { faction: 5, network: 3, mentality: 3 },
+          statExplanations: {
+            teamwork: '忠诚的接班人保证了工作的平稳过渡',
+            impression: '上级觉得你的班子稳定，没有麻烦',
+          },
+        },
+        consequence: '你选了小吴。他认真、可靠，把你的思路完整延续了下去。但两年后，外界开始觉得这个科室"缺乏创新"。',
+        narrativeTags: ['successor_loyal_choice'],
+        isEasiestChoice: true,
+      },
+      {
+        id: 'dp_successor_external',
+        text: '向外部借调信任的人',
+        label: 'C',
+        effects: {
+          stats: { impression: 5, teamwork: -5, risk: 5 },
+          hidden: { network: 8, faction: 3 },
+          statExplanations: {
+            impression: '上级认为你有资源调动能力',
+            teamwork: '科里的老人觉得你不信任自己人',
+          },
+        },
+        consequence: '你运作了一个借调指标，从系统外调来了一位熟人。科里的老同志表面配合，背后各有说法。但你信任的人就位了。',
+        narrativeTags: ['successor_external_choice'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { hidden: { network: 5, faction: 5 } },
+          description: '借调的人在你离开后站稳了脚跟，成了你在这个部门的"眼睛"。有消息说，上面正在研究你的下一步安排。',
+        },
+      },
+    ],
+  },
+
+  // P8: 政策落地的代价
+  {
+    id: 'daily_power_legacy',
+    title: '关于推进重大改革政策落地工作的通报',
+    category: 'daily',
+    description: '你花了两年时间推动的一项改革政策，终于到了正式落地的时候。方案经过了层层审批，从上到下都签了字。但实际执行中，有人来找你——一位老干部代表，说这个政策会让三十多户长期依赖补贴的困难家庭失去现有保障，虽然新政策整体上更"科学"，但过渡期的安置问题没解决好。"你是拍板的人，"他说，"你得管。"',
+    triggerCondition: { minRankLevel: 6 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_legacy_adjust',
+        text: '暂停推进，增加过渡期安置方案',
+        label: 'A',
+        effects: {
+          stats: { popularity: 12, achievement: -5, impression: -3 },
+          hidden: { mentality: 10, orgScore: 3 },
+          statExplanations: {
+            popularity: '受影响群众感到被照顾，口碑上升',
+            achievement: '政策推进时间延迟，指标受影响',
+          },
+        },
+        consequence: '你叫停了强推，重新讨论过渡期安置。上级有些不满你"拖进度"，但你睡得着觉。',
+        narrativeTags: ['legacy_humane_adjustment'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { popularity: 8, achievement: 3 }, hidden: { orgScore: 5 } },
+          description: '调整后的政策在全省被评为"以人为本的改革典范"，你的名字出现在了官方总结材料里。',
+        },
+      },
+      {
+        id: 'dp_legacy_push',
+        text: '按计划推进，相信政策整体正确',
+        label: 'B',
+        effects: {
+          stats: { achievement: 8, impression: 5, popularity: -10 },
+          hidden: { mentality: -8, orgScore: 5 },
+          statExplanations: {
+            achievement: '政策按时推进，上级满意',
+            popularity: '受影响群众有怨言，评价下降',
+          },
+        },
+        consequence: '政策如期落地，你完成了任务指标。但三十多户家庭的问题没有解决，其中有几个人去上访了。',
+        narrativeTags: ['legacy_rigid_push'],
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { stats: { risk: 8, popularity: -5 }, hidden: { discipline: 5 } },
+          description: '上访事件被省里信访办记录在案，你收到了一封要求"书面说明情况"的函件。你开始理解，"政绩"和"口碑"有时是两回事。',
+        },
+      },
+      {
+        id: 'dp_legacy_coordinate',
+        text: '协调民政部门，寻求联合解决方案',
+        label: 'C',
+        effects: {
+          stats: { achievement: 4, popularity: 6, teamwork: 6, impression: 3 },
+          hidden: { burnout: 8, network: 5 },
+          statExplanations: {
+            achievement: '政策推进同时解决了遗留问题',
+            teamwork: '跨部门协作增强了系统能力',
+          },
+        },
+        consequence: '你花了一个月协调了三个部门，给那三十多户家庭争取了过渡补贴。政策也没有完全停下来，只是慢了些。',
+        narrativeTags: ['legacy_coordinated_solution'],
+        isEasiestChoice: true,
+      },
+    ],
+  },
+
+  // P9: 被要求背锅
+  {
+    id: 'daily_power_sacrifice',
+    title: '关于某专项工作责任认定的内部研究',
+    category: 'daily',
+    description: '上面出了一个问题——一笔经费的使用被省级审计指出"流程不规范"。问题本身不大，但上面需要有人出来承担责任，写一份"情况说明"，认下"管理疏漏"。你的上级找你谈话，话说得很隐晦，但意思很清楚：你是分管负责人，这顶帽子戴在你头上最合适。"你年轻，影响不大，以后还有机会。"他说。但你知道，档案里一旦有这个记录，有些门会悄悄关上。',
+    triggerCondition: { minRankLevel: 5 },
+    triggerWeight: 5,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_sacrifice_accept',
+        text: '接受，写情况说明承担责任',
+        label: 'A',
+        effects: {
+          stats: { impression: 10, risk: -8 },
+          hidden: { orgScore: 8, mentality: -12 },
+          statExplanations: {
+            impression: '领导认为你识大体，欠你一个人情',
+          },
+        },
+        consequence: '你签了那份说明。领导说"以后有机会补偿你"。你不知道这句话值多少，但知道档案里多了一条记录。',
+        narrativeTags: ['scapegoat_accepted'],
+        delayedConsequence: {
+          monthsLater: 24,
+          effects: { stats: { impression: 8 }, hidden: { orgScore: 5 } },
+          description: '两年后，一次提拔机会，你的名字最终出现在名单上，据说领导内部力挺了你。那份情，还了。但那条记录，还在档案里。',
+        },
+      },
+      {
+        id: 'dp_sacrifice_refuse',
+        text: '拒绝，提出问题是系统性的',
+        label: 'B',
+        effects: {
+          stats: { impression: -15, risk: 5, political: 5 },
+          hidden: { mentality: 10, orgScore: -8, discipline: 5 },
+          statExplanations: {
+            impression: '领导认为你不识好歹，开始疏远',
+            political: '展现了原则性，下属认为你有担当',
+          },
+        },
+        consequence: '你提出了系统性问题，把上级也牵涉了进去。领导沉默了很久，说"你想清楚了再决定"。你说想清楚了。之后很长时间，你的工作没有任何新进展。',
+        narrativeTags: ['scapegoat_refused'],
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { risk: 8 }, hidden: { orgScore: -5 } },
+          description: '一年过去，审计问题被"妥善处理"了，但没有人再提补偿。你在这个岗位上继续做事，只是少了一些晋升机会出现在你面前。',
+        },
+      },
+      {
+        id: 'dp_sacrifice_negotiate',
+        text: '谈条件：接受，但要换一个承诺',
+        label: 'C',
+        roll: {
+          successRate: 0.5,
+          relevantStat: 'political',
+          successEffects: {
+            stats: { impression: 5, risk: -5 },
+            hidden: { orgScore: 5, network: 5, mentality: -5 },
+            statExplanations: {
+              impression: '领导认可你的谈判能力，记住了你',
+            },
+          },
+          failureEffects: {
+            stats: { impression: -10, risk: 8 },
+            hidden: { orgScore: -5, mentality: -8 },
+            statExplanations: {
+              impression: '领导认为你在要挟，非常不满',
+              risk: '情况被传出去，你被贴上了"不好管"的标签',
+            },
+          },
+          successText: '领导沉默了片刻，说："下次调整，优先考虑你。"你明白这是体制内的口头契约——不完全可信，但也不是没有分量。',
+          failureText: '领导脸色变了，说："你这是在威胁我？"你意识到，火候没把握好，谈判彻底破裂了。',
+        },
+        consequence: '你选择了用利益换利益，结果取决于你对这位领导的判断。',
+        narrativeTags: ['scapegoat_negotiated'],
+      },
+    ],
+  },
+
+  // P10: 劝退式安排
+  {
+    id: 'daily_power_retire_offer',
+    title: '关于干部退出机制及后续安排的研究',
+    category: 'daily',
+    description: '一位老同事约你喝茶，绕了一大圈后，说出了真正的话："上面有些想法，觉得你在这个位置已经很久了，考虑让你换个地方，一个清闲的单位，正处待遇不变，压力会小很多。"你听明白了，这是一次有礼貌的"劝退"。你今年五十三，还有七年才到退休年龄。如果接受，这七年就基本和实权无缘了；如果拒绝，接下来可能面对各种压力——或者有一个微小可能，上面只是在试探。',
+    triggerCondition: { minRankLevel: 6 },
+    triggerWeight: 4,
+    maxTriggerCount: 1,
+    isUnique: true,
+    choices: [
+      {
+        id: 'dp_retire_accept',
+        text: '接受，好聚好散',
+        label: 'A',
+        effects: {
+          stats: { health: 10, impression: 5, achievement: -10 },
+          hidden: { family: 15, burnout: -20, mentality: 5 },
+          statExplanations: {
+            health: '压力减小，身体开始恢复',
+            achievement: '离开核心岗位，政绩产出大幅下降',
+          },
+        },
+        consequence: '你点了点头，说"服从组织安排"。去了一个挂名的参事室，有独立办公室，没有实际工作。第一个月，你睡得很好。',
+        narrativeTags: ['retire_accepted'],
+        delayedConsequence: {
+          monthsLater: 6,
+          effects: { hidden: { mentality: -5, family: 10 } },
+          description: '半年后，你开始感到一种新的空虚。曾经的同事遇到你，问候还是热情的，但不再就重要事务征求你的意见。你想起年轻时的抱负，只是淡淡地笑了。',
+        },
+      },
+      {
+        id: 'dp_retire_resist',
+        text: '拒绝，表示还想在一线继续干',
+        label: 'B',
+        roll: {
+          successRate: 0.35,
+          relevantStat: 'political',
+          successEffects: {
+            stats: { impression: 8, achievement: 5, risk: 3 },
+            hidden: { orgScore: 5, mentality: 8 },
+            statExplanations: {
+              impression: '上面看到你还有干劲，重新考量',
+              risk: '不服从安排本身就是一种风险',
+            },
+          },
+          failureEffects: {
+            stats: { impression: -12, risk: 10 },
+            hidden: { orgScore: -8, burnout: 10, mentality: -10 },
+            statExplanations: {
+              impression: '上面认为你不识时务，开始边缘化你',
+              risk: '明着对抗组织意图，风险显著上升',
+            },
+          },
+          successText: '你表达了想继续在一线工作的意愿，并提交了一份详细的下一步工作规划。上面重新讨论了一次，结果是：暂时留任。',
+          failureText: '你的拒绝让上面感到意外。一周后，你分管的几项工作被悄悄移交给了别人，没有人告知你原因。',
+        },
+        consequence: '你选择了抗争，结果取决于上面对你还有多少耐心。',
+        narrativeTags: ['retire_resisted'],
+      },
+      {
+        id: 'dp_retire_counter',
+        text: '提出自己想去的位置，主动谈判',
+        label: 'C',
+        effects: {
+          stats: { impression: 3, achievement: -3, risk: 5 },
+          hidden: { network: 8, burnout: 5, mentality: 3 },
+          statExplanations: {
+            impression: '上面觉得你有想法，但也不那么好打发',
+            risk: '主动要职位本身就是有风险的行为',
+          },
+        },
+        consequence: '你说出了一个具体的位置，解释了自己去那里能做什么。老同事沉默了一下，说："我帮你传话。"结果如何，要等一段时间。',
+        narrativeTags: ['retire_negotiated'],
+        delayedConsequence: {
+          monthsLater: 3,
+          effects: { stats: { impression: 5 }, hidden: { network: 5, orgScore: 3 } },
+          description: '三个月后有了回音：你提出的那个位置没有，但有一个相近的，问你要不要。你想了想，接了。至少是你自己选择的。',
+        },
+      },
+    ],
   },
 ]

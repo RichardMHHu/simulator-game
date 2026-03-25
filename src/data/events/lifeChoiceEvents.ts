@@ -27,6 +27,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
           },
         },
         consequence: '你主动请缨做新领导交办的急活。新领导对你印象不错，但旧同僚看你的眼神变了。',
+        delayedConsequence: {
+          monthsLater: 10,
+          effects: { stats: { impression: 5, teamwork: -5 }, hidden: { faction: 10, network: -8 } },
+          description: '旧领导的旧部在另一个单位还有影响力。有一次你求他们帮个小忙，对方客气却疏远："你现在在新领导那边混得好，用不着我们了。"那扇门，是你自己关上的。',
+        },
       },
       {
         id: 'b1_low_profile',
@@ -42,6 +47,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
         },
         consequence: '你埋头做事不参与站队。三个月后，新领导还是不太理你，但也没为难你。',
         isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 12,
+          effects: { stats: { impression: 5, teamwork: 5 }, hidden: { mentality: 5 } },
+          description: '新领导在一次内部会上说："当时大家都忙着表态，只有少数几个人把事做好了。"他看了你一眼。你这才发现，低调等待，有时候本身就是一种态度。',
+        },
       },
       {
         id: 'b1_resist',
@@ -173,6 +183,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
           },
         },
         consequence: '你成了领导身边的人，消息灵通但工作量翻倍。',
+        delayedConsequence: {
+          monthsLater: 14,
+          effects: { stats: { impression: 8, ability: -5 }, hidden: { network: 10, burnout: 8 } },
+          description: '领导调走了，你发现自己和他的关系深深绑定——新领导更愿意选用自己带来的人。你在综合岗积累的那些关系，在换了人之后，有一半随着那个旧领导一起消失了。',
+        },
       },
       {
         id: 'b3_business',
@@ -189,6 +204,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
         },
         consequence: '你远离了权力中心，但业务能力突飞猛进。只是晋升路可能更长了。',
         isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 18,
+          effects: { stats: { ability: 8, achievement: 5 }, hidden: { orgScore: 8 } },
+          description: '上级单位来做项目评估，点名要求由"业务最熟悉的同志"做汇报。科室里所有人把目光投向了你。那一刻你突然明白，当年选了业务岗，这条路比综合岗慢，但走得更踏实。',
+        },
       },
       {
         id: 'b3_discipline',
@@ -229,6 +249,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
           hidden: { family: -10, discipline: -10 },
         },
         consequence: '你被调离了核心岗位。爱人埋怨你"太死板"，但你觉得心安理得。',
+        delayedConsequence: {
+          monthsLater: 15,
+          effects: { stats: { political: 8 }, hidden: { orgScore: 10 } },
+          description: '全单位做廉洁档案排查时，你的报告记录作为"主动申报、自觉接受回避"的典型案例，被组织部引用。爱人知道后，破天荒地没有抱怨，只说了一句："你这人啊。"',
+        },
       },
       {
         id: 'b4_hide',
@@ -322,6 +347,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
         consequence: '你选择了沉默。半夜醒来时会想起那份合同。但日子还要过，不是吗？',
         narrativeTags: ['ignored_corruption', 'chose_silence'],
         isEasiestChoice: true,
+        delayedConsequence: {
+          monthsLater: 16,
+          effects: { stats: { risk: 12 }, hidden: { discipline: 10, mentality: -10 } },
+          description: '领导被查了。纪委的谈话通知发到你这里："你当时作为直接经办人员，是否了解相关项目合同情况？"你坐在对面，那份你"没看见"的合同，此刻摊在桌上。你已经不能再说"没看见"了。',
+        },
       },
     ],
     triggerWeight: 5,
@@ -355,6 +385,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
         },
         consequence: '两年的基层生活彻底改变了你。你学会了和农民打交道，也看到了另一个中国。但家里为此付出了很多。',
         narrativeTags: ['accepted_hardship', 'grassroots_experience'],
+        delayedConsequence: {
+          monthsLater: 18,
+          effects: { stats: { ability: 5 }, hidden: { orgScore: 10, family: -5 } },
+          description: '挂职结束回到原单位，组织部找你谈话，说"有意向将你列入跨层级提拔考察名单"。与此同时，孩子悄悄问你："爸/妈，你下次还要去那么久吗？"两件事撞在一起，你不知道该先回答哪个问题。',
+        },
       },
       {
         id: 'b6_decline',
@@ -600,6 +635,11 @@ export const LIFE_CHOICE_EVENTS: GameEvent[] = [
         },
         consequence: '钱进帮你做了很多"工作"。你当选了，但代价是——你现在欠钱进一个人情。在体制内，这种人情最贵。',
         narrativeTags: ['dark_alliance', 'owed_qian_jin'],
+        delayedConsequence: {
+          monthsLater: 7,
+          effects: { stats: { risk: 8 }, hidden: { faction: 10, discipline: 5 } },
+          description: '钱进找你了。他需要你在一个项目评审里"帮个小忙"。他没有明说是什么，但话里话外的意思很清楚："上次竞聘，可是我帮你运作的。"那个位子的代价，原来还没付完。',
+        },
       },
       {
         id: 'b10_withdraw',

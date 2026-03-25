@@ -221,15 +221,42 @@ export function determineEnding(state: GameState): string {
   const stats = state.player.stats
   const hidden = state.player.hidden
 
+  // Easter egg endings — check first, highest priority
   if (state.easterEggs.consecutiveEasyChoices >= 24) return 'hidden_sage'
   if (stats.achievement < 30 && stats.popularity > 90) return 'peoples_servant'
 
+  // Hidden: perfect_life — all stats in balance, high rank, only checks visible stats >= 50
+  // Must be evaluated before other high-rank endings
+  if (
+    rank.level >= 5 &&
+    stats.health >= 70 &&
+    hidden.family >= 70 &&
+    stats.political >= 50 &&
+    stats.impression >= 50 &&
+    stats.popularity >= 50 &&
+    stats.teamwork >= 50 &&
+    stats.ability >= 50
+  ) return 'perfect_life'
+
+  // Top-tier career endings
   if (rank.level >= 7 && hidden.stains === 0) return 'sky_high'
+
+  // pyrrhic_victory — high rank but family has completely collapsed
+  // Must be checked before generic pillar/safe_landing to catch this specific tragedy
+  if (rank.level >= 5 && hidden.family < 20) return 'pyrrhic_victory'
+
   if (rank.level >= 5) return 'pillar'
+
   if (rank.level >= 3 && stats.health > 60 && hidden.family > 60) return 'safe_landing'
   if (rank.level <= 2 && stats.ability > 80) return 'unrecognized'
   if (stats.risk >= 90 || hidden.discipline > 80) return 'fallen'
   if (stats.health < 10) return 'burnout'
+
+  // road_not_taken — 25+ years and still rank 1-2 (≈280 months), just before default
+  if (state.player.totalMonths >= 280 && rank.level <= 2) return 'road_not_taken'
+
+  // sidelined — low impression, low risk, not fired; fading into irrelevance
+  if (stats.impression < 30 && stats.risk < 40) return 'sidelined'
 
   return 'safe_landing'
 }

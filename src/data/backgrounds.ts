@@ -164,6 +164,21 @@ export function generateBackground(origin: CharacterOrigin): GeneratedBackground
       education = Math.random() < 0.1 ? 'master' : (Math.random() < 0.3 ? 'college' : 'bachelor')
       scoreBase = 0 // 转业无笔试
       break
+    case 'transfer': // 借调干部：背景多样，中等院校为主
+      uniPool = UNIVERSITIES.filter(u => u.tier !== 'top' || Math.random() < 0.15)
+      education = Math.random() < 0.25 ? 'master' : 'bachelor'
+      scoreBase = randInt(130, 158)
+      break
+    case 'grassroots': // 基层出身：一般院校，部分大专
+      uniPool = UNIVERSITIES.filter(u => u.tier === 'normal' || u.tier === 'average')
+      education = Math.random() < 0.3 ? 'college' : 'bachelor'
+      scoreBase = randInt(115, 145)
+      break
+    default: // 默认：通用处理
+      uniPool = UNIVERSITIES
+      education = 'bachelor'
+      scoreBase = randInt(120, 150)
+      break
   }
 
   const university = pickRandom(uniPool)

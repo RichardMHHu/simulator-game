@@ -63,6 +63,30 @@ export const ORIGIN_MODIFIERS: Record<CharacterOrigin, OriginModifiers> = {
     actionEffectivenessMap: { networking: 1.5 },
     leaderTypeAffinity: { relationship: 10, pragmatic: -3 },
   },
+  // transfer: 借调干部 — 协调两边关系，人脉广
+  transfer: {
+    promotionScoreBonus: 2,
+    promotionSpeedModifier: 1.0,
+    decayOverrides: {},
+    reviewDimensionBonus: { '能': 5 },
+    npcRelationModifier: 3,
+    leaderChangeImpressionRetention: 0.7,
+    eventCategoryWeightMod: { daily: 1.2 },
+    actionEffectivenessMap: { networking: 1.3 },
+    leaderTypeAffinity: { pragmatic: 3, relationship: 5 },
+  },
+  // grassroots: 基层出身 — 群众工作强，晋升慢
+  grassroots: {
+    promotionScoreBonus: -2,
+    promotionSpeedModifier: 0.85,
+    decayOverrides: {},
+    reviewDimensionBonus: { '勤': 8, '廉': 5 },
+    npcRelationModifier: 5,
+    leaderChangeImpressionRetention: 0.5,
+    eventCategoryWeightMod: {},
+    actionEffectivenessMap: { community_work: 1.5 },
+    leaderTypeAffinity: { pragmatic: 5, relationship: -2 },
+  },
 }
 
 // === Specialty 修正值 ===
@@ -121,6 +145,26 @@ export const SPECIALTY_MODIFIERS: Record<Specialty, SpecialtyModifiers> = {
     decayReduction: { impression: 2 },
     npcInteractionBonus: -2,
     promotionScoreBonus: 3,
+  },
+  // coordination: 统筹协调 — 团队合作强，协调有效
+  coordination: {
+    actionEffectivenessMap: { report_to_leader: 1.2 },
+    rollBonusForStat: { teamwork: 5 },
+    reviewDimensionBonus: { '勤': 5, '能': 3 },
+    monthlyPassiveBonus: { teamwork: 1 },
+    decayReduction: { teamwork: 2 },
+    npcInteractionBonus: 3,
+    promotionScoreBonus: 2,
+  },
+  // research: 调研分析 — 业务能力强，政治觉悟加成
+  research: {
+    actionEffectivenessMap: { overtime_writing: 1.2 },
+    rollBonusForStat: { ability: 8 },
+    reviewDimensionBonus: { '能': 8, '勤': 3 },
+    monthlyPassiveBonus: { ability: 1 },
+    decayReduction: {},
+    npcInteractionBonus: -1,
+    promotionScoreBonus: 2,
   },
 }
 

@@ -36,8 +36,8 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
           teamwork: '同事觉得你准备不充分连累了大家',
         },
       },
-      successText: '领导对你的工作汇报很满意，频频点头表示肯定。',
-      failureText: '汇报时被领导追问了几个细节，回答得不太好，场面有些尴尬。',
+      successText: '领导放下茶杯，靠在椅背上说："你这段时间干得不错，我看在眼里。"你知道，这句话有分量。',
+      failureText: '你汇报到一半，领导抬起眼皮问："这个数据是怎么来的？"你一时语塞，手里的材料纸沙沙作响。',
     },
   },
   {
@@ -70,8 +70,8 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
           teamwork: '同事看你总独来独往有些疏远',
         },
       },
-      successText: '材料写得很充实，得到了科室的认可，效率不错。',
-      failureText: '熬了半夜但写出来的东西质量一般，身体也有些吃不消。',
+      successText: '凌晨十二点，你把最后一段话敲完，通读一遍，满意地发送出去。第二天科长说："这篇材料写得有水平。"',
+      failureText: '熬到凌晨两点，眼睛发酸，脑子越来越不转。交上去的稿子领导只说了一个字："改。"',
     },
   },
   {
@@ -84,14 +84,28 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     maxPerMonth: 2,
     primaryStat: 'ability',
     unlockCondition: { minStat: { ability: 72 } },
-    fixedEffects: {
-      stats: { ability: 4, political: 3, popularity: -2 },
-      hidden: { burnout: 2, mentality: 2 },
-      statExplanations: {
-        ability: '系统学习提升了业务水平',
-        political: '政策文件学习加深了政治理解',
-        popularity: '同事觉得你有点脱离群众',
+    roll: {
+      successRate: 0.7,
+      relevantStat: 'ability',
+      successEffects: {
+        stats: { ability: 4, political: 3, popularity: -2 },
+        hidden: { burnout: 2, mentality: 2 },
+        statExplanations: {
+          ability: '系统学习提升了业务水平',
+          political: '政策文件学习加深了政治理解',
+          popularity: '同事觉得你有点脱离群众',
+        },
       },
+      failureEffects: {
+        stats: { ability: 1, popularity: -1 },
+        hidden: { burnout: 3, mentality: -2 },
+        statExplanations: {
+          ability: '翻了几页书，没什么收获',
+          popularity: '同事看你天天啃文件，觉得你在刷存在感',
+        },
+      },
+      successText: '花了一整晚研究新出的政策文件，做了详细笔记。第二天在会上被领导点名表扬："小X对政策理解得比较透。"',
+      failureText: '翻了几页书就犯困了，刷了两个小时手机。关灯时想：明天再学吧。',
     },
   },
 
@@ -179,13 +193,27 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     maxPerMonth: 3,
     primaryStat: 'health',
     unlockCondition: { minHidden: { burnout: 30 } },
-    fixedEffects: {
-      stats: { health: 5, impression: -2 },
-      hidden: { burnout: -6, mentality: 3 },
-      statExplanations: {
-        health: '坚持锻炼，体质有所改善',
-        impression: '同事看你提前离开办公室，有些议论',
+    roll: {
+      successRate: 0.8,
+      relevantStat: 'health',
+      successEffects: {
+        stats: { health: 5, impression: -2 },
+        hidden: { burnout: -6, mentality: 3 },
+        statExplanations: {
+          health: '坚持锻炼，体质有所改善',
+          impression: '同事看你提前离开办公室，有些议论',
+        },
       },
+      failureEffects: {
+        stats: { health: 1, impression: -3 },
+        hidden: { burnout: -2, mentality: -3 },
+        statExplanations: {
+          health: '出门就接到电话，锻炼没成',
+          impression: '临时离开让领导觉得你不投入',
+        },
+      },
+      successText: '晨跑三公里，出了一身汗。在小区门口碰到同事，他说："你精神不错嘛。"生活除了工作，确实还有别的。',
+      failureText: '换好运动服正准备出门，手机震了——领导发了条"在吗"。你默默把跑鞋脱了。',
     },
   },
   {
@@ -198,13 +226,28 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     maxPerMonth: 2,
     primaryStat: 'health',
     unlockCondition: { maxHidden: { family: 60 } },
-    fixedEffects: {
-      stats: { health: 2, achievement: -2 },
-      hidden: { family: 8, mentality: 5, burnout: -4 },
-      statExplanations: {
-        health: '家庭温暖让身心放松',
-        achievement: '少了加班时间，工作产出略有影响',
+    roll: {
+      successRate: 0.75,
+      relevantStat: 'health',
+      successEffects: {
+        stats: { health: 2, achievement: -2 },
+        hidden: { family: 8, mentality: 5, burnout: -4 },
+        statExplanations: {
+          health: '家庭温暖让身心放松',
+          achievement: '少了加班时间，工作产出略有影响',
+        },
       },
+      failureEffects: {
+        stats: { health: -1, achievement: -2, impression: -3 },
+        hidden: { family: 3, burnout: 2, mentality: -3 },
+        statExplanations: {
+          health: '刚坐下就被电话叫回单位，比不回家还累',
+          impression: '领导发现你提前走了',
+          achievement: '走了也没陪好，做什么都不对',
+        },
+      },
+      successText: '周末带家人去了公园，孩子骑在你肩膀上笑得很开心。回家路上，爱人说："你要是每周都这样就好了。"',
+      failureText: '本来说好陪家人吃饭，结果刚坐下就接到电话要回单位。孩子拉着你的手说："爸爸/妈妈又要走了。"',
     },
   },
   {
@@ -407,12 +450,28 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
     staminaCost: 2,
     maxPerMonth: 3,
     primaryStat: 'ability',
-    fixedEffects: {
-      stats: { achievement: 2 },
-      hidden: { burnout: 5 },
-      statExplanations: {
-        achievement: '项目推进带来了工作成果',
+    roll: {
+      successRate: 0.65,
+      relevantStat: 'ability',
+      successEffects: {
+        stats: { achievement: 4, ability: 2, teamwork: -1 },
+        hidden: { burnout: 8 },
+        statExplanations: {
+          achievement: '关键节点按时完成，项目推进顺利',
+          ability: '解决了几个技术难题，积累了经验',
+          teamwork: '连续加班让你和同事互动少了',
+        },
       },
+      failureEffects: {
+        stats: { achievement: 1, teamwork: -3 },
+        hidden: { burnout: 10, mentality: -5 },
+        statExplanations: {
+          achievement: '折腾了半天，推进效果有限',
+          teamwork: '各部门相互推诿，协调工作让人心烦',
+        },
+      },
+      successText: '连续几天加班推进项目，终于完成了一个关键节点。看着任务清单上又划掉一项，虽然累但有成就感。',
+      failureText: '协调了一下午，三个部门互相推诿，一点进展都没有。你开始理解为什么有些项目会"烂尾"。',
     },
   },
 ]

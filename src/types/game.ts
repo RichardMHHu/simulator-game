@@ -58,7 +58,7 @@ export type ReputationTag =
   | '滑头' | '墙头草' | '刺头' | '关系户' | '混日子' | '大嘴巴' | '不靠谱'
 
 /** 角色出身 */
-export type CharacterOrigin = 'exam' | 'selection' | 'military' | 'connection'
+export type CharacterOrigin = 'exam' | 'selection' | 'military' | 'connection' | 'transfer' | 'grassroots'
 
 export const ORIGIN_CONFIG: Record<CharacterOrigin, {
   label: string
@@ -90,20 +90,34 @@ export const ORIGIN_CONFIG: Record<CharacterOrigin, {
     stats: { health: 80, political: 45, impression: 65, popularity: 35, teamwork: 40, ability: 50, achievement: 0, risk: 15 },
     hidden: { network: 50, family: 75, mentality: 55 },
   },
+  transfer: {
+    label: '借调干部',
+    description: '从外单位借调过来，两边都认识人',
+    stats: { health: 80, political: 50, impression: 50, popularity: 50, teamwork: 55, ability: 55, achievement: 0, risk: 8 },
+    hidden: { network: 40, family: 60, mentality: 55 },
+  },
+  grassroots: {
+    label: '基层出身',
+    description: '从村镇基层一步步干上来，扎根群众',
+    stats: { health: 85, political: 55, impression: 40, popularity: 65, teamwork: 60, ability: 55, achievement: 0, risk: 5 },
+    hidden: { network: 25, family: 70, mentality: 60 },
+  },
 }
 
 /** 性别 */
 export type Gender = 'male' | 'female'
 
 /** 特长 */
-export type Specialty = 'writing' | 'execution' | 'social' | 'technical' | 'flattery'
+export type Specialty = 'writing' | 'execution' | 'social' | 'technical' | 'flattery' | 'coordination' | 'research'
 
 export const SPECIALTY_CONFIG: Record<Specialty, { label: string; bonus: Partial<PlayerStats> }> = {
   writing:   { label: '写材料', bonus: { ability: 5, political: 3 } },
   execution: { label: '办事', bonus: { ability: 5, achievement: 3 } },
   social:    { label: '社交', bonus: { popularity: 5, impression: 3 } },
   technical: { label: '技术', bonus: { ability: 8 } },
-  flattery:  { label: '拍马屁', bonus: { impression: 8, popularity: -3 } },
+  flattery:      { label: '拍马屁', bonus: { impression: 8, popularity: -3 } },
+  coordination:  { label: '统筹协调', bonus: { teamwork: 5, impression: 3 } },
+  research:      { label: '调研分析', bonus: { ability: 5, political: 3 } },
 }
 
 /** 职级定义 */
@@ -182,6 +196,11 @@ export type EndingType =
   | 'peoples_servant'   // 人民公仆
   | 'reformer'          // 体制改革者
   | 'dream'             // 南柯一梦
+  // 新增结局
+  | 'sidelined'         // 调离边缘 (被边缘化的灰色人生)
+  | 'pyrrhic_victory'   // 功成身退 (仕途顺利但家庭崩溃)
+  | 'perfect_life'      // 人生赢家 (三赢隐藏完美结局)
+  | 'road_not_taken'    // 另一种可能 (25年科员反思结局)
 
 // ==========================================
 // v2.0: New types
