@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { MiniGameResult } from '../../types/events'
+import type { ToastPerson } from '../../data/miniGameTypes'
 
-export interface ToastPerson {
-  name: string
-  rank: number    // Higher = more senior
-  title: string
-}
+export type { ToastPerson }
 
 const props = defineProps<{
   people: ToastPerson[]

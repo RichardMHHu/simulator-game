@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { MiniGameResult } from '../../types/events'
+import type { ProofreadError } from '../../data/miniGameTypes'
 
-export interface ProofreadError {
-  sentence: string           // Full sentence with error
-  errorWord: string          // The wrong word/phrase
-  correctWord: string        // What it should be
-  explanation: string
-}
+export type { ProofreadError }
 
 const props = defineProps<{
   errors: ProofreadError[]

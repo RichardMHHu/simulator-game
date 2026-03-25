@@ -3,6 +3,7 @@
 // ==========================================
 
 import type { GameEvent } from '../../types/events'
+import { MEETING_BINGO_PHRASES } from '../miniGameData'
 
 export const DAILY_EVENTS: GameEvent[] = [
   // A1: 加班写材料
@@ -1162,13 +1163,9 @@ export const DAILY_EVENTS: GameEvent[] = [
     triggerWeight: 3,
     minigame: {
       type: 'meeting_bingo',
+      // Use the full expanded phrase bank — MeetingBingo component picks 9 at random
       data: {
-        phrases: [
-          '高质量发展', '统筹推进', '从严从实', '守牢底线',
-          '党建引领', '以人民为中心', '问题导向', '系统思维',
-          '担当作为', '深化改革', '攻坚克难', '久久为功',
-          '提质增效', '协调联动', '落实落细', '精准施策',
-        ],
+        phrases: MEETING_BINGO_PHRASES,
       },
     },
   },

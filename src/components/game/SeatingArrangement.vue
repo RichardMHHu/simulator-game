@@ -1,19 +1,11 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { MiniGameResult } from '../../types/events'
+import type { SeatPerson, SeatingScenarioData } from '../../data/miniGameTypes'
 
-export interface SeatPerson {
-  name: string
-  rank: number
-  title: string
-}
-
-export interface SeatingData {
-  scenario: string
-  people: SeatPerson[]
-  seatCount: number      // Number of seats (usually = people.length)
-  hostSeatIndex: number  // Which seat is the host's (pre-filled)
-}
+// Keep SeatingData as alias for backward compat
+export type SeatingData = SeatingScenarioData
+export type { SeatPerson }
 
 const props = defineProps<{
   data: SeatingData

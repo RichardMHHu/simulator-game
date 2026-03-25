@@ -1,19 +1,9 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import type { MiniGameResult } from '../../types/events'
+import type { DocWritingData } from '../../data/miniGameTypes'
 
-export interface DocWritingBlank {
-  context: string        // Text before the blank
-  options: string[]      // 4 choices
-  correctIndex: number   // Which is correct (0-based)
-  explanation: string    // Why this is correct
-}
-
-export interface DocWritingData {
-  title: string          // Document title
-  scenario: string       // What you're writing
-  blanks: DocWritingBlank[]
-}
+export type { DocWritingData }
 
 const props = defineProps<{
   data: DocWritingData
