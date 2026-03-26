@@ -59,6 +59,8 @@ export function getAvailableActions(
  * Initial actions are always unlocked. Others need to be in unlockedActionIds.
  */
 function isActionUnlocked(action: VoluntaryAction, state: GameState): boolean {
+  // NG+ exclusive actions require 2nd playthrough or later
+  if (action.requiresNewGamePlus && state.playthrough < 2) return false
   if (INITIAL_ACTION_IDS.includes(action.id)) return true
   if (!action.unlockCondition) return true
   return state.unlockedActionIds?.includes(action.id) ?? false

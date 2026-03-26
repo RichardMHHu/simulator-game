@@ -171,12 +171,14 @@ async function handleSubmit() {
                 v-for="[key, config] in difficulties"
                 :key="key"
                 class="difficulty-option"
-                :class="[`difficulty-${key}`, { selected: difficulty === key }]"
+                :class="[`difficulty-${key}`, { selected: difficulty === key, locked: key === 'hard' && !store.newGamePlusUnlocks.hardModeAvailable }]"
+                @click="key === 'hard' && !store.newGamePlusUnlocks.hardModeAvailable ? null : undefined"
               >
-                <input type="radio" v-model="difficulty" :value="key" class="sr-only" />
+                <input type="radio" v-model="difficulty" :value="key" class="sr-only"
+                  :disabled="key === 'hard' && !store.newGamePlusUnlocks.hardModeAvailable" />
                 <span class="difficulty-flavor">{{ config.flavor }}</span>
                 <span class="difficulty-name">{{ config.label }}</span>
-                <span class="difficulty-desc">{{ config.description }}</span>
+                <span class="difficulty-desc">{{ key === 'hard' && !store.newGamePlusUnlocks.hardModeAvailable ? '通关一次后解锁' : config.description }}</span>
               </label>
             </div>
           </div>
@@ -455,6 +457,11 @@ async function handleSubmit() {
 .difficulty-hard.selected {
   border-color: #B8340A;
   background: rgba(184, 52, 10, 0.06);
+}
+.difficulty-option.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
 }
 .difficulty-flavor {
   display: block;

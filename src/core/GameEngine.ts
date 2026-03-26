@@ -73,8 +73,8 @@ export function applyMonthlyDecay(state: GameState): StatChange[] {
     // Apply difficulty decay multiplier to all negative changes
     if (change.delta < 0) {
       change.delta = Math.round(change.delta * difficultyMod.decayRate)
-      // Ensure at least -1 for non-zero decays (avoid zeroing out small decays)
-      if (change.delta === 0 && difficultyMod.decayRate > 0) change.delta = 0
+      // Ensure at least -1 for non-zero decays (avoid zeroing out small decays on easy mode)
+      if (change.delta === 0 && difficultyMod.decayRate > 0) change.delta = -1
     }
   }
 

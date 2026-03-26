@@ -17,6 +17,7 @@ export interface VoluntaryAction {
   description: string       // 30字描述
   staminaCost: number       // 消耗行动点（通常1）
   unlockCondition?: Condition
+  requiresNewGamePlus?: boolean // Only available from 2nd playthrough onwards
   cooldownMonths?: number   // 使用后冷却月数
   maxPerMonth?: number      // 每月最多用几次（默认1）
   // 效果 — 二选一: 固定效果 or 随机判定

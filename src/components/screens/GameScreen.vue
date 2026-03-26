@@ -390,19 +390,50 @@ function dismissUnlockNotifications() {
         <div class="panel-section inner-world">
           <div class="panel-subtitle panel-subtitle--toggle" @click="showInnerWorld = !showInnerWorld">
             内心世界 <span class="toggle-arrow">{{ showInnerWorld ? '▼' : '▶' }}</span>
+            <span v-if="store.newGamePlusUnlocks.hiddenStatsVisible" class="ng-plus-badge">数值可见</span>
           </div>
           <div v-if="showInnerWorld" class="inner-hints">
-            <div class="inner-hint" v-if="store.state.player.hidden.burnout > 50">你感到身心俱疲。</div>
-            <div class="inner-hint" v-else-if="store.state.player.hidden.burnout > 25">工作压力有些大。</div>
-            <div class="inner-hint" v-else>精力充沛，状态不错。</div>
-            <div class="inner-hint" v-if="store.state.player.hidden.family < 30">家庭关系亮起了红灯。</div>
-            <div class="inner-hint" v-else-if="store.state.player.hidden.family < 50">家人偶有怨言。</div>
-            <div class="inner-hint" v-else>家庭和睦。</div>
-            <div class="inner-hint" v-if="store.state.player.hidden.mentality > 70">斗志昂扬，想要更上一层楼。</div>
-            <div class="inner-hint" v-else-if="store.state.player.hidden.mentality < 30">有些迷茫，不知道继续拼是否值得。</div>
-            <div class="inner-hint" v-if="store.state.player.hidden.network > 50">人脉广泛，消息灵通。</div>
-            <div class="inner-hint" v-else-if="store.state.player.hidden.network < 20">朋友不多，消息闭塞。</div>
-            <div class="inner-hint" v-if="Math.abs(store.state.player.hidden.faction) > 40">你已经深度卷入了派系之争。</div>
+            <!-- NG+ 3rd playthrough: show actual numbers -->
+            <template v-if="store.newGamePlusUnlocks.hiddenStatsVisible">
+              <div class="inner-hint inner-hint--numeric">
+                <span>疲劳</span><span class="hint-val" :class="{ 'hint-danger': store.state.player.hidden.burnout > 50 }">{{ store.state.player.hidden.burnout }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>家庭</span><span class="hint-val" :class="{ 'hint-danger': store.state.player.hidden.family < 30 }">{{ store.state.player.hidden.family }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>心态</span><span class="hint-val">{{ store.state.player.hidden.mentality }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>人脉</span><span class="hint-val">{{ store.state.player.hidden.network }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>组织评分</span><span class="hint-val">{{ store.state.player.hidden.orgScore }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>纪律关注</span><span class="hint-val" :class="{ 'hint-danger': store.state.player.hidden.discipline > 50 }">{{ store.state.player.hidden.discipline }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>派系倾向</span><span class="hint-val">{{ store.state.player.hidden.faction > 0 ? '赵系 +' : store.state.player.hidden.faction < 0 ? '李系 ' : '中立 ' }}{{ store.state.player.hidden.faction }}</span>
+              </div>
+              <div class="inner-hint inner-hint--numeric">
+                <span>运气</span><span class="hint-val">{{ store.state.player.hidden.luck }}</span>
+              </div>
+            </template>
+            <!-- Default: vague text hints -->
+            <template v-else>
+              <div class="inner-hint" v-if="store.state.player.hidden.burnout > 50">你感到身心俱疲。</div>
+              <div class="inner-hint" v-else-if="store.state.player.hidden.burnout > 25">工作压力有些大。</div>
+              <div class="inner-hint" v-else>精力充沛，状态不错。</div>
+              <div class="inner-hint" v-if="store.state.player.hidden.family < 30">家庭关系亮起了红灯。</div>
+              <div class="inner-hint" v-else-if="store.state.player.hidden.family < 50">家人偶有怨言。</div>
+              <div class="inner-hint" v-else>家庭和睦。</div>
+              <div class="inner-hint" v-if="store.state.player.hidden.mentality > 70">斗志昂扬，想要更上一层楼。</div>
+              <div class="inner-hint" v-else-if="store.state.player.hidden.mentality < 30">有些迷茫，不知道继续拼是否值得。</div>
+              <div class="inner-hint" v-if="store.state.player.hidden.network > 50">人脉广泛，消息灵通。</div>
+              <div class="inner-hint" v-else-if="store.state.player.hidden.network < 20">朋友不多，消息闭塞。</div>
+              <div class="inner-hint" v-if="Math.abs(store.state.player.hidden.faction) > 40">你已经深度卷入了派系之争。</div>
+            </template>
           </div>
         </div>
 
@@ -947,6 +978,25 @@ function dismissUnlockNotifications() {
   padding: 2px 0 2px var(--space-2);
   border-left: 2px solid var(--color-border-mid);
   font-style: italic;
+}
+.inner-hint--numeric {
+  display: flex;
+  justify-content: space-between;
+  font-style: normal;
+  font-size: 12px;
+  padding: 3px var(--space-2);
+  border-left-color: var(--color-accent);
+}
+.hint-val { font-weight: 600; font-family: var(--font-mono, monospace); }
+.hint-danger { color: var(--color-red); }
+.ng-plus-badge {
+  font-size: 10px;
+  background: var(--color-gold, #c59a3e);
+  color: white;
+  padding: 1px 6px;
+  border-radius: 3px;
+  margin-left: 6px;
+  font-weight: 500;
 }
 
 /* === 新手引导 — 红头公文风格提示条 === */

@@ -474,4 +474,59 @@ export const ALL_ACTIONS: VoluntaryAction[] = [
       failureText: '协调了一下午，三个部门互相推诿，一点进展都没有。你开始理解为什么有些项目会"烂尾"。',
     },
   },
+
+  // ===== New Game Plus exclusive actions =====
+  {
+    id: 'retrospective_insight',
+    name: '复盘反思',
+    icon: '🔮',
+    category: 'personal',
+    description: '凭借前世的经验，对当前局势进行深度复盘',
+    staminaCost: 1,
+    maxPerMonth: 1,
+    primaryStat: 'political',
+    requiresNewGamePlus: true,
+    fixedEffects: {
+      stats: { political: 5, ability: 3, impression: 2 },
+      hidden: { mentality: 8, luck: 2 },
+      statExplanations: {
+        political: '你仿佛预见了未来的走向',
+        ability: '复盘让你的业务判断更加准确',
+      },
+    },
+  },
+  {
+    id: 'behind_the_scenes',
+    name: '幕后运作',
+    icon: '🎭',
+    category: 'social',
+    description: '利用前世积累的人脉记忆，精准地推动局势发展',
+    staminaCost: 2,
+    maxPerMonth: 1,
+    cooldownMonths: 3,
+    primaryStat: 'popularity',
+    requiresNewGamePlus: true,
+    roll: {
+      successRate: 0.7,
+      relevantStat: 'political',
+      successEffects: {
+        stats: { popularity: 6, teamwork: 4, political: 3 },
+        hidden: { network: 8, faction: 5 },
+        statExplanations: {
+          popularity: '你巧妙地促成了几次关键会面',
+          teamwork: '同事们觉得你总能在关键时刻帮上忙',
+        },
+      },
+      failureEffects: {
+        stats: { risk: 5, impression: -3 },
+        hidden: { discipline: 5 },
+        statExplanations: {
+          risk: '你的幕后活动被人察觉了',
+          impression: '领导觉得你城府太深',
+        },
+      },
+      successText: '你不动声色地安排了几次「偶然」的碰面，几个关键人物的关系悄然改变。没人知道这背后是你的手笔。',
+      failureText: '你的安排被一个细心的同事看穿了。虽然他没有声张，但你从他的眼神中读出了警惕。',
+    },
+  },
 ]
