@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useGameStore } from '../../stores/gameStore'
 import { useSettingsStore } from '../../stores/settingsStore'
 import { createAIProvider } from '../../services/ai/aiFactory'
@@ -13,6 +13,9 @@ const apiKey = ref('')
 const baseUrl = ref('')
 const showKey = ref(false)
 const testStatus = ref<'idle' | 'testing' | 'success' | 'failed'>('idle')
+const timers: ReturnType<typeof setTimeout>[] = []
+
+onUnmounted(() => { timers.forEach(clearTimeout) })
 const saveMessage = ref('')
 
 // Display settings
@@ -63,7 +66,7 @@ function saveConfig() {
     baseUrl: baseUrl.value.trim(),
   })
   saveMessage.value = '配置已保存'
-  setTimeout(() => { saveMessage.value = '' }, 2000)
+  timers.push(setTimeout(() => { saveMessage.value = '' }, 2000))
 }
 
 async function testConnection() {
@@ -85,7 +88,7 @@ async function testConnection() {
   } catch {
     testStatus.value = 'failed'
   }
-  setTimeout(() => { testStatus.value = 'idle' }, 3000)
+  timers.push(setTimeout(() => { testStatus.value = 'idle' }, 3000))
 }
 </script>
 
@@ -158,18 +161,20 @@ async function testConnection() {
       </div>
 
       <div class="settings-footer">
-        <button class="btn btn-secondary" @click="goBack">返回</button>
-        <div class="footer-actions">
-          <button
-            class="btn btn-secondary"
-            :disabled="!apiKey.trim() || testStatus === 'testing'"
-            @click="testConnection"
-          >
-            {{ testStatus === 'testing' ? '测试中…' : '测试连接' }}
-          </button>
-          <span v-if="testStatus === 'success'" class="test-result test-ok">连接成功</span>
-          <span v-if="testStatus === 'failed'" class="test-result test-fail">连接失败</span>
-          <button class="btn btn-primary" @click="saveConfig">保存配置</button>
+        <div class="footer-primary">
+          <button class="btn btn-secondary" @click="goBack">返回</button>
+          <div class="footer-actions">
+            <button
+              class="btn btn-secondary"
+              :disabled="!apiKey.trim() || testStatus === 'testing'"
+              @click="testConnection"
+            >
+              {{ testStatus === 'testing' ? '测试中…' : '测试连接' }}
+            </button>
+            <span v-if="testStatus === 'success'" class="test-result test-ok">连接成功</span>
+            <span v-if="testStatus === 'failed'" class="test-result test-fail">连接失败</span>
+            <button class="btn btn-primary" @click="saveConfig">保存配置</button>
+          </div>
         </div>
 
         <hr class="settings-divider" />
@@ -272,7 +277,7 @@ async function testConnection() {
 }
 .settings-divider {
   border: none;
-  border-top: 1px dashed var(--color-border);
+  border-top: 1px dashed var(--color-border-mid);
   margin: var(--space-4) 0;
 }
 .setting-row {
@@ -284,7 +289,7 @@ async function testConnection() {
 }
 .form-select {
   padding: 4px 8px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-mid);
   background: var(--color-paper);
   font-family: var(--font-body);
   font-size: 14px;
@@ -322,13 +327,21 @@ async function testConnection() {
   padding: var(--space-4) var(--space-6);
   border-top: 1px solid var(--color-border-light);
   display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.footer-primary {
+  display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 .footer-actions {
   display: flex;
   align-items: center;
   gap: var(--space-3);
+  flex-wrap: wrap;
 }
 .test-result {
   font-family: var(--font-body);

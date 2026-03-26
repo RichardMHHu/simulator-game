@@ -41,10 +41,19 @@ const phase = computed(() => store.state.phase)
   min-height: 100dvh;
 }
 
+/* Screen transition: subtle fade + slight upward slide for official document feel */
 .page-flip-enter-active {
-  animation: page-flip-in 0.4s ease-out;
+  transition: opacity 0.25s ease-out, transform 0.25s ease-out;
 }
 .page-flip-leave-active {
-  animation: page-flip-out 0.3s ease-in;
+  transition: opacity 0.18s ease-in, transform 0.18s ease-in;
+}
+.page-flip-enter-from {
+  opacity: 0;
+  transform: translateY(10px);
+}
+.page-flip-leave-to {
+  opacity: 0;
+  transform: translateY(-6px);
 }
 </style>

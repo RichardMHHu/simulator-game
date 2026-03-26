@@ -169,6 +169,38 @@
   transition: color 0.3s;
 }
 
+/* === 大幅度属性变化冲击动画 === */
+@keyframes stat-shock-positive {
+  0%   { transform: scale(1); }
+  20%  { transform: scale(1.15); color: #1A6B3C; }
+  40%  { transform: scale(0.95); }
+  60%  { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+@keyframes stat-shock-negative {
+  0%   { transform: scale(1); }
+  10%  { transform: scale(1.1) rotate(-2deg); color: #CC0000; }
+  20%  { transform: scale(1.1) rotate(2deg); }
+  30%  { transform: scale(0.95) rotate(0deg); }
+  100% { transform: scale(1); }
+}
+.animate-stat-shock-positive {
+  animation: stat-shock-positive 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+.animate-stat-shock-negative {
+  animation: stat-shock-negative 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* === 提示/通知进入 === */
+@keyframes notification-drop {
+  0%   { transform: translateY(-100%); opacity: 0; }
+  60%  { transform: translateY(4px); }
+  100% { transform: translateY(0); opacity: 1; }
+}
+.animate-notification-drop {
+  animation: notification-drop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
 /* === 五角星落入 (晋升) === */
 @keyframes star-fall {
   0%   { opacity: 0; transform: translateY(-60px) rotate(-30deg); }

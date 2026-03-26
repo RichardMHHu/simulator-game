@@ -170,7 +170,10 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
         <div v-for="npcInfo in npcInteractions" :key="npcInfo.npcId" class="npc-row">
           <div class="npc-row-header">
             <span class="npc-row-name">{{ npcInfo.npcName }}</span>
-            <span class="npc-row-relation" :style="{ color: npcInfo.relationship >= 0 ? '#2E7D32' : '#C62828' }">
+            <span
+              class="npc-row-relation"
+              :class="npcInfo.relationship >= 0 ? 'relation-positive' : 'relation-negative'"
+            >
               {{ npcInfo.relationLabel }} ({{ npcInfo.relationship > 0 ? '+' : '' }}{{ npcInfo.relationship }})
             </span>
           </div>
@@ -417,7 +420,10 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
 .npc-row-relation {
   font-family: var(--font-body);
   font-size: 13px;
+  font-weight: 600;
 }
+.relation-positive { color: var(--color-stat-health); }
+.relation-negative { color: var(--color-stat-political); }
 .npc-row-actions {
   display: flex;
   flex-wrap: wrap;

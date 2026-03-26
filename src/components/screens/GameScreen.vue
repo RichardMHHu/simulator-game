@@ -324,7 +324,16 @@ function dismissUnlockNotifications() {
         </div>
 
         <div class="panel-section">
-          <div v-for="key in statKeys" :key="key" class="stat-row">
+          <div
+            v-for="key in statKeys"
+            :key="key"
+            class="stat-row"
+            :class="{
+              'stat-row--danger': key === 'risk' && stats[key] >= 70,
+              'stat-row--warning': key === 'risk' && stats[key] >= 50 && stats[key] < 70,
+              'stat-row--low': key !== 'risk' && stats[key] < 20,
+            }"
+          >
             <span class="stat-name">{{ STAT_CONFIG[key].label }}</span>
             <div class="stat-bar-track">
               <div
@@ -374,8 +383,8 @@ function dismissUnlockNotifications() {
 
         <!-- 内心世界 (hidden attributes visualization) -->
         <div class="panel-section inner-world">
-          <div class="panel-subtitle" @click="showInnerWorld = !showInnerWorld" style="cursor:pointer">
-            内心世界 {{ showInnerWorld ? '▼' : '▶' }}
+          <div class="panel-subtitle panel-subtitle--toggle" @click="showInnerWorld = !showInnerWorld">
+            内心世界 <span class="toggle-arrow">{{ showInnerWorld ? '▼' : '▶' }}</span>
           </div>
           <div v-if="showInnerWorld" class="inner-hints">
             <div class="inner-hint" v-if="store.state.player.hidden.burnout > 50">你感到身心俱疲。</div>
@@ -530,8 +539,35 @@ function dismissUnlockNotifications() {
 
 .narrative-area { flex: 1; padding: var(--space-6); overflow-y: auto; font-family: var(--font-body); font-size: 20px; color: var(--color-ink); line-height: 1.85; }
 
-.result-box { animation: fadeIn 0.3s ease-out; }
-.result-text { font-size: 20px; line-height: 1.85; margin-bottom: var(--space-4); padding: var(--space-4); background: var(--color-paper-warm); border-left: 3px solid var(--color-gold); }
+.result-box {
+  animation: fadeIn 0.35s ease-out;
+}
+.result-text {
+  font-size: 20px;
+  line-height: 1.85;
+  margin-bottom: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-paper-warm);
+  border-left: 4px solid var(--color-gold);
+  border-right: 1px solid var(--color-border-light);
+  border-top: 1px solid var(--color-border-light);
+  border-bottom: 1px solid var(--color-border-light);
+  position: relative;
+}
+.result-text::before {
+  content: '处理结果';
+  position: absolute;
+  top: -1px;
+  right: var(--space-3);
+  font-family: var(--font-headline);
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--color-gold);
+  background: var(--color-paper-warm);
+  padding: 0 var(--space-2);
+  transform: translateY(-50%);
+  border: 1px solid var(--color-gold);
+}
 .btn-continue { margin-top: var(--space-4); }
 .tag-notice { font-size: 18px; padding: var(--space-1) var(--space-2); margin-top: var(--space-2); }
 .tag-added { color: #2E7D32; }
@@ -591,21 +627,102 @@ function dismissUnlockNotifications() {
 .stamina-bar { padding: var(--space-3) var(--space-6); border-top: 1px solid var(--color-border-light); display: flex; align-items: center; gap: var(--space-1); background: var(--color-paper-warm); flex-wrap: wrap; }
 .stamina-label { font-family: var(--font-body); font-size: 18px; color: var(--color-ink-secondary); margin-right: var(--space-1); }
 
-.stats-panel { background: var(--color-paper); border: 1px solid var(--color-border-strong); border-top: 6px solid var(--color-ink); box-shadow: var(--shadow-paper-lg); overflow-y: auto; }
-.panel-title { font-family: var(--font-headline); font-size: 19px; letter-spacing: 4px; color: var(--color-ink); padding: var(--space-3) var(--space-4); border-bottom: 2px solid var(--color-ink); text-align: center; }
+.stats-panel {
+  background: var(--color-paper);
+  border: 1px solid var(--color-border-strong);
+  border-top: 6px solid var(--color-ink);
+  box-shadow: var(--shadow-paper-lg);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.panel-title {
+  font-family: var(--font-headline);
+  font-size: 17px;
+  letter-spacing: 4px;
+  color: var(--color-ink);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 2px solid var(--color-ink);
+  text-align: center;
+  flex-shrink: 0;
+}
 
 /* 头像区 */
-.avatar-section { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); }
-.avatar-display { width: 56px; height: 70px; flex-shrink: 0; }
+.avatar-section { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border-light); flex-shrink: 0; }
+.avatar-display { width: 48px; height: 60px; flex-shrink: 0; }
 .avatar-display :deep(svg) { width: 100%; height: 100%; }
-.avatar-name { font-family: var(--font-headline); font-size: 19px; color: var(--color-ink); letter-spacing: 2px; }
+.avatar-name { font-family: var(--font-headline); font-size: 17px; color: var(--color-ink); letter-spacing: 2px; }
 
-.panel-section { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-light); }
-.panel-subtitle { font-family: var(--font-headline); font-size: 16px; color: var(--color-ink-light); letter-spacing: 3px; margin-bottom: var(--space-2); }
+.panel-section { padding: var(--space-2) var(--space-4); border-bottom: 1px solid var(--color-border-light); }
+.panel-subtitle {
+  font-family: var(--font-headline);
+  font-size: 13px;
+  color: var(--color-ink-faint);
+  letter-spacing: 3px;
+  margin-bottom: var(--space-1);
+  text-transform: uppercase;
+}
+.panel-subtitle--toggle {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+}
+.panel-subtitle--toggle:hover {
+  color: var(--color-ink-light);
+}
+.toggle-arrow {
+  font-size: 10px;
+  opacity: 0.7;
+}
 
-.stat-row { display: flex; align-items: center; gap: var(--space-2); padding: 4px 0; }
-.stat-name { font-family: var(--font-body); font-size: 17px; color: var(--color-ink-secondary); min-width: 60px; }
-.stat-value { font-family: var(--font-number); font-size: 17px; color: var(--color-ink); min-width: 28px; text-align: right; }
+/* Stat rows — compact, readable */
+.stat-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 32px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 3px 0;
+}
+.stat-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-value {
+  font-family: var(--font-number);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-ink);
+  text-align: right;
+}
+
+/* Stat row status indicators */
+.stat-row--danger {
+  background: rgba(204, 0, 0, 0.06);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 3px var(--space-4);
+  border-left: 3px solid var(--color-primary);
+  animation: dangerPulse 2s ease-in-out infinite;
+}
+.stat-row--danger .stat-value { color: var(--color-primary); }
+.stat-row--warning {
+  background: rgba(230, 81, 0, 0.05);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 3px var(--space-4);
+  border-left: 3px solid var(--color-warning);
+}
+.stat-row--warning .stat-value { color: var(--color-warning); }
+.stat-row--low .stat-value { color: var(--color-ink-faint); }
+@keyframes dangerPulse {
+  0%, 100% { background: rgba(204, 0, 0, 0.06); }
+  50%       { background: rgba(204, 0, 0, 0.12); }
+}
 
 .leader-info { display: flex; justify-content: space-between; align-items: center; }
 .leader-name { font-family: var(--font-body); font-size: 19px; color: var(--color-ink); }
@@ -636,20 +753,62 @@ function dismissUnlockNotifications() {
 }
 
 @media (max-width: 768px) {
-  .game-main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .stats-panel { order: -1; max-height: none; overflow-y: visible; }
-  .topbar-org { font-size: 14px; letter-spacing: 1px; }
-  .topbar-info { font-size: 13px; gap: var(--space-1); }
-  .game-footer { flex-wrap: wrap; gap: var(--space-1); padding: var(--space-1) var(--space-2); }
-  .game-footer .btn-sm { padding: var(--space-1) var(--space-2); font-size: 14px; }
-  .footer-info { font-size: 14px; width: 100%; text-align: center; margin-left: 0; }
-  .document-area { padding: var(--space-3); }
-  .doc-title { font-size: 20px; }
-  .panel-section { padding: var(--space-1) var(--space-2); }
-  .stat-row { font-size: 14px; }
-  .stat-value { font-size: 14px; min-width: 24px; }
-  .tutorial-banner { font-size: 13px; padding: var(--space-1) var(--space-2); }
+  /* Stack vertically: stats panel compact at top, document below */
+  .game-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  /* Stats panel: compact horizontal scroll on mobile */
+  .stats-panel {
+    order: -1;
+    overflow-x: auto;
+    overflow-y: visible;
+    border-top-width: 4px;
+  }
+  .panel-title { padding: var(--space-1) var(--space-3); font-size: 14px; }
+  .avatar-section { padding: var(--space-1) var(--space-3); }
+  .avatar-display { width: 36px; height: 44px; }
+  .avatar-name { font-size: 14px; }
+
+  /* On mobile, show stat grid as 2 columns for compactness */
+  .panel-section { padding: var(--space-1) var(--space-3); }
+  .stat-row {
+    grid-template-columns: 44px 1fr 26px;
+    gap: var(--space-1);
+    padding: 2px 0;
+  }
+  .stat-name { font-size: 12px; }
+  .stat-value { font-size: 12px; }
+  .stat-bar-track { height: 7px; }
+  .panel-subtitle { font-size: 11px; }
+
+  /* Topbar compact */
+  .topbar-org { font-size: 13px; letter-spacing: 1px; }
+  .topbar-info { font-size: 12px; gap: var(--space-1); }
+
+  /* Footer: wrap with min touch targets */
+  .game-footer { flex-wrap: wrap; gap: var(--space-1); padding: var(--space-2) var(--space-2); }
+  .game-footer .btn-sm { padding: var(--space-2) var(--space-3); font-size: 13px; min-height: 36px; }
+  .footer-info { font-size: 13px; width: 100%; text-align: center; margin-left: 0; }
+
+  /* Document area */
+  .doc-header { padding: var(--space-3) var(--space-3) var(--space-2); }
+  .doc-title { font-size: 18px; }
+  .narrative-area { padding: var(--space-3); font-size: 17px; }
+
+  /* Tutorial banner compact */
+  .tutorial-banner { font-size: 13px; padding: var(--space-2) var(--space-3); }
+
+  /* Inner world hidden on mobile to save space */
   .inner-world { display: none; }
+}
+
+@media (max-width: 480px) {
+  .topbar { padding: 0 var(--space-3); }
+  .topbar-org { font-size: 12px; }
+  .topbar-info { font-size: 11px; flex-direction: column; gap: 0; align-items: flex-end; line-height: 1.3; }
+  .doc-title { font-size: 16px; }
+  .narrative-area { font-size: 16px; }
 }
 
 /* AI事件生成loading */
@@ -780,36 +939,61 @@ function dismissUnlockNotifications() {
   font-size: 13px;
   color: var(--color-ink-light);
   line-height: 1.5;
-  padding-left: var(--space-2);
-  border-left: 2px solid var(--color-border);
+  padding: 2px 0 2px var(--space-2);
+  border-left: 2px solid var(--color-border-mid);
+  font-style: italic;
 }
 
-/* === 新手引导 === */
+/* === 新手引导 — 红头公文风格提示条 === */
 .tutorial-banner {
-  background: linear-gradient(90deg, #FFF3E0, #FFF8E1);
-  border-bottom: 1px solid #FFE0B2;
+  background: var(--color-gold-pale);
+  border-bottom: 2px solid var(--color-gold);
+  border-top: 2px solid var(--color-gold);
   padding: var(--space-2) var(--space-4);
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  font-size: 14px;
-  color: #E65100;
+  animation: tutorialSlideIn 0.4s ease-out;
+  flex-shrink: 0;
+  position: relative;
 }
-.tutorial-text { flex: 1; line-height: 1.6; }
+.tutorial-banner::before {
+  content: '📋';
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.tutorial-text {
+  flex: 1;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--color-ink-secondary);
+}
 .tutorial-dismiss {
-  background: none;
-  border: 1px solid #FFB74D;
-  color: #E65100;
-  padding: 2px 12px;
+  background: var(--color-gold);
+  border: none;
+  color: white;
+  padding: 4px 14px;
+  font-family: var(--font-ui);
   font-size: 13px;
   cursor: pointer;
   white-space: nowrap;
+  transition: all var(--transition-fast);
+  flex-shrink: 0;
+}
+.tutorial-dismiss:hover {
+  background: var(--color-gold-light);
+  transform: translateY(-1px);
+}
+@keyframes tutorialSlideIn {
+  from { opacity: 0; max-height: 0; padding-top: 0; padding-bottom: 0; }
+  to   { opacity: 1; max-height: 80px; }
 }
 
 /* === 谣言核实反馈 === */
 .rumor-toast {
   background: var(--color-paper);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-mid);
   padding: var(--space-2) var(--space-3);
   font-size: 14px;
   color: var(--color-ink-secondary);

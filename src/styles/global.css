@@ -19,7 +19,7 @@
 
 /* === 基础排版 === */
 html {
-  font-size: 22px;
+  font-size: var(--base-font-size, 22px);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -136,6 +136,23 @@ p {
 .btn-gold {
   background: linear-gradient(135deg, var(--color-gold), var(--color-gold-light));
   color: white;
+}
+.btn-gold:hover {
+  background: linear-gradient(135deg, var(--color-gold-light), var(--color-gold));
+  box-shadow: 0 4px 16px rgba(184, 134, 11, 0.4);
+  transform: translateY(-1px);
+}
+.btn-primary:active,
+.btn-secondary:active,
+.btn-gold:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: none;
+}
+
+.btn-sm {
+  padding: 6px 14px;
+  font-size: 14px;
+  min-height: 36px;
 }
 
 /* === 表单元素 — 公文风格 === */

@@ -32,6 +32,7 @@
   --color-border-strong: #8B7355;
   --color-border-mid: #C4A882;
   --color-border-light: #DDD0BB;
+  --color-border: #C4A882; /* alias for --color-border-mid, fixes missing variable refs */
   --color-rule-red: #CC0000;
 
   /* === 数值状态色 === */
@@ -54,6 +55,10 @@
   --color-stamp-red: #C0392B;
   --color-classified: #8B0000;
   --color-highlight: #FFEB3B;
+
+  /* === 用户可调设置 === */
+  --base-font-size: 22px;
+  --anim-duration: 1;  /* multiplier: 0.5=fast, 1=normal, 1.5=slow */
 
   /* === 字体系统 === */
   --font-formal: "STZhongsong", "华文中宋", "SimSun", "宋体", serif;
