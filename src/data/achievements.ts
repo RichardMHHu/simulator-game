@@ -44,6 +44,24 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'five_eras', name: '五朝元老', description: '经历5个不同时代', icon: '🕰', category: 'collection', maxProgress: 5 },
   { id: 'all_personalities', name: '阅人无数', description: '与所有8种性格NPC共事过', icon: '👁', category: 'collection', maxProgress: 8 },
   { id: 'egg_hunter', name: '彩蛋猎人', description: '发现5个彩蛋', icon: '🥚', category: 'collection', maxProgress: 5 },
+
+  // ===== career 仕途（新增）=====
+  { id: 'speed_runner', name: '闪电战', description: '60个月内达到处长级（正处）', icon: '⚡', category: 'career', maxProgress: 1 },
+  { id: 'iron_seat', name: '钉子户', description: '同一职级待满60个月', icon: '🪨', category: 'career', maxProgress: 1 },
+  { id: 'overachiever', name: '卷王', description: '单月用完全部10点体力且至少5次选择努力/加班类选项', icon: '📈', category: 'career', maxProgress: 1 },
+
+  // ===== social 人际（新增）=====
+  { id: 'gossip_king', name: '消息灵通', description: '验证5条谣言为真', icon: '📡', category: 'social', maxProgress: 1 },
+  { id: 'mentor_bond', name: '师徒情深', description: '使用"找老王聊聊"功能10次', icon: '🎓', category: 'social', maxProgress: 1 },
+
+  // ===== secret 隐藏（新增）=====
+  { id: 'survivor', name: '九死一生', description: '3个可见属性同时低于15后全部恢复到50以上', icon: '🌑', category: 'secret', maxProgress: 1 },
+  { id: 'faction_flip', name: '叛旗', description: '派系值从极端一侧翻转到另一侧', icon: '🔀', category: 'secret', maxProgress: 1 },
+  { id: 'dark_horse', name: '黑马', description: '在最后一年（第24~25年）才首次晋升到处级以上', icon: '🐴', category: 'secret', maxProgress: 1 },
+
+  // ===== challenge 挑战（新增）=====
+  { id: 'pacifist', name: '和平主义', description: '连续12个月risk值不增加', icon: '☮', category: 'challenge', maxProgress: 12 },
+  { id: 'diplomat', name: '外交官', description: '同时维持3个NPC好感度>60且派系值绝对值<15', icon: '🤲', category: 'challenge', maxProgress: 1 },
 ]
 
 export const ACHIEVEMENT_MAP: Record<string, AchievementDef> = Object.fromEntries(

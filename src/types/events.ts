@@ -39,6 +39,8 @@ export interface Condition {
   // 出身 & 特长条件
   origin?: CharacterOrigin | CharacterOrigin[]
   specialty?: Specialty | Specialty[]
+  // 季节性月份条件 (1-12)
+  month?: number
 }
 
 /** 选项结果判定 (用于有随机性的选项) */

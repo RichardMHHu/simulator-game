@@ -2702,4 +2702,595 @@ export const DAILY_EVENTS: GameEvent[] = [
       },
     ],
   },
+
+  // ==========================================
+  // 季节性/节日事件（每月一个）
+  // ==========================================
+
+  // S1: 1月 — 春节前年终收尾和拜年安排
+  {
+    id: 'season_spring_festival',
+    title: '关于春节前年度工作收尾的统筹安排',
+    category: 'daily',
+    description: '离春节还有两周，单位里的气氛开始浮动起来。年终材料还差几份，各路拜年短信已经在打草稿。科长催着大家"把手头的活收个尾"，同时悄悄问你：今年怎么给上面拜年？',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 1 },
+    choices: [
+      {
+        id: 's1_write',
+        text: '认真写年终总结，节前交清',
+        label: 'A',
+        effects: {
+          stats: { impression: 6, achievement: 4, health: -3 },
+          hidden: { burnout: 10, family: -5 },
+          statExplanations: { impression: '材料交得又快又好，领导满意', achievement: '年终总结体现了一年的工作成果' },
+        },
+        consequence: '你熬了两个晚上，节前顺利把材料交清。领导说了声"辛苦了"，然后让你过个好年。',
+        narrativeTags: ['year_end_diligent'],
+      },
+      {
+        id: 's1_greet',
+        text: '先拟好拜年短信，再收尾工作',
+        label: 'B',
+        effects: {
+          stats: { impression: 4, popularity: 3 },
+          hidden: { network: 3, burnout: 5 },
+        },
+        consequence: '你花了一个上午研究拜年措辞，对不同级别的领导各用了不同句式。工作也收尾了，人缘也维护了。',
+        narrativeTags: ['guanxi_maintained'],
+      },
+      {
+        id: 's1_holiday',
+        text: '先把年货买了，工作节后再说',
+        label: 'C',
+        effects: {
+          stats: { impression: -4, health: 5 },
+          hidden: { family: 8, mentality: 5 },
+        },
+        consequence: '你提前请了两天假处理家事。领导皱了皱眉，没说什么。同事帮你压着一些材料到节后。',
+        isEasiestChoice: true,
+        narrativeTags: ['family_first'],
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S2: 2月 — 春节假期回来，同事们分享年味
+  {
+    id: 'season_new_year_back',
+    title: '关于节后上班第一天的工作衔接',
+    category: 'daily',
+    description: '春节假期结束，大家拖着行李陆续回来。茶水间里人声鼎沸，同事们互问"年过得怎么样"。有人晒了红包，有人带了家乡特产，还有人在聊相亲的故事。你刚落座，就收到了一堆节后积压的邮件。',
+    triggerCondition: { month: 2 },
+    choices: [
+      {
+        id: 's2_socialize',
+        text: '先和同事叙叙旧再处理工作',
+        label: 'A',
+        effects: {
+          stats: { popularity: 4, teamwork: 3, health: -2 },
+          hidden: { burnout: 3, mentality: 5 },
+        },
+        consequence: '你跟着大家聊了一个上午，收获了几颗糖和一个土特产。下午才打开电脑，发现邮件比昨天又多了几十封。',
+        narrativeTags: ['social_connected'],
+      },
+      {
+        id: 's2_work',
+        text: '直接开始处理节后积压工作',
+        label: 'B',
+        effects: {
+          stats: { impression: 5, achievement: 3, ability: 2 },
+          hidden: { burnout: 8 },
+          statExplanations: { impression: '节后第一个进入状态的人是你' },
+        },
+        consequence: '你把积压邮件一封封处理完，领导经过时看了你一眼，说了句"不错"。',
+        narrativeTags: ['work_first'],
+      },
+      {
+        id: 's2_share',
+        text: '带上家乡特产，分享年味',
+        label: 'C',
+        effects: {
+          stats: { popularity: 6, teamwork: 4 },
+          hidden: { family: 3, network: 2 },
+        },
+        consequence: '你拎来了一袋家乡特产，同事们都来抢。办公室里弥漫着节日的余温，大家今天都心情不错。',
+        isEasiestChoice: true,
+        narrativeTags: ['gift_culture'],
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S3: 3月 — 两会期间的政治学习和表态
+  {
+    id: 'season_two_sessions',
+    title: '关于认真学习贯彻两会精神的通知',
+    category: 'daily',
+    description: '全国两会正在召开，单位下发了学习通知。科室要求每人写一份学习体会，科长还说要在周会上"谈感想"。同事们私下嘀咕："又要写一堆没用的东西。"',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 3 },
+    choices: [
+      {
+        id: 's3_genuine',
+        text: '认真写，结合工作实际谈体会',
+        label: 'A',
+        effects: {
+          stats: { political: 6, impression: 4, ability: 2 },
+          hidden: { orgScore: 3, burnout: 5 },
+          statExplanations: { political: '把两会精神和岗位结合，显示政治素养' },
+        },
+        consequence: '你写了三页纸，把政策热词和本部门工作结合起来。领导在全科表扬了你的学习态度。',
+        narrativeTags: ['political_active'],
+      },
+      {
+        id: 's3_copy',
+        text: '参考网上模板，凑合交差',
+        label: 'B',
+        effects: {
+          stats: { political: 2 },
+          hidden: { burnout: 2 },
+        },
+        consequence: '你找了篇范文改了改名字交上去，领导没细看，就这么过了。',
+        isEasiestChoice: true,
+        narrativeTags: ['going_through_motions'],
+      },
+      {
+        id: 's3_speak',
+        text: '在周会上积极发言表态',
+        label: 'C',
+        effects: {
+          stats: { political: 5, impression: 5, popularity: -2 },
+          hidden: { orgScore: 5, mentality: -3 },
+          statExplanations: { popularity: '同事觉得你太爱表现', impression: '领导喜欢积极发言的' },
+        },
+        consequence: '你在周会上滔滔不绝讲了十分钟，领导频频点头。会后有同事对你翻了个白眼。',
+        narrativeTags: ['political_performative'],
+      },
+    ],
+    triggerWeight: 8,
+    maxTriggerCount: 1,
+  },
+
+  // S4: 4月 — 单位春游/团建的组织难题
+  {
+    id: 'season_spring_trip',
+    title: '关于组织春季团建活动的工作方案',
+    category: 'daily',
+    description: '轮到你们科室负责组织今年的单位春游。预算有限，时间也紧，但大家的期望值不低。有人要去周边景区，有人要搞烧烤，有人说去年的团建太无聊了"今年必须整点新花样"。',
+    triggerCondition: { month: 4 },
+    choices: [
+      {
+        id: 's4_creative',
+        text: '策划一个有创意的主题团建',
+        label: 'A',
+        effects: {
+          stats: { popularity: 6, teamwork: 5, impression: 3, health: -3 },
+          hidden: { burnout: 10, network: 3 },
+          statExplanations: { popularity: '活动搞得好，大家都说你有才' },
+        },
+        consequence: '你花了两周策划了一个"闯关竞赛+露营"的团建。活动当天大家都玩嗨了，领导特意表扬了组织工作。',
+        narrativeTags: ['team_organizer'],
+      },
+      {
+        id: 's4_safe',
+        text: '选个大家都能接受的常规方案',
+        label: 'B',
+        effects: {
+          stats: { teamwork: 3, impression: 2 },
+          hidden: { burnout: 5 },
+        },
+        consequence: '你订了郊区农家乐，烧烤+采摘。没人说好，但也没人说不好。活动顺顺当当结束了。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's4_push',
+        text: '把任务分配给其他同事',
+        label: 'C',
+        effects: {
+          stats: { popularity: -3, teamwork: -3, impression: -2 },
+          hidden: { burnout: -5 },
+        },
+        consequence: '你以"最近太忙"为由，把大部分策划工作推给了同事。团建那天有人问"这是谁组织的"，没人提你的名字。',
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
+  },
+
+  // S5: 5月 — 五一假期值班安排争夺战
+  {
+    id: 'season_labor_day',
+    title: '关于五一劳动节假期值班安排的通知',
+    category: 'daily',
+    description: '五一五天长假，单位需要安排值班，科室里的气氛顿时微妙起来。有人已经提前订好了机票，有人说家里有老人要照顾，有人悄悄找科长说"我这几年都值班了"。科长把目光投向了你。',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 5 },
+    choices: [
+      {
+        id: 's5_volunteer',
+        text: '主动报名值班',
+        label: 'A',
+        effects: {
+          stats: { impression: 7, teamwork: 4 },
+          hidden: { family: -8, mentality: -3, burnout: 5 },
+          statExplanations: { impression: '主动承担，领导觉得你识大体' },
+        },
+        consequence: '你主动说"我来吧"。科长如释重负，其他同事投来感激的目光。假期里你在空荡荡的办公室里刷了五天手机。',
+        narrativeTags: ['duty_volunteered'],
+      },
+      {
+        id: 's5_negotiate',
+        text: '提出轮流值班方案',
+        label: 'B',
+        effects: {
+          stats: { ability: 3, teamwork: 3, popularity: 2 },
+        },
+        consequence: '你建议每人值一天，照样过节。科长觉得合理，其他人也觉得公平。你只值了一天，剩下四天溜了。',
+      },
+      {
+        id: 's5_excuse',
+        text: '找理由推掉值班',
+        label: 'C',
+        effects: {
+          stats: { impression: -4, teamwork: -3 },
+          hidden: { family: 5, mentality: 5 },
+        },
+        consequence: '你说家里有事。科长皱了皱眉，没有追问。假期你去了一趟亲戚家，心里有些过意不去。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S6: 6月 — 年中工作总结和半年考核
+  {
+    id: 'season_mid_year',
+    title: '关于上半年工作总结和半年度考核的通知',
+    category: 'daily',
+    description: '六月底，单位启动半年考核。每个人要提交工作总结，并接受科室内部评议。今年上半年你的成绩单如何，此刻将被放大审视。科长私下说："这次考核结果影响年底评优。"',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 6 },
+    choices: [
+      {
+        id: 's6_detail',
+        text: '仔细梳理，写份有料的总结',
+        label: 'A',
+        effects: {
+          stats: { impression: 5, ability: 3, achievement: 4 },
+          hidden: { burnout: 8, orgScore: 3 },
+          statExplanations: { impression: '总结写得详实，领导对你刮目相看', achievement: '把上半年的成果系统整理了一遍' },
+        },
+        consequence: '你花了三天写了一份图文并茂的总结，把每个项目都梳理得清清楚楚。科长在会上专门表扬了你的认真态度。',
+        narrativeTags: ['self_review_diligent'],
+      },
+      {
+        id: 's6_modest',
+        text: '如实填写，不夸大也不缩水',
+        label: 'B',
+        effects: {
+          stats: { impression: 3, political: 2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你按实际情况写了总结，简洁明了。同事们的总结都夸大了不少，你的显得朴实无华。',
+      },
+      {
+        id: 's6_rush',
+        text: '草草应付，总结交个差',
+        label: 'C',
+        effects: {
+          stats: { impression: -3, achievement: -2 },
+          hidden: { orgScore: -2 },
+        },
+        consequence: '你用了半天拼凑了一份，提交的时候发现格式都不对。科长让你重新做，你硬着头皮又改了一版。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S7: 7月 — 防汛抗灾紧急动员
+  {
+    id: 'season_flood',
+    title: '关于做好防汛抗灾工作的紧急通知',
+    category: 'daily',
+    description: '连日暴雨，上级发来防汛动员令，要求各单位立即成立工作专班。科长点名："你去驻守防汛一线，至少七天。"家里孩子刚放暑假，你刚订好的家庭旅行计划一下子打了水漂。',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 7 },
+    choices: [
+      {
+        id: 's7_frontline',
+        text: '服从安排，立即奔赴一线',
+        label: 'A',
+        effects: {
+          stats: { impression: 8, political: 5, achievement: 5, health: -5 },
+          hidden: { burnout: 15, family: -10, orgScore: 5 },
+          statExplanations: { impression: '一线经历加分，领导认可你的奉献精神', political: '关键时刻冲上去，政治分数高' },
+        },
+        consequence: '你收拾行囊去了一线，七天七夜在抢险现场。回来之后又黑又瘦，但单位给你报了个先进。',
+        narrativeTags: ['disaster_relief', 'sacrifice_family'],
+        delayedConsequence: {
+          monthsLater: 2,
+          effects: { hidden: { orgScore: 5 } },
+          description: '两个月后，防汛工作总结表彰会上，你的名字出现在通报表扬的名单里。',
+        },
+      },
+      {
+        id: 's7_coordinate',
+        text: '在后方做好协调和保障工作',
+        label: 'B',
+        effects: {
+          stats: { impression: 4, ability: 3, achievement: 3 },
+          hidden: { burnout: 5 },
+        },
+        consequence: '你留在机关做协调，负责物资调度和信息上报。虽然没到一线，但工作也很关键。',
+      },
+      {
+        id: 's7_sick',
+        text: '以身体不适为由申请留守',
+        label: 'C',
+        effects: {
+          stats: { impression: -6, political: -4 },
+          hidden: { orgScore: -5, family: 5 },
+        },
+        consequence: '你说最近身体不太好，科长皱着眉头让别人顶上去了。这件事被同事们记住了很久。',
+        narrativeTags: ['duty_evaded'],
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S8: 8月 — 高温慰问和酷暑中的工作
+  {
+    id: 'season_heat',
+    title: '关于做好高温天气期间工作的通知',
+    category: 'daily',
+    description: '连续多日高温预警，气温突破40度。领导让你去下属街道送慰问品，还要顺带"了解一下基层实际情况"。一箱绿豆汤和几条毛巾，跑七个点，下午三点出发。',
+    triggerCondition: { month: 8 },
+    choices: [
+      {
+        id: 's8_careful',
+        text: '认真走访，记录基层实际情况',
+        label: 'A',
+        effects: {
+          stats: { popularity: 6, achievement: 4, ability: 3, health: -4 },
+          hidden: { network: 4, burnout: 8 },
+          statExplanations: { popularity: '深入基层，群众感受到诚意' },
+        },
+        consequence: '你顶着烈日走完了全部七个点，拍了照片，记了笔记。回来后写了一份两千字的调研报告，领导说"有心了"。',
+        narrativeTags: ['grassroots_contact'],
+      },
+      {
+        id: 's8_quick',
+        text: '走走过场，完成任务就好',
+        label: 'B',
+        effects: {
+          stats: { popularity: 2, achievement: 1 },
+          hidden: { burnout: 3 },
+        },
+        consequence: '你开着车快速跑完了各点，拍了几张照片，两小时搞定。回来喝了杯冷饮，通知领导"走访完了"。',
+        isEasiestChoice: true,
+      },
+      {
+        id: 's8_delegate',
+        text: '让司机和助手去，自己协调',
+        label: 'C',
+        effects: {
+          stats: { impression: -3, popularity: -3 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你留在办公室吹空调，让人代劳。事后基层反映"来的人不认识，问啥都不清楚"，领导那里有些意见。',
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
+  },
+
+  // S9: 9月 — 国庆前的维稳和庆祝准备
+  {
+    id: 'season_national_day',
+    title: '关于做好国庆节前维稳及庆祝活动筹备工作',
+    category: 'daily',
+    description: '国庆节前夕，上面下来了两项任务：一是做好维稳排查，二是组织单位参加庆祝活动。两件事都要在同一天完成，你需要决定先把精力放在哪边。',
+    triggerCondition: { month: 9 },
+    choices: [
+      {
+        id: 's9_security',
+        text: '优先做好维稳排查工作',
+        label: 'A',
+        effects: {
+          stats: { political: 6, impression: 4, risk: -3 },
+          hidden: { orgScore: 4, discipline: -3 },
+          statExplanations: { political: '政治任务完成扎实，体现纪律意识' },
+        },
+        consequence: '你把维稳工作做得滴水不漏，提交了详细的排查报告。庆祝活动那边稍微仓促了点，但政治任务过关了。',
+        narrativeTags: ['political_vigilant'],
+      },
+      {
+        id: 's9_celebrate',
+        text: '认真组织庆祝活动',
+        label: 'B',
+        effects: {
+          stats: { popularity: 5, teamwork: 4, impression: 3 },
+          hidden: { network: 3 },
+        },
+        consequence: '你把庆祝活动办得热热闹闹，单位在活动上出镜率很高。维稳那边交了份简单报告，没出什么事。',
+        narrativeTags: ['celebration_organized'],
+      },
+      {
+        id: 's9_both',
+        text: '两头兼顾，各干各的',
+        label: 'C',
+        effects: {
+          stats: { impression: 2, health: -3, achievement: 2 },
+          hidden: { burnout: 12 },
+        },
+        consequence: '你同时跑两条线，忙到头晕。两件事都完成了，但哪件都没做到最好。',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S10: 10月 — 国庆假期的值班和出游
+  {
+    id: 'season_golden_week',
+    title: '关于国庆黄金周期间工作安排的说明',
+    category: 'daily',
+    description: '黄金周第一天，朋友圈里全是旅游照片。你的手机却响了——是单位群通知"假期保持联系，随时准备回来"。你本来计划带家人出去玩，机票已经订好了。',
+    triggerCondition: { month: 10 },
+    choices: [
+      {
+        id: 's10_go',
+        text: '带家人出发，随时保持联系',
+        label: 'A',
+        effects: {
+          stats: { health: 5, popularity: 1 },
+          hidden: { family: 10, mentality: 8, burnout: -5 },
+        },
+        consequence: '你出发了，把手机调成静音，该看的还是看了。五天后回来整个人精神多了，领导也没有打电话过来。',
+        isEasiestChoice: true,
+        narrativeTags: ['family_first'],
+      },
+      {
+        id: 's10_stay',
+        text: '放弃出行，在城里待命',
+        label: 'B',
+        effects: {
+          stats: { impression: 5 },
+          hidden: { family: -8, mentality: -5 },
+          statExplanations: { impression: '假期随时在线，领导放心' },
+        },
+        consequence: '你没有出门，窝在家里刷剧。单位确实来了两次任务，你第一时间处理了。孩子问"为什么不去玩"，你不知道怎么回答。',
+        narrativeTags: ['duty_prioritized'],
+        delayedConsequence: {
+          monthsLater: 1,
+          effects: { hidden: { family: -3 } },
+          description: '节后孩子跟外公外婆抱怨：我们家从来不旅游。',
+        },
+      },
+      {
+        id: 's10_cancel',
+        text: '退了机票，提前安排好工作',
+        label: 'C',
+        effects: {
+          stats: { impression: 4, ability: 2 },
+          hidden: { family: -5, network: 2 },
+        },
+        consequence: '你退了机票，把可能的工作都提前布置好了。假期里单位没找你，但家人有些失望。',
+      },
+    ],
+    triggerWeight: 6,
+    maxTriggerCount: 1,
+  },
+
+  // S11: 11月 — 年底冲刺，各项指标要达标
+  {
+    id: 'season_year_end_push',
+    title: '关于年度工作指标冲刺完成的工作部署',
+    category: 'daily',
+    description: '距离年底还有两个月，科室的几项核心指标完成率还差得远。科长召集会议，要求大家"全力以赴冲刺"。看着那张红绿相间的指标完成进度表，你盘算着自己负责的那一块能怎么推进。',
+    speaker: '科长',
+    speakerTitle: '直属领导',
+    triggerCondition: { month: 11 },
+    choices: [
+      {
+        id: 's11_push',
+        text: '超常加班，全力冲刺指标',
+        label: 'A',
+        effects: {
+          stats: { achievement: 8, impression: 5, health: -5 },
+          hidden: { burnout: 15, family: -8 },
+          statExplanations: { achievement: '年底冲刺到位，指标亮眼' },
+        },
+        consequence: '你连续三周每天工作到深夜。指标完成了，科室年终考核排了前列。但你瘦了五斤，黑眼圈加深了不少。',
+        narrativeTags: ['year_end_sprint', 'overtime_accepted'],
+      },
+      {
+        id: 's11_smart',
+        text: '找准突破口，重点突破关键指标',
+        label: 'B',
+        effects: {
+          stats: { achievement: 6, ability: 4, impression: 3 },
+          hidden: { burnout: 8 },
+          statExplanations: { ability: '聪明地选择最有效的突破路径' },
+        },
+        consequence: '你分析了各项指标的难易程度，优先攻克了分值最高的几个。整体完成率提升明显，科长说你"有脑子"。',
+        narrativeTags: ['strategic_thinking'],
+      },
+      {
+        id: 's11_excuse',
+        text: '汇报困难，争取降低指标要求',
+        label: 'C',
+        effects: {
+          stats: { impression: -4, achievement: -2 },
+          hidden: { mentality: 3 },
+        },
+        consequence: '你向科长汇报了各种客观困难，希望调整指标。科长沉默了一会儿，说："困难大家都有。"',
+        isEasiestChoice: true,
+      },
+    ],
+    triggerWeight: 7,
+    maxTriggerCount: 1,
+  },
+
+  // S12: 12月 — 年终总结、述职报告和互评
+  {
+    id: 'season_annual_review',
+    title: '关于开展年度述职测评工作的通知',
+    category: 'daily',
+    description: '一年的最后一个月，单位进入年终考核模式。每个人要写述职报告，参加互评打分，还要接受领导谈话。办公室里弥漫着一股既焦虑又期待的气氛——年终奖和评优名额就要揭晓了。',
+    triggerCondition: { month: 12 },
+    choices: [
+      {
+        id: 's12_report',
+        text: '认真写述职，大方展示成果',
+        label: 'A',
+        effects: {
+          stats: { impression: 6, achievement: 5, political: 3 },
+          hidden: { orgScore: 4, burnout: 6 },
+          statExplanations: { impression: '述职材料扎实，领导看到了你的价值', achievement: '把一年的成果梳理清楚了' },
+        },
+        consequence: '你把一年的工作梳理成图文并茂的述职PPT，在述职会上讲了十五分钟。领导评语是"成绩突出，有担当"。',
+        narrativeTags: ['year_end_review_excellent'],
+      },
+      {
+        id: 's12_mutual',
+        text: '在互评中策略性地给同事打分',
+        label: 'B',
+        effects: {
+          stats: { teamwork: -2, popularity: 2, impression: 2 },
+          hidden: { network: 3, faction: 5 },
+          statExplanations: { teamwork: '互评打分带有主观性，关系变微妙' },
+        },
+        consequence: '你仔细研究了互评策略，对关系好的多给几分，对竞争关系的少给几分。结果你的综合排名不错，但有人察觉了。',
+        narrativeTags: ['office_politics'],
+      },
+      {
+        id: 's12_humble',
+        text: '低调述职，实事求是',
+        label: 'C',
+        effects: {
+          stats: { political: 2, popularity: 3 },
+          hidden: { mentality: 5 },
+        },
+        consequence: '你的述职报告简短朴实，没有夸大也没有修饰。同事们私下说"这人实在"，但在竞争评优中你有些吃亏。',
+        isEasiestChoice: true,
+        narrativeTags: ['honest_report'],
+      },
+    ],
+    triggerWeight: 8,
+    maxTriggerCount: 1,
+  },
 ]

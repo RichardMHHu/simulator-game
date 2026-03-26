@@ -227,6 +227,80 @@ export function checkAchievements(
     if (prev === '不称职' && last === '优秀') unlock('comeback')
   }
 
+  // ===== career (新增) =====
+
+  // 闪电战: 60个月内达到处长级 (level >= 6)
+  if (player.totalMonths <= 60 && rank && rank.level >= 6) unlock('speed_runner')
+
+  // 钉子户: 同一职级待满60个月
+  if (player.yearsInRank * 12 >= 60) unlock('iron_seat')
+
+  // 卷王: 单月用完全部10点体力 + 使用了5个以上努力/加班类选项
+  // Track overwork choices count per month via easterEggs
+  if (state.time.stamina === 0) {
+    const overworkCount = (state.easterEggs._overwork_choices_this_month as number) ?? 0
+    if (overworkCount >= 5) unlock('overachiever')
+  }
+
+  // ===== social (新增) =====
+
+  // 消息灵通: 验证了5条为真的谣言
+  const verifiedTrueRumors = state.rumors.filter(r => r.verified && r.truthLevel === 'true').length
+  if (verifiedTrueRumors >= 5) unlock('gossip_king')
+
+  // 师徒情深: 使用"找老王聊聊"10次 (tracked via easterEggs counter)
+  const mentorUses = (state.easterEggs._mentor_use_count as number) ?? 0
+  if (mentorUses >= 10) unlock('mentor_bond')
+
+  // ===== secret (新增) =====
+
+  // 九死一生: 3个可见属性同时低于15后全部恢复到50以上
+  // Phase 1: check if currently 3+ stats below 15 → set a flag
+  const lowStatKeys: StatKey[] = ['health', 'political', 'impression', 'popularity', 'teamwork', 'ability']
+  const belowFifteen = lowStatKeys.filter(k => stats[k] < 15)
+  if (belowFifteen.length >= 3) {
+    state.easterEggs._survivor_triggered = true
+    state.easterEggs._survivor_low_stats = belowFifteen.join(',') as unknown as boolean
+  }
+  // Phase 2: if flag set, check if all previously low stats are now above 50
+  if (state.easterEggs._survivor_triggered) {
+    const lowList = ((state.easterEggs._survivor_low_stats as unknown as string) ?? '').split(',').filter(Boolean) as StatKey[]
+    if (lowList.length >= 3 && lowList.every(k => stats[k] >= 50)) {
+      unlock('survivor')
+    }
+  }
+
+  // 叛旗: 派系值从>50变到<-50 或从<-50变到>50
+  const prevFaction = (state.easterEggs._prev_faction as number) ?? 0
+  const curFaction = player.hidden.faction
+  if ((prevFaction > 50 && curFaction < -50) || (prevFaction < -50 && curFaction > 50)) {
+    unlock('faction_flip')
+  }
+  // Always track previous faction for next check (store as int in easterEggs)
+  state.easterEggs._prev_faction = curFaction as unknown as boolean
+
+  // 黑马: 在最后一年（第24-25年，即totalMonths 276-300）首次达到level>=6
+  // Track first promotion to level 6+ via easterEggs
+  if (rank && rank.level >= 6 && !state.easterEggs._ever_reached_level6) {
+    state.easterEggs._ever_reached_level6 = true
+    if (player.totalMonths >= 276) {
+      unlock('dark_horse')
+    }
+  }
+
+  // ===== challenge (新增) =====
+
+  // 和平主义: 连续12个月risk值不增加 (tracked via easterEggs counter)
+  // The counter is incremented in month_end logic when risk didn't rise
+  const peacefulMonths = (state.easterEggs._peaceful_months as number) ?? 0
+  setP('pacifist', peacefulMonths)
+
+  // 外交官: 同时维持3个NPC好感度>60且派系值绝对值<15
+  if (Math.abs(player.hidden.faction) < 15) {
+    const highRelNpcs = activeNpcs.filter(n => n.relationship > 60)
+    if (highRelNpcs.length >= 3) unlock('diplomat')
+  }
+
   // ===== collection (跨周目) =====
 
   // 结局收藏家: 从archive读取不同结局数

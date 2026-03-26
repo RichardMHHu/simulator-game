@@ -51,6 +51,36 @@ export const TAG_DEFINITIONS: Record<ReputationTag, TagDefinition> = {
     description: '爱学习善思考，理论水平高',
     effects: { promotionBonus: 3 },
   },
+  '看得开': {
+    tag: '看得开', category: 'positive',
+    description: '心态平和，不计较得失',
+    effects: { promotionBonus: 1 },
+  },
+  '百姓口碑': {
+    tag: '百姓口碑', category: 'positive',
+    description: '群众反映好，有为民服务的口碑',
+    effects: { promotionBonus: 4 },
+  },
+  '敢担当': {
+    tag: '敢担当', category: 'positive',
+    description: '关键时刻敢于拍板，不推诿',
+    effects: { promotionBonus: 7 },
+  },
+  '铁骨铮铮': {
+    tag: '铁骨铮铮', category: 'positive',
+    description: '原则性强，不轻易妥协',
+    effects: { promotionBonus: 3, riskMultiplier: 1.2 },
+  },
+  '仁义': {
+    tag: '仁义', category: 'positive',
+    description: '为人厚道，乐于助人',
+    effects: { promotionBonus: 2 },
+  },
+  '老成持重': {
+    tag: '老成持重', category: 'positive',
+    description: '处事稳健，经验丰富',
+    effects: { promotionBonus: 4 },
+  },
 
   // 中性标签
   '老实人': {
@@ -77,6 +107,36 @@ export const TAG_DEFINITIONS: Record<ReputationTag, TagDefinition> = {
     tag: '技术流', category: 'neutral',
     description: '专业能力强，但政治敏感度不够',
     effects: { promotionBonus: 0 },
+  },
+  '硬骨头': {
+    tag: '硬骨头', category: 'neutral',
+    description: '脾气倔，说话直，不好打交道',
+    effects: { promotionBonus: -2, riskMultiplier: 0.9 },
+  },
+  '有手段': {
+    tag: '有手段', category: 'neutral',
+    description: '善于运作，有自己的一套方法',
+    effects: { promotionBonus: 2 },
+  },
+  '君子之争': {
+    tag: '君子之争', category: 'neutral',
+    description: '竞争手段光明正大',
+    effects: { promotionBonus: 1 },
+  },
+  '听指挥': {
+    tag: '听指挥', category: 'neutral',
+    description: '令行禁止，执行力强',
+    effects: { promotionBonus: 3 },
+  },
+  '圈子里的人': {
+    tag: '圈子里的人', category: 'neutral',
+    description: '进入了某个关系圈，有靠山也有约束',
+    effects: { promotionBonus: 2 },
+  },
+  '会站队': {
+    tag: '会站队', category: 'neutral',
+    description: '善于判断形势，知道跟谁走',
+    effects: { promotionBonus: 3, riskMultiplier: 1.1 },
   },
 
   // 负面标签

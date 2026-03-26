@@ -111,6 +111,9 @@ export function checkCondition(condition: EventChoice['condition'] | GameEvent['
     if (!allowed.includes(state.player.specialty)) return false
   }
 
+  // 月份条件 (季节性事件)
+  if (condition.month !== undefined && state.time.month !== condition.month) return false
+
   return true
 }
 
