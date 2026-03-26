@@ -48,7 +48,7 @@ export function checkAllEasterEggs(state: GameState): EasterEggTrigger[] {
     id: 'fourth_wall',
     name: '第四面墙',
     triggered: state.playthrough >= 2 &&
-               state.completedEventIds.includes('c_retirement_countdown'),
+               (state.completedEventMap['c_retirement_countdown'] ?? 0) > 0,
     description: '"我们……是不是都活在一个游戏里？"',
   })
 

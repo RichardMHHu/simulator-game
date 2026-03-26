@@ -4,6 +4,7 @@ import type {
   GameState, GamePhase, StatKey, HiddenStats,
   CharacterOrigin, Gender, Specialty, Month,
   GameOverReason, DelayedEffect, StatChange, EventLogEntry,
+  NewGamePlusUnlocks, DifficultyLevel,
 } from '../types/game'
 import {
   ORIGIN_CONFIG, SPECIALTY_CONFIG, clampStat, createDefaultHidden,
@@ -19,7 +20,7 @@ import type { LeaderType } from '../types/game'
 
 const SAVE_KEY_PREFIX = 'gov_sim_save_'
 const META_KEY = 'gov_sim_meta'
-const CURRENT_SAVE_VERSION = '2.1.0'
+const CURRENT_SAVE_VERSION = '2.2.0'
 
 /** Run all necessary migrations on a loaded game state */
 function migrateSaveData(gs: any, fromVersion: string): void {
@@ -45,6 +46,20 @@ function migrateSaveData(gs: any, fromVersion: string): void {
     if (!gs.currentRoute) gs.currentRoute = 'undecided'
     if (!gs.diary) gs.diary = []
   }
+
+  // v2.1.0 → v2.2.0: difficulty setting, completedEventIds → completedEventMap
+  if (!gs.difficulty) gs.difficulty = 'normal'
+
+  // completedEventIds array → completedEventMap record
+  if (gs.completedEventIds && !gs.completedEventMap) {
+    const map: Record<string, number> = {}
+    for (const id of gs.completedEventIds) {
+      map[id] = (map[id] ?? 0) + 1
+    }
+    gs.completedEventMap = map
+    delete gs.completedEventIds
+  }
+  if (!gs.completedEventMap) gs.completedEventMap = {}
 }
 
 export const useGameStore = defineStore('game', () => {
@@ -58,6 +73,17 @@ export const useGameStore = defineStore('game', () => {
   const isGameOver = computed(() => state.value.phase === 'game_over')
   const currentEra = computed(() => state.value.era)
   const currentLeaderTemplate = computed(() => LEADER_TEMPLATES[state.value.leader.type])
+
+  /** New Game Plus unlocks based on playthrough count */
+  const newGamePlusUnlocks = computed<NewGamePlusUnlocks>(() => {
+    const pt = state.value.playthrough
+    return {
+      hardModeAvailable: pt >= 2,
+      secretEvents: pt >= 2,
+      extraActions: pt >= 2,
+      hiddenStatsVisible: pt >= 3,
+    }
+  })
 
   // === 创建初始状态 ===
   function createInitialState(): GameState {
@@ -121,7 +147,7 @@ export const useGameStore = defineStore('game', () => {
       eventLog: [],
       yearlyRatings: [],
       statsHistory: [],
-      completedEventIds: [],
+      completedEventMap: {},
       actionUsage: { lastUsedMonth: {}, usedThisMonth: {} },
       choiceHistory: [],
       lastReviewResult: null,
@@ -146,6 +172,7 @@ export const useGameStore = defineStore('game', () => {
       triggeredMilestones: [],
       currentRoute: 'undecided',
       diary: [],
+      difficulty: 'normal',
     }
   }
 
@@ -156,6 +183,7 @@ export const useGameStore = defineStore('game', () => {
     origin: CharacterOrigin,
     specialty: Specialty,
     avatarId: string = '',
+    difficulty: DifficultyLevel = 'normal',
   ) {
     const originConfig = ORIGIN_CONFIG[origin]
     const specialtyBonus = SPECIALTY_CONFIG[specialty].bonus
@@ -174,6 +202,7 @@ export const useGameStore = defineStore('game', () => {
     state.value.player.avatarId = avatarId
     state.value.player.stats = baseStats
     state.value.player.hidden = createDefaultHidden(origin)
+    state.value.difficulty = difficulty
     state.value.phase = 'background'
 
     state.value.statsHistory.push({
@@ -522,6 +551,7 @@ export const useGameStore = defineStore('game', () => {
     isGameOver,
     currentEra,
     currentLeaderTemplate,
+    newGamePlusUnlocks,
     createCharacter,
     applyStat,
     applyHidden,

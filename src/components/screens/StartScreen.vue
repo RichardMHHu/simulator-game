@@ -12,6 +12,19 @@ function startNew() {
   store.newGame()
 }
 
+/** Build a summary string of New Game Plus unlocks for display */
+const ngPlusHint = computed(() => {
+  const pt = store.state.playthrough
+  const unlocks = store.newGamePlusUnlocks
+  if (pt < 2) return null
+
+  const features: string[] = []
+  if (unlocks.secretEvents) features.push('秘密事件概率↑')
+  if (unlocks.extraActions) features.push('额外行动')
+  if (unlocks.hiddenStatsVisible) features.push('隐藏数值可见')
+  return `第${pt}周目 · 已解锁：${features.join('、')}`
+})
+
 function openSettings() {
   store.setPhase('settings')
 }
@@ -85,6 +98,11 @@ function openAchievements() {
         <button class="btn btn-start-secondary" @click="openSettings">
           ◎ 系统设置
         </button>
+      </div>
+
+      <!-- 多周目解锁提示 -->
+      <div v-if="ngPlusHint" class="ngplus-hint">
+        {{ ngPlusHint }}
       </div>
 
       <!-- 版本号 -->
@@ -241,6 +259,18 @@ function openAchievements() {
 .btn-start-secondary:hover {
   border-color: var(--color-primary);
   color: var(--color-primary);
+}
+
+.ngplus-hint {
+  text-align: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-gold);
+  margin-top: 16px;
+  padding: 6px 12px;
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  background: rgba(184, 134, 11, 0.06);
+  letter-spacing: 0.5px;
 }
 
 .version {

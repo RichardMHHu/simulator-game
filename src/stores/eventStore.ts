@@ -330,7 +330,7 @@ export const useEventStore = defineStore('event', () => {
       gameStore.state.choiceHistory = gameStore.state.choiceHistory.slice(-60)
     }
 
-    gameStore.state.completedEventIds.push(event.id)
+    gameStore.state.completedEventMap[event.id] = (gameStore.state.completedEventMap[event.id] ?? 0) + 1
 
     if (choice.delayedConsequence) {
       gameStore.addDelayedEffect({
@@ -407,7 +407,7 @@ export const useEventStore = defineStore('event', () => {
         changes: statChanges,
       })
       eventState.value.recentEventIds.push(event.id)
-      state.completedEventIds.push(event.id)
+      state.completedEventMap[event.id] = (state.completedEventMap[event.id] ?? 0) + 1
     }
   }
 
@@ -416,6 +416,58 @@ export const useEventStore = defineStore('event', () => {
     showingResult.value = false
     eventState.value.currentEvent = null
     enterActionSelect()
+  }
+
+  /** 快速度过本月 — silently auto-process events until stamina runs out, then settle */
+  function fastForwardMonth() {
+    const state = gameStore.state
+
+    // Auto-process events using remaining stamina (no UI shown)
+    while (state.time.stamina > 0) {
+      const eventPool = ALL_EVENTS
+      let event = selectEvent(eventPool, state, eventState.value.recentEventIds)
+      if (!event) {
+        event = generateProceduralEvent(state)
+      }
+      event = resolveEventVariant(event, state)
+
+      const choices = getAvailableChoices(event, state)
+      const pool = choices.length > 0 ? choices : event.choices
+      if (pool.length === 0) {
+        // No choices available — just drain one stamina
+        gameStore.useStamina()
+        continue
+      }
+
+      // Pick a random choice
+      const choice = pool[Math.floor(Math.random() * pool.length)]
+
+      // Consume stamina
+      if (!gameStore.useStamina()) break
+
+      // Apply choice effects silently
+      const result = processChoice(choice, state)
+
+      // Log it
+      gameStore.addEventLog({
+        title: `[快进]${event.title}`,
+        choiceText: choice.text,
+        changes: result.statChanges,
+      })
+
+      // Track completion
+      state.completedEventMap[event.id] = (state.completedEventMap[event.id] ?? 0) + 1
+      eventState.value.recentEventIds.push(event.id)
+      if (eventState.value.recentEventIds.length > 20) {
+        eventState.value.recentEventIds.shift()
+      }
+
+      checkQuestProgress(state)
+      checkAchievements(state, 'choice')
+    }
+
+    // Now proceed to month-end settlement
+    endMonth()
   }
 
   /** 月度结算 — delegates to GameController */
@@ -444,7 +496,6 @@ export const useEventStore = defineStore('event', () => {
     gameStore.setPhase('month_end')
   }
 
-  /** 年终考核后处理 */
   /** 年终考核后处理 — delegates to GameController */
   function afterYearEnd() {
     const outcome = processAfterYearEnd(gameStore.state)
@@ -505,6 +556,7 @@ export const useEventStore = defineStore('event', () => {
     confirmResult,
     applyMiniGameResult,
     endMonth,
+    fastForwardMonth,
     afterYearEnd,
     advanceToNextMonth,
     enterActionSelect,

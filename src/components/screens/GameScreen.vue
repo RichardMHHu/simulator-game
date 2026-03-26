@@ -105,6 +105,10 @@ function onEndMonth() {
   eventStore.endMonth()
 }
 
+function onFastForward() {
+  eventStore.fastForwardMonth()
+}
+
 function onQuickMonth() {
   // Auto-consume remaining stamina with random actions, then end month
   while (store.state.time.stamina > 0) {
@@ -231,6 +235,7 @@ function dismissUnlockNotifications() {
               @select-action="onSelectAction"
               @npc-interaction="onNPCInteraction"
               @end-month="onEndMonth"
+              @fast-forward="onFastForward"
             />
           </template>
 

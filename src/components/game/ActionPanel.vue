@@ -19,6 +19,7 @@ const emit = defineEmits<{
   selectAction: [actionId: string]
   npcInteraction: [npcId: string, interactionType: string]
   endMonth: []
+  fastForward: []
 }>()
 
 const careerActions = computed(() => props.actions.filter(a => a.category === 'career'))
@@ -194,9 +195,12 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
       </div>
     </div>
 
-    <!-- 结束本月 -->
+    <!-- 结束本月 / 快进 -->
     <div class="action-footer">
       <button class="btn btn-secondary" @click="emit('endMonth')">提前结束本月</button>
+      <button class="btn btn-fast-forward" @click="emit('fastForward')" title="随机处理剩余事件，跳过本月">
+        ⏩ 快进本月
+      </button>
     </div>
   </div>
 </template>
@@ -392,7 +396,28 @@ function npcInteractionDisabled(def: NPCInteractionDef): boolean {
   margin-top: var(--space-4);
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-border-light);
-  text-align: center;
+  display: flex;
+  justify-content: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.btn-fast-forward {
+  background: transparent;
+  color: var(--color-ink-light);
+  border: 1px solid var(--color-border-mid);
+  font-family: var(--font-body);
+  font-size: 15px;
+  letter-spacing: 1px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-radius: 2px;
+}
+.btn-fast-forward:hover {
+  background: var(--color-paper-warm);
+  border-color: var(--color-ink-light);
+  color: var(--color-ink);
 }
 
 /* NPC互动 */

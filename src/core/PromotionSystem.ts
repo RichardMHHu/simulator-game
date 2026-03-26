@@ -3,6 +3,7 @@
 // ==========================================
 
 import type { GameState, StatKey } from '../types/game'
+import { DIFFICULTY_CONFIG } from '../types/game'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
 import { getRankById, getNextRank } from '../data/ranks'
 import { getTagPromotionBonus } from '../data/tags'
@@ -104,6 +105,10 @@ export function calculatePlayerPromotionScore(state: GameState): number {
   score *= (1 / era.promotionCompetition)
 
   score += Math.floor(Math.random() * 21) - 10
+
+  // Apply difficulty promotion bonus (easy=1.3, normal=1.0, hard=0.7)
+  const diffConfig = DIFFICULTY_CONFIG[state.difficulty ?? 'normal']
+  score *= diffConfig.promotionBonus
 
   return Math.round(score)
 }

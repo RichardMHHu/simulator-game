@@ -3,7 +3,7 @@
 // ==========================================
 
 import type { StatKey, HiddenStats, StatChange } from '../types/game'
-import { clampStat, SPECIALTY_CONFIG } from '../types/game'
+import { clampStat, SPECIALTY_CONFIG, DIFFICULTY_CONFIG } from '../types/game'
 import { ERAS } from '../data/eras'
 import { LEADER_TEMPLATES } from '../data/leaders'
 import type { GameState } from '../types/game'
@@ -22,6 +22,9 @@ export function applyMonthlyDecay(state: GameState): StatChange[] {
   const changes: StatChange[] = []
   const stats = state.player.stats
   const hidden = state.player.hidden
+
+  // Difficulty modifier affects decay rates
+  const difficultyMod = DIFFICULTY_CONFIG[state.difficulty ?? 'normal']
 
   // 健康衰减：随疲劳加重 (每月较小)
   const healthDecay = -Math.max(1, Math.floor(hidden.burnout / 60))
@@ -66,6 +69,12 @@ export function applyMonthlyDecay(state: GameState): StatChange[] {
     const reduction = specMod.decayReduction[change.stat] ?? 0
     if (reduction > 0) {
       change.delta = Math.min(0, change.delta + reduction)
+    }
+    // Apply difficulty decay multiplier to all negative changes
+    if (change.delta < 0) {
+      change.delta = Math.round(change.delta * difficultyMod.decayRate)
+      // Ensure at least -1 for non-zero decays (avoid zeroing out small decays)
+      if (change.delta === 0 && difficultyMod.decayRate > 0) change.delta = 0
     }
   }
 

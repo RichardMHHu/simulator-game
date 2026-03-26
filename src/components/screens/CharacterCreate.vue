@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { useGameStore } from '../../stores/gameStore'
-import type { CharacterOrigin, Gender, Specialty } from '../../types/game'
-import { ORIGIN_CONFIG, SPECIALTY_CONFIG } from '../../types/game'
+import type { CharacterOrigin, Gender, Specialty, DifficultyLevel } from '../../types/game'
+import { ORIGIN_CONFIG, SPECIALTY_CONFIG, DIFFICULTY_CONFIG } from '../../types/game'
 import { getAvatarsByGender } from '../../data/avatars'
 import type { AvatarOption } from '../../data/avatars'
 import OfficialSeal from '../common/OfficialSeal.vue'
@@ -13,12 +13,14 @@ const name = ref('')
 const gender = ref<Gender>('male')
 const origin = ref<CharacterOrigin>('exam')
 const specialty = ref<Specialty>('writing')
+const difficulty = ref<DifficultyLevel>('normal')
 const selectedAvatar = ref<string>('')
 const submitting = ref(false)
 const submitted = ref(false)
 
 const origins = Object.entries(ORIGIN_CONFIG) as [CharacterOrigin, typeof ORIGIN_CONFIG[CharacterOrigin]][]
 const specialties = Object.entries(SPECIALTY_CONFIG) as [Specialty, typeof SPECIALTY_CONFIG[Specialty]][]
+const difficulties = Object.entries(DIFFICULTY_CONFIG) as [DifficultyLevel, typeof DIFFICULTY_CONFIG[DifficultyLevel]][]
 
 const avatarOptions = computed<AvatarOption[]>(() => getAvatarsByGender(gender.value))
 
@@ -41,7 +43,7 @@ async function handleSubmit() {
   submitted.value = true
 
   await new Promise(r => setTimeout(r, 1200))
-  store.createCharacter(name.value.trim(), gender.value, origin.value, specialty.value, selectedAvatar.value)
+  store.createCharacter(name.value.trim(), gender.value, origin.value, specialty.value, selectedAvatar.value, difficulty.value)
 }
 </script>
 
@@ -157,6 +159,26 @@ async function handleSubmit() {
               <input type="radio" v-model="specialty" :value="key" class="form-radio" />
               <span>{{ config.label }}</span>
             </label>
+          </div>
+        </div>
+
+        <!-- 难度选择 -->
+        <div class="form-row">
+          <label class="form-label">难 度</label>
+          <div class="form-value">
+            <div class="difficulty-grid">
+              <label
+                v-for="[key, config] in difficulties"
+                :key="key"
+                class="difficulty-option"
+                :class="[`difficulty-${key}`, { selected: difficulty === key }]"
+              >
+                <input type="radio" v-model="difficulty" :value="key" class="sr-only" />
+                <span class="difficulty-flavor">{{ config.flavor }}</span>
+                <span class="difficulty-name">{{ config.label }}</span>
+                <span class="difficulty-desc">{{ config.description }}</span>
+              </label>
+            </div>
           </div>
         </div>
 
@@ -396,6 +418,62 @@ async function handleSubmit() {
   display: block;
   font-family: var(--font-body);
   font-size: 16px;
+  color: var(--color-ink-light);
+  line-height: 1.4;
+}
+
+/* 难度选择 */
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  padding: 8px 0;
+}
+.difficulty-option {
+  border: 1px solid var(--color-border-mid);
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: var(--color-paper-white);
+  text-align: center;
+}
+.difficulty-option:hover {
+  border-color: var(--color-border-strong);
+}
+.difficulty-option.selected {
+  border-left: 3px solid;
+}
+.difficulty-easy.selected {
+  border-color: #2E7D32;
+  background: rgba(46, 125, 50, 0.06);
+}
+.difficulty-normal.selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-pale);
+}
+.difficulty-hard.selected {
+  border-color: #B8340A;
+  background: rgba(184, 52, 10, 0.06);
+}
+.difficulty-flavor {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--color-ink-faint);
+  margin-bottom: 2px;
+}
+.difficulty-name {
+  display: block;
+  font-family: var(--font-headline);
+  font-size: 18px;
+  color: var(--color-ink);
+  margin-bottom: 4px;
+}
+.difficulty-desc {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 13px;
   color: var(--color-ink-light);
   line-height: 1.4;
 }

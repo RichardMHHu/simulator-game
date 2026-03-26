@@ -4,7 +4,7 @@
 
 import type { GameEvent, EventChoice, ChoiceEffect, EventSystemState } from '../types/events'
 import type { GameState, StatKey, StatChange, HiddenStats, ReputationTag } from '../types/game'
-import { clampStat } from '../types/game'
+import { clampStat, DIFFICULTY_CONFIG } from '../types/game'
 import { ERAS } from '../data/eras'
 import { getLuckModifiedRate, applyLeaderMultiplier, applyEraRiskMultiplier, applyEfficiency } from './GameEngine'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
@@ -136,7 +136,7 @@ export function calculateEventWeight(
 
   const eventCount = completedCounts
     ? (completedCounts.get(event.id) ?? 0)
-    : state.completedEventIds.filter(id => id === event.id).length
+    : (state.completedEventMap[event.id] ?? 0)
 
   if (event.isUnique && eventCount > 0) return 0
 
@@ -184,16 +184,18 @@ export function calculateEventWeight(
   const choiceTags = event.choices.flatMap(c => c.narrativeTags ?? [])
   weight *= getRouteEventWeightModifier(route, event.id, choiceTags)
 
+  // v2.3: New Game Plus — 2nd+ playthrough boosts rare/fate events ×1.5
+  if (state.playthrough >= 2 && (event.category === 'fate' || event.category === 'life_choice')) {
+    weight *= 1.5
+  }
+
   return Math.max(0, weight)
 }
 
 /** 从事件池中选择一个事件 */
 export function selectEvent(events: GameEvent[], state: GameState, recentEventIds: string[] = []): GameEvent | null {
   // Build completed event counts map once for O(1) lookups
-  const completedCounts = new Map<string, number>()
-  for (const id of state.completedEventIds) {
-    completedCounts.set(id, (completedCounts.get(id) ?? 0) + 1)
-  }
+  const completedCounts = new Map<string, number>(Object.entries(state.completedEventMap))
 
   const weighted: Array<{ event: GameEvent; weight: number }> = []
 
@@ -303,6 +305,11 @@ export function processChoice(choice: EventChoice, state: GameState): ChoiceResu
       }
       if (key === 'risk') {
         adjustedDelta = applyEraRiskMultiplier(state, adjustedDelta)
+        // Apply difficulty risk rate multiplier (easy=0.7, normal=1.0, hard=1.3)
+        const diffConfig = DIFFICULTY_CONFIG[state.difficulty ?? 'normal']
+        if (adjustedDelta > 0) {
+          adjustedDelta = Math.round(adjustedDelta * diffConfig.riskRate)
+        }
       }
       if (key !== 'risk') {
         adjustedDelta = applyEfficiency(state, adjustedDelta)

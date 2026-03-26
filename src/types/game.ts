@@ -203,6 +203,59 @@ export type EndingType =
   | 'road_not_taken'    // 另一种可能 (25年科员反思结局)
 
 // ==========================================
+// v2.2: Difficulty level
+// ==========================================
+
+/** Difficulty level selected at character creation */
+export type DifficultyLevel = 'easy' | 'normal' | 'hard'
+
+export const DIFFICULTY_CONFIG: Record<DifficultyLevel, {
+  label: string
+  flavor: string
+  description: string
+  decayRate: number
+  promotionBonus: number
+  riskRate: number
+}> = {
+  easy: {
+    label: '春风得意',
+    flavor: '简单模式',
+    description: '属性衰减较慢，晋升门槛降低，风险系数减半。适合初次体验。',
+    decayRate: 0.6,
+    promotionBonus: 1.3,
+    riskRate: 0.7,
+  },
+  normal: {
+    label: '按部就班',
+    flavor: '普通模式',
+    description: '标准难度，数值平衡，考验综合博弈能力。',
+    decayRate: 1.0,
+    promotionBonus: 1.0,
+    riskRate: 1.0,
+  },
+  hard: {
+    label: '逆水行舟',
+    flavor: '困难模式',
+    description: '属性衰减加剧，晋升难度提高，风险倍增。不进则退。',
+    decayRate: 1.4,
+    promotionBonus: 0.7,
+    riskRate: 1.3,
+  },
+}
+
+// ==========================================
+// v2.3: New Game Plus unlocks
+// ==========================================
+
+/** Unlocked features in subsequent playthroughs */
+export interface NewGamePlusUnlocks {
+  secretEvents: boolean        // 2nd playthrough: boost rare/fate event weights ×1.5
+  extraActions: boolean        // 2nd playthrough: unlock 2 extra voluntary actions
+  hiddenStatsVisible: boolean  // 3rd playthrough: show hidden stats panel
+  hardModeAvailable: boolean   // completed at least once (playthrough >= 2)
+}
+
+// ==========================================
 // v2.0: New types
 // ==========================================
 
@@ -308,7 +361,7 @@ export interface GameState {
   eventLog: EventLogEntry[]
   yearlyRatings: AnnualRating[]
   statsHistory: { month: number; stats: PlayerStats }[]
-  completedEventIds: string[]
+  completedEventMap: Record<string, number>
 
   // 自主行动
   actionUsage: ActionUsageState
@@ -358,6 +411,9 @@ export interface GameState {
   // v2.1: Story route + diary
   currentRoute: string
   diary: DiaryEntry[]
+
+  // v2.2: Difficulty level
+  difficulty: DifficultyLevel
 }
 
 /** 事件日志条目 */

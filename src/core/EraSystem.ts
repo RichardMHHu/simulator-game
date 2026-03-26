@@ -99,7 +99,7 @@ export function checkEraSpecialEvent(state: GameState): string | null {
   if (Math.random() > 0.017) return null
 
   const availableEvents = era.specialEvents.filter(
-    eventId => !state.completedEventIds.includes(eventId)
+    eventId => !(state.completedEventMap[eventId] ?? 0)
   )
 
   if (availableEvents.length === 0) return null

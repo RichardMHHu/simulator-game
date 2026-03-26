@@ -10,8 +10,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
-          if (id.includes('/data/events/')) return 'game-data'
-          if (id.includes('/core/') && (id.includes('GameEngine') || id.includes('EventSystem') || id.includes('PromotionSystem') || id.includes('AchievementSystem'))) return 'game-engine'
+          // AI service providers — only loaded when user configures AI
+          if (id.includes('/services/ai/')) return 'ai-service'
+          // Event data files — large content data, split from engine logic
+          if (id.includes('/data/events/') || id.includes('/data/')) return 'game-data'
+          // Core game engine systems
+          if (id.includes('/core/')) return 'game-engine'
         },
       },
     },
