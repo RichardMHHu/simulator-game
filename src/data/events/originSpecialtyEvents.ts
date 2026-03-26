@@ -716,7 +716,7 @@ export const originSpecialtyEvents: GameEvent[] = [
 
   // O-S1: 选调出身 — 选调生标签带来的期望压力
   {
-    id: 'origin_selection_pressure',
+    id: 'origin_selection_expectation',
     title: '关于高期望与现实落差的内心独白',
     category: 'emotional',
     description: '单位举办了一次内部讲座，让你作为"优秀青年干部代表"上台发言。你站在台上，看着台下几十双眼睛，脑子里只有一个念头：他们期望你成为的那个人，和你自己认知里的自己，差距好大。',

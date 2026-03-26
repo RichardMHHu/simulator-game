@@ -225,6 +225,16 @@ export function determineEnding(state: GameState): string {
   if (state.easterEggs.consecutiveEasyChoices >= 24) return 'hidden_sage'
   if (stats.achievement < 30 && stats.popularity > 90) return 'peoples_servant'
 
+  // Dream ending — triggered by special easter egg or extremely high luck
+  if (state.easterEggs['dream_trigger'] === true || hidden.luck <= -25) return 'dream'
+
+  // Reformer — principled player who fought the system at high rank
+  const reformerTags = state.choiceHistory.filter(c => c.narrativeTags?.includes('reform_push') || c.narrativeTags?.includes('principled_stand'))
+  if (rank.level >= 4 && reformerTags.length >= 5 && stats.political >= 70) return 'reformer'
+
+  // Resigned — player who chose to leave voluntarily (very low mentality + decent rank)
+  if (rank.level >= 2 && hidden.mentality < 15 && hidden.family > 50 && stats.health > 40) return 'resigned'
+
   // Hidden: perfect_life — all stats in balance, high rank, only checks visible stats >= 50
   // Must be evaluated before other high-rank endings
   if (

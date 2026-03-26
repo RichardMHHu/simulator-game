@@ -58,7 +58,7 @@ export const NPC_RANDOM_EVENTS: GameEvent[] = [
     title: '关于退休老干部座谈会的通知',
     category: 'emotional',
     description: '快退休的孙处长叫你去喝茶。"年轻人，我跟你说几句掏心窝子的话。"他从抽屉里拿出一包好茶，慢慢泡上。"在这个地方，有三种人走得远。你猜猜看？"',
-    requiresNPC: 'sun_chuzhang',
+    requiresNPC: 'wang_jianguo',
     choices: [
       {
         id: 'n2_listen',
