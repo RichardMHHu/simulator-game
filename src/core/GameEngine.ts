@@ -120,7 +120,7 @@ export function applyBurnoutEffects(state: GameState): { hiddenChanges: Array<{ 
 
   // 领导类型影响
   const leaderTemplate = LEADER_TEMPLATES[state.leader.type]
-  if (leaderTemplate.staminaCost > 0) {
+  if (leaderTemplate && leaderTemplate.staminaCost > 0) {
     hiddenChanges.push({ key: 'burnout', delta: leaderTemplate.staminaCost * 2, reason: `${leaderTemplate.label}领导要求高` })
   }
 

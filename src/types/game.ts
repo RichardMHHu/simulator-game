@@ -390,7 +390,7 @@ export interface GameState {
     helpedCanteenLady: boolean       // 帮食堂阿姨搬菜
     helpedAllCitizens: boolean       // 帮过所有群众
     konamiActivated: boolean         // Konami code
-    [key: string]: boolean | number  // dynamic flags (seen_era_*, quest_tag_*, max_risk, etc.)
+    [key: string]: boolean | number | string  // dynamic flags (seen_era_*, quest_tag_*, max_risk, _survivor_low_stats, etc.)
   }
 
   // v2.0: Rumors

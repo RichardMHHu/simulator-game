@@ -361,6 +361,10 @@ export const useGameStore = defineStore('game', () => {
       month: state.value.player.totalMonths,
       year: state.value.time.year,
     })
+    // Cap eventLog to prevent localStorage bloat over long playthroughs
+    if (state.value.eventLog.length > 120) {
+      state.value.eventLog = state.value.eventLog.slice(-120)
+    }
   }
 
   // === 添加延迟效果 ===
@@ -449,15 +453,21 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // === 存档 ===
-  function saveGame(slot: number) {
-    const data = JSON.stringify({
-      version: CURRENT_SAVE_VERSION,
-      timestamp: Date.now(),
-      slotName: `存档 ${slot}`,
-      gameState: state.value,
-    })
-    localStorage.setItem(`${SAVE_KEY_PREFIX}${slot}`, data)
-    updateSaveMeta(slot)
+  function saveGame(slot: number): boolean {
+    try {
+      const data = JSON.stringify({
+        version: CURRENT_SAVE_VERSION,
+        timestamp: Date.now(),
+        slotName: `存档 ${slot}`,
+        gameState: state.value,
+      })
+      localStorage.setItem(`${SAVE_KEY_PREFIX}${slot}`, data)
+      updateSaveMeta(slot)
+      return true
+    } catch (e) {
+      console.error('[saveGame] Failed to save — localStorage may be full:', e)
+      return false
+    }
   }
 
   function loadGame(slot: number): boolean {
@@ -480,7 +490,7 @@ export const useGameStore = defineStore('game', () => {
 
   function getSaveMeta(): Array<{ slot: number; name: string; time: string; rank: string } | null> {
     const meta = localStorage.getItem(META_KEY)
-    return meta ? JSON.parse(meta) : [null, null, null]
+    return meta ? JSON.parse(meta) : [null, null, null, null]
   }
 
   function updateSaveMeta(slot: number) {

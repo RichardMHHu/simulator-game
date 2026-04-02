@@ -255,18 +255,21 @@ export function checkAchievements(
   // ===== secret (新增) =====
 
   // 九死一生: 3个可见属性同时低于15后全部恢复到50以上
-  // Phase 1: check if currently 3+ stats below 15 → set a flag
+  // Phase 1: check if currently 3+ stats below 15 → set/update the flag with latest low stats
   const lowStatKeys: StatKey[] = ['health', 'political', 'impression', 'popularity', 'teamwork', 'ability']
   const belowFifteen = lowStatKeys.filter(k => stats[k] < 15)
   if (belowFifteen.length >= 3) {
     state.easterEggs._survivor_triggered = true
-    state.easterEggs._survivor_low_stats = belowFifteen.join(',') as unknown as boolean
+    state.easterEggs._survivor_low_stats = belowFifteen.join(',')
   }
   // Phase 2: if flag set, check if all previously low stats are now above 50
   if (state.easterEggs._survivor_triggered) {
-    const lowList = ((state.easterEggs._survivor_low_stats as unknown as string) ?? '').split(',').filter(Boolean) as StatKey[]
+    const lowList = ((state.easterEggs._survivor_low_stats as string) ?? '').split(',').filter(Boolean) as StatKey[]
     if (lowList.length >= 3 && lowList.every(k => stats[k] >= 50)) {
       unlock('survivor')
+      // Reset flag so achievement can re-detect future crises
+      state.easterEggs._survivor_triggered = false
+      state.easterEggs._survivor_low_stats = ''
     }
   }
 
@@ -277,7 +280,7 @@ export function checkAchievements(
     unlock('faction_flip')
   }
   // Always track previous faction for next check (store as int in easterEggs)
-  state.easterEggs._prev_faction = curFaction as unknown as boolean
+  state.easterEggs._prev_faction = curFaction
 
   // 黑马: 在最后一年（第24-25年，即totalMonths 276-300）首次达到level>=6
   // Track first promotion to level 6+ via easterEggs

@@ -100,7 +100,8 @@ export function executeNPCInteraction(
     if (val === undefined || val === 0) continue
     const k = key as StatKey
     const old = state.player.stats[k]
-    state.player.stats[k] = clampStat(old + val)
+    const isRisk = k === 'risk'
+    state.player.stats[k] = clampStat(old + val, isRisk ? 5 : 0, 100)
     statChanges.push({ stat: k, delta: val, reason: def.name })
   }
 

@@ -1548,7 +1548,7 @@ export const EMOTIONAL_EVENTS: GameEvent[] = [
 
   // C28: 感谢信
   {
-    id: 'c_thank_you_letter',
+    id: 'c_gratitude_letter',
     title: '关于一封群众来信的登记处理',
     category: 'emotional',
     description: '信访办转来一封手写的信。是一个农村老人写来的，信封皱皱的，字迹歪歪斜斜。他说去年你帮他解决的那件事，让他儿子能回家过年了，"谢谢你这个好官"。你不记得那件事了——那对你来说只是一个普通工作日。',

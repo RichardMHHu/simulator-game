@@ -123,8 +123,12 @@ export function checkFateTurningPoint(state: GameState): {
     { month: 240, type: 'last_window', description: '最后的晋升窗口，错过就是一辈子' },
   ]
 
-  const point = turningPoints.find(p => p.month === m)
+  // Use a 3-month window to avoid missing turning points if a month is skipped
+  const point = turningPoints.find(p => m >= p.month && m < p.month + 3 &&
+    !state.completedEventMap[`turning_${p.type}`])
   if (!point) return null
+  // Mark as triggered to avoid repeat
+  state.completedEventMap[`turning_${point.type}`] = 1
 
   return {
     isTurningPoint: true,

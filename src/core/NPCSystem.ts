@@ -5,6 +5,7 @@
 import type { GameState, NPCState } from '../types/game'
 import { clampStat } from '../types/game'
 import { NPC_TEMPLATES } from '../data/npcs'
+import { getRankById } from '../data/ranks'
 import type { NPCTemplate } from '../types/npc'
 
 /** 获取NPC模板 */
@@ -158,11 +159,7 @@ export function handleZhangMingYuanRivalry(state: GameState, playerPromoted: boo
 }
 
 function getRankLevelFromId(rankId: string): number {
-  const levelMap: Record<string, number> = {
-    clerk_1: 1, deputy_section_4: 2, section_chief: 3,
-    full_section: 4, deputy_division: 5, full_division: 6, deputy_bureau: 7,
-  }
-  return levelMap[rankId] ?? 1
+  return getRankById(rankId).level
 }
 
 /** 检查纸牌屋彩蛋 */

@@ -28,7 +28,7 @@ export function checkPromotionEligibility(state: GameState): PromotionEligibilit
   }
 
   const speedMod = ORIGIN_MODIFIERS[state.player.origin]?.promotionSpeedModifier ?? 1.0
-  const effectiveMinYears = Math.ceil(currentRank.minYearsInRank * speedMod)
+  const effectiveMinYears = Math.round(currentRank.minYearsInRank * speedMod)
   if (state.player.yearsInRank < effectiveMinYears) {
     missing.push(`在${currentRank.shortName}岗位需满${effectiveMinYears}年（当前${state.player.yearsInRank}年）`)
   } else {

@@ -6,6 +6,7 @@ import type { GameEvent, EventChoice, ChoiceEffect, EventSystemState } from '../
 import type { GameState, StatKey, StatChange, HiddenStats, ReputationTag } from '../types/game'
 import { clampStat, DIFFICULTY_CONFIG } from '../types/game'
 import { ERAS } from '../data/eras'
+import { getRankById } from '../data/ranks'
 import { getLuckModifiedRate, applyLeaderMultiplier, applyEraRiskMultiplier, applyEfficiency } from './GameEngine'
 import { ORIGIN_MODIFIERS, SPECIALTY_MODIFIERS } from '../data/originSpecialtyModifiers'
 import { applyMonthlyThemeToEventWeights } from './MonthlyThemeSystem'
@@ -118,11 +119,7 @@ export function checkCondition(condition: EventChoice['condition'] | GameEvent['
 }
 
 function getRankLevel(state: GameState): number {
-  const levelMap: Record<string, number> = {
-    clerk_1: 1, deputy_section_4: 2, section_chief: 3,
-    full_section: 4, deputy_division: 5, full_division: 6, deputy_bureau: 7,
-  }
-  return levelMap[state.player.rankId] ?? 1
+  return getRankById(state.player.rankId).level
 }
 
 /** 计算事件触发权重 */

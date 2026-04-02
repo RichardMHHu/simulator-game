@@ -2,7 +2,7 @@
 
 ## Quick Reference
 - **Tech Stack**: Vue 3 + TypeScript + Vite + Pinia
-- **Version**: v2.1+ (Post-QA audit, content expansion complete)
+- **Version**: v2.2.0 (Post-QA audit, content expansion complete)
 - **Start**: `npm run dev`
 - **Build**: `npm run build` (includes vue-tsc type check)
 - **Test**: `npm run test` (Vitest)
@@ -17,11 +17,11 @@
 |------|------|
 | 事件 ID | ~1037 |
 | 延迟后果 (delayedConsequence) | 60+ |
-| 自主行动 | 14 |
+| 自主行动 | 16 |
 | NPC 模板 | 8（含时代绑定故事弧） |
 | 小游戏 | 10 种 |
-| 结局 | 15（11普通 + 4隐藏） |
-| 成就 | 30 |
+| 结局 | 15（10普通 + 5隐藏） |
+| 成就 | 40 |
 | 出身 | 4（国考/选调/借调/基层） |
 | 特长 | 4（笔杆子/协调/调研/社交） |
 | 时代 | 5（发展/转型/反腐/新常态/数字） |

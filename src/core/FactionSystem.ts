@@ -42,7 +42,7 @@ export function reshuffleFactions(state: GameState): { changed: boolean; descrip
     factions.relationship = randomRelation()
     const shift = Math.floor(Math.random() * 20) - 10
     factions.a.power = clampStat(factions.a.power + shift, 20, 80)
-    factions.b.power = clampStat(factions.b.power - shift, 20, 80)
+    factions.b.power = 100 - factions.a.power
 
     return {
       changed: true,
